@@ -871,7 +871,7 @@
 //   );
 // };
 
-// export default UserMessages;
+
 import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import {
@@ -881,6 +881,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import chatService from '../../services/chat';
+import api from '../../services/api';
 import { usersService } from '../../services/users';
 import toast from 'react-hot-toast';
 
@@ -906,6 +907,8 @@ const UserMessages = () => {
   const [showDeleteOptions, setShowDeleteOptions] = useState(false);
   const [connectionError, setConnectionError] = useState(false);
   const [startingSupport, setStartingSupport] = useState(false);
+  const [supportUserId, setSupportUserId] = useState(null);
+  const [userPresence, setUserPresence] = useState({});
 
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
@@ -926,9 +929,17 @@ const UserMessages = () => {
 
   // True when the open chat is with the Nexoleolite support account,
   // so we can show a "typing..." bubble while the reply is being prepared.
-  const isSupportChat = /nexoleolite/i.test(
-    selectedConversation?.other_user_name || ''
-  );
+  const isSupportUserId = (id) =>
+    Boolean(supportUserId) && String(id) === String(supportUserId);
+
+  // The support account is always shown as "Nexoleolite Customer Care",
+  // never as the admin's personal name.
+  const getDisplayName = (id, name) =>
+    isSupportUserId(id) ? 'Nexoleolite Customer Care' : name;
+
+  const isSupportChat =
+    isSupportUserId(selectedConversation?.other_user_id) ||
+    /nexoleolite/i.test(selectedConversation?.other_user_name || '');
   const showSupportTyping = sending && isSupportChat;
 
   const getFullUrl = (url) => {
@@ -937,8 +948,56 @@ const UserMessages = () => {
     return `${API_URL}${url}`;
   };
 
+  // Keep the current user online while this chat page is open.
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const sendHeartbeat = () => {
+      if (document.visibilityState === 'hidden') return;
+      api.post('/chat/heartbeat').catch(() => {});
+    };
+
+    sendHeartbeat();
+    const heartbeatInterval = setInterval(sendHeartbeat, 20000);
+    const onVisible = () => { if (document.visibilityState === 'visible') sendHeartbeat(); };
+    window.addEventListener('focus', sendHeartbeat);
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      clearInterval(heartbeatInterval);
+      window.removeEventListener('focus', sendHeartbeat);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [user?.id]);
+
+  // Refresh the selected chat partner's online/offline status.
+  useEffect(() => {
+    const otherUserId = selectedConversation?.other_user_id;
+    if (!otherUserId) return;
+
+    let mounted = true;
+    const refreshPresence = async () => {
+      try {
+        const response = await api.get(`/chat/presence/${otherUserId}`);
+        if (mounted) setUserPresence(prev => ({ ...prev, [otherUserId]: Boolean(response?.data?.online) }));
+      } catch {
+        if (mounted) setUserPresence(prev => ({ ...prev, [otherUserId]: false }));
+      }
+    };
+
+    refreshPresence();
+    const presenceInterval = setInterval(refreshPresence, 20000);
+    return () => { mounted = false; clearInterval(presenceInterval); };
+  }, [selectedConversation?.other_user_id]);
+
   useEffect(() => {
     loadConversations();
+
+    api.get('/chat/support-contact')
+      .then(res => {
+        if (res?.data?.id) setSupportUserId(String(res.data.id));
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -1209,31 +1268,18 @@ const UserMessages = () => {
     const toastId = toast.loading('Connecting to Nexoleolite Customer Care...');
 
     try {
-      const response = await usersService.searchUsers('nexoleolite');
-      const results = Array.isArray(response) ? response : [];
+      const response = await api.get('/chat/support-contact');
+      const supportUser = response?.data;
 
-      const supportUser = results.find(result => {
-        const username = (result.username || '').toLowerCase();
-        const firstName = (result.first_name || '').toLowerCase();
-        const lastName = (result.last_name || '').toLowerCase();
-        const name = (result.name || '').toLowerCase();
-
-        return (
-          username === 'nexoleolite' ||
-          username.includes('nexoleolite') ||
-          name.includes('nexoleolite') ||
-          firstName.includes('nexoleolite') ||
-          lastName.includes('nexoleolite')
-        );
-      });
-
-      if (!supportUser) {
+      if (!supportUser?.id) {
         toast.error(
-          'Nexoleolite Customer Care was not found. Please try New Chat.',
+          'Nexoleolite Customer Care is not available right now.',
           { id: toastId }
         );
         return;
       }
+
+      setSupportUserId(String(supportUser.id));
 
       toast.dismiss(toastId);
       await startConversationWithUser(supportUser.id);
@@ -1336,7 +1382,7 @@ const UserMessages = () => {
     if (!selectedConversation) return;
 
     const confirmed = window.confirm(
-      `Delete conversation with ${selectedConversation.other_user_name}? This cannot be undone.`
+      `Delete conversation with ${getDisplayName(selectedConversation.other_user_id, selectedConversation.other_user_name)}? This cannot be undone.`
     );
 
     if (!confirmed) return;
@@ -1362,7 +1408,7 @@ const UserMessages = () => {
     if (!selectedConversation) return;
 
     const confirmed = window.confirm(
-      `Clear all messages with ${selectedConversation.other_user_name}?`
+      `Clear all messages with ${getDisplayName(selectedConversation.other_user_id, selectedConversation.other_user_name)}?`
     );
 
     if (!confirmed) return;
@@ -1843,14 +1889,14 @@ const UserMessages = () => {
                     >
                       <div className="relative flex-shrink-0">
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-r from-brand-orange to-orange-500 flex items-center justify-center text-white font-semibold text-base sm:text-lg">
-                          {getInitials(conv.other_user_name)}
+                          {getInitials(getDisplayName(conv.other_user_id, conv.other_user_name))}
                         </div>
-                        <div className="absolute bottom-0 right-0 w-2.5 h-2.5 sm:w-3 sm:h-3 bg-green-500 rounded-full border-2 border-white"></div>
+                        <div className="absolute bottom-0 right-0 w-2.5 h-2.5 sm:w-3 sm:h-3 bg-gray-400 rounded-full border-2 border-white"></div>
                       </div>
                       <div className="flex-1 text-left min-w-0">
                         <div className="flex justify-between items-baseline">
                           <p className="font-semibold text-sm sm:text-base text-gray-900 dark:text-white truncate">
-                            {conv.other_user_name}
+                            {getDisplayName(conv.other_user_id, conv.other_user_name)}
                           </p>
                           {conv.last_message_time && (
                             <span className="text-xs text-gray-400 flex-shrink-0 ml-2">
@@ -1889,14 +1935,14 @@ const UserMessages = () => {
                         className="flex items-center space-x-2 sm:space-x-3 group min-w-0"
                       >
                         <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/20 flex items-center justify-center text-white font-semibold text-base sm:text-lg flex-shrink-0">
-                          {getInitials(selectedConversation.other_user_name)}
+                          {getInitials(getDisplayName(selectedConversation.other_user_id, selectedConversation.other_user_name))}
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-semibold text-white text-sm sm:text-base truncate">
-                            {selectedConversation.other_user_name}
+                            {getDisplayName(selectedConversation.other_user_id, selectedConversation.other_user_name)}
                           </h3>
                           <p className="text-xs text-orange-100">
-                            {showSupportTyping ? 'typing...' : 'Online'}
+                            {showSupportTyping ? 'typing...' : (userPresence[selectedConversation.other_user_id] ? 'Online' : 'Offline')}
                           </p>
                         </div>
                       </Link>
