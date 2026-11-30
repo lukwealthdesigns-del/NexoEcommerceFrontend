@@ -344,7 +344,6 @@
 
 // export default PublicProfilePage;
 
-// PublicProfilePage.jsx - WITH PUBLIC PROFILE SHARING
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { usersService } from '../../services/users';
@@ -357,7 +356,6 @@ import {
   ArrowLeft,
   MapPin,
   Calendar,
-  Eye,
   MessageCircle,
   Share2,
   Copy,
@@ -380,9 +378,6 @@ const PublicProfilePage = () => {
   const [salesCount, setSalesCount] = useState(0);
   const [copied, setCopied] = useState(false);
 
-  // Unique public profile URL
-  const profileUrl = `${window.location.origin}/profile/${userId}`;
-
   useEffect(() => {
     if (userId) {
       loadUserProfile();
@@ -394,7 +389,6 @@ const PublicProfilePage = () => {
       setLoading(true);
       console.log('Loading profile for userId:', userId);
 
-      // Get user profile
       const data = await usersService.getPublicProfile(userId);
       console.log('Profile data:', data);
 
@@ -403,36 +397,28 @@ const PublicProfilePage = () => {
       setFollowingCount(data.following_count || 0);
       setSalesCount(data.sales_count || 0);
 
-      // Check follow status
       const followingStatus = data.is_following === true;
       setIsFollowing(followingStatus);
       console.log('Is following from API:', followingStatus);
 
-      // Get user products - try multiple methods
       let userProducts = [];
 
       try {
-        // Method 1: Direct user products endpoint
         userProducts = await usersService.getUserProducts(userId);
         console.log('Products loaded method 1:', userProducts);
       } catch (error1) {
         console.log('Method 1 failed, trying method 2...', error1);
-
         try {
-          // Method 2: Products endpoint with seller filter
           const allProducts = await productsService.getProducts({
             seller_id: userId,
           });
           userProducts = Array.isArray(allProducts) ? allProducts : [];
         } catch (error2) {
           console.log('Method 2 failed, trying method 3...', error2);
-
           try {
-            // Method 3: Get all products and filter
             const allProducts = await productsService.getProducts({
               limit: 100,
             });
-
             userProducts = allProducts.filter(
               (p) =>
                 p.seller_id === userId ||
@@ -522,42 +508,21 @@ const PublicProfilePage = () => {
     navigate(`/dashboard/messages?user=${userId}`);
   };
 
-  // Native share
-  const handleShare = async () => {
-    const shareData = {
-      title: `${profile?.first_name || profile?.username} | Nexoleolite Profile`,
-      text: `View ${profile?.first_name || profile?.username}'s profile and products on Nexoleolite`,
-      url: profileUrl,
-    };
-
-    if (navigator.share) {
-      try {
-        await navigator.share(shareData);
-      } catch (error) {
-        if (error.name !== 'AbortError') {
-          toast.error('Unable to share profile');
-        }
-      }
-    } else {
-      await handleCopyLink();
-    }
-  };
-
-  // Copy profile link
+  // Copy profile link without exposing the URL on the page
   const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(profileUrl);
-      setCopied(true);
-      toast.success('Profile link copied successfully!');
+    const url = window.location.href;
 
-      setTimeout(() => {
-        setCopied(false);
-      }, 2000);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      toast.success('Profile link copied!');
+
+      setTimeout(() => setCopied(false), 2000);
     } catch (error) {
-      // Fallback for browsers without Clipboard API support
+      // Fallback for browsers where clipboard access is unavailable
       try {
         const textArea = document.createElement('textarea');
-        textArea.value = profileUrl;
+        textArea.value = url;
         textArea.style.position = 'fixed';
         textArea.style.opacity = '0';
         document.body.appendChild(textArea);
@@ -566,22 +531,35 @@ const PublicProfilePage = () => {
         document.body.removeChild(textArea);
 
         setCopied(true);
-        toast.success('Profile link copied successfully!');
-
-        setTimeout(() => {
-          setCopied(false);
-        }, 2000);
+        toast.success('Profile link copied!');
+        setTimeout(() => setCopied(false), 2000);
       } catch (fallbackError) {
-        toast.error('Failed to copy link');
+        toast.error('Unable to copy link');
       }
     }
   };
 
-  // Share to WhatsApp
-  const handleWhatsAppShare = () => {
-    const name = profile?.first_name || profile?.username || 'this seller';
+  const handleShare = async () => {
+    const url = window.location.href;
 
-    const message = `Check out ${name}'s profile on Nexoleolite Marketplace:\n${profileUrl}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${profile?.first_name || profile?.username} | Profile`,
+          url,
+        });
+      } catch (error) {
+        // User cancelled the share sheet
+      }
+    } else {
+      handleCopyLink();
+    }
+  };
+
+  const handleWhatsAppShare = () => {
+    const url = window.location.href;
+    const name = profile?.first_name || profile?.username || 'Seller';
+    const message = `Check out ${name}'s profile on Nexoleolite: ${url}`;
 
     window.open(
       `https://wa.me/?text=${encodeURIComponent(message)}`,
@@ -628,23 +606,17 @@ const PublicProfilePage = () => {
   return (
     <div className="min-h-screen bg-black">
       <div className="max-w-2xl mx-auto px-4 py-6">
+
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <Link to="/shop" className="text-gray-400 hover:text-white">
             <ArrowLeft className="h-5 w-5" />
           </Link>
-
-          <button
-            onClick={handleShare}
-            className="text-gray-400 hover:text-white"
-            title="Share Profile"
-          >
-            <Share2 className="h-5 w-5" />
-          </button>
         </div>
 
         {/* Profile Info */}
         <div className="text-center mb-6">
+
           {/* Avatar */}
           <div className="w-24 h-24 rounded-full bg-gradient-to-r from-brand-orange to-orange-400 p-0.5 mx-auto mb-3">
             {profile.avatar_url ? (
@@ -682,24 +654,25 @@ const PublicProfilePage = () => {
           <div className="flex flex-wrap gap-3 justify-center text-gray-400 text-xs">
             {profile.location && (
               <span className="flex items-center gap-1">
-                <MapPin className="h-3 w-3" /> {profile.location}
+                <MapPin className="h-3 w-3" />
+                {profile.location}
               </span>
             )}
 
             {profile.created_at && (
               <span className="flex items-center gap-1">
-                <Calendar className="h-3 w-3" /> Joined{' '}
-                {new Date(profile.created_at).getFullYear()}
+                <Calendar className="h-3 w-3" />
+                Joined {new Date(profile.created_at).getFullYear()}
               </span>
             )}
           </div>
 
-          {/* Follow & Message Buttons */}
+          {/* Follow & Direct Message - kept prominent */}
           {user && !isOwnProfile && (
-            <div className="flex gap-3 justify-center mt-4">
+            <div className="grid grid-cols-2 gap-2 max-w-sm mx-auto mt-5">
               <button
                 onClick={handleFollow}
-                className={`px-5 py-1.5 rounded-full text-sm font-semibold transition flex items-center gap-2 ${
+                className={`w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 ${
                   isFollowing
                     ? 'bg-gray-700 text-white border border-gray-600 hover:bg-gray-600'
                     : 'bg-brand-orange text-white hover:bg-orange-600'
@@ -715,7 +688,7 @@ const PublicProfilePage = () => {
 
               <button
                 onClick={handleMessage}
-                className="px-5 py-1.5 rounded-full bg-gray-700 text-white text-sm font-semibold flex items-center gap-2 hover:bg-gray-600 transition"
+                className="w-full px-3 py-2.5 rounded-xl bg-gray-700 text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-gray-600 transition"
               >
                 <MessageCircle className="h-4 w-4" />
                 Message
@@ -723,7 +696,7 @@ const PublicProfilePage = () => {
             </div>
           )}
 
-          {/* Login prompt for non-logged in users */}
+          {/* Login prompt */}
           {!user && (
             <div className="mt-4">
               <Link
@@ -735,73 +708,66 @@ const PublicProfilePage = () => {
             </div>
           )}
 
-          {/* PUBLIC PROFILE SHARING */}
-          <div className="mt-5 bg-gray-900 border border-gray-800 rounded-xl p-4">
-            <p className="text-white text-sm font-semibold mb-2">
-              Share this profile
-            </p>
+          {/* Compact sharing buttons - no visible URL */}
+          <div className="flex items-center justify-center gap-2 mt-4">
+            <button
+              onClick={handleCopyLink}
+              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 transition text-xs font-medium"
+            >
+              {copied ? (
+                <Check className="h-4 w-4 text-green-400" />
+              ) : (
+                <Copy className="h-4 w-4" />
+              )}
+              {copied ? 'Copied' : 'Copy Link'}
+            </button>
 
-            <div className="flex flex-col sm:flex-row gap-2">
-              {/* Copy Link */}
-              <button
-                onClick={handleCopyLink}
-                className="flex-1 px-4 py-2.5 rounded-lg bg-gray-800 text-white text-sm font-medium hover:bg-gray-700 transition flex items-center justify-center gap-2"
-              >
-                {copied ? (
-                  <Check className="h-4 w-4 text-green-400" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
-                {copied ? 'Copied!' : 'Copy Profile Link'}
-              </button>
+            <button
+              onClick={handleShare}
+              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 transition text-xs font-medium"
+            >
+              <Share2 className="h-4 w-4" />
+              Share
+            </button>
 
-              {/* Share */}
-              <button
-                onClick={handleShare}
-                className="flex-1 px-4 py-2.5 rounded-lg bg-brand-orange text-white text-sm font-medium hover:bg-orange-600 transition flex items-center justify-center gap-2"
-              >
-                <Share2 className="h-4 w-4" />
-                Share Profile
-              </button>
-
-              {/* WhatsApp */}
-              <button
-                onClick={handleWhatsAppShare}
-                className="flex-1 px-4 py-2.5 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700 transition flex items-center justify-center gap-2"
-              >
-                <MessageCircle className="h-4 w-4" />
-                WhatsApp
-              </button>
-            </div>
-
-            {/* Display the actual profile URL */}
-            <div className="mt-3 p-2.5 bg-black rounded-lg border border-gray-800">
-              <p className="text-gray-400 text-xs mb-1">Your public profile link</p>
-              <p className="text-brand-orange text-xs break-all">{profileUrl}</p>
-            </div>
+            <button
+              onClick={handleWhatsAppShare}
+              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 transition text-xs font-medium"
+            >
+              <MessageCircle className="h-4 w-4" />
+              WhatsApp
+            </button>
           </div>
         </div>
 
         {/* Stats Row */}
-        <div className="bg-gray-900 rounded-xl p-4 mb-4">
-          <div className="flex justify-around text-center">
+        <div className="bg-gray-900 rounded-xl p-3 sm:p-4 mb-4">
+          <div className="grid grid-cols-4 gap-1 text-center">
             <div>
-              <p className="text-2xl font-bold text-white">{products.length}</p>
+              <p className="text-xl sm:text-2xl font-bold text-white">
+                {products.length}
+              </p>
               <p className="text-gray-400 text-xs mt-1">Products</p>
             </div>
 
             <div>
-              <p className="text-2xl font-bold text-white">{followersCount}</p>
+              <p className="text-xl sm:text-2xl font-bold text-white">
+                {followersCount}
+              </p>
               <p className="text-gray-400 text-xs mt-1">Followers</p>
             </div>
 
             <div>
-              <p className="text-2xl font-bold text-white">{followingCount}</p>
+              <p className="text-xl sm:text-2xl font-bold text-white">
+                {followingCount}
+              </p>
               <p className="text-gray-400 text-xs mt-1">Following</p>
             </div>
 
             <div>
-              <p className="text-2xl font-bold text-white">{salesCount}</p>
+              <p className="text-xl sm:text-2xl font-bold text-white">
+                {salesCount}
+              </p>
               <p className="text-gray-400 text-xs mt-1">Sales</p>
             </div>
           </div>
