@@ -360,6 +360,8 @@ import {
   Share2,
   Copy,
   Check,
+  X,
+  BadgeCheck,
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
@@ -377,6 +379,11 @@ const PublicProfilePage = () => {
   const [followingCount, setFollowingCount] = useState(0);
   const [salesCount, setSalesCount] = useState(0);
   const [copied, setCopied] = useState(false);
+
+  // Followers / Following modal state
+  const [listType, setListType] = useState(null);
+  const [listUsers, setListUsers] = useState([]);
+  const [listLoading, setListLoading] = useState(false);
 
   useEffect(() => {
     if (userId) {
@@ -443,6 +450,43 @@ const PublicProfilePage = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Open followers or following list
+  const openFollowList = async (type) => {
+    setListType(type);
+    setListUsers([]);
+    setListLoading(true);
+
+    try {
+      const data =
+        type === 'followers'
+          ? await usersService.getFollowers(userId, {
+                skip: 0,
+                limit: 100,
+              })
+          : await usersService.getFollowing(userId, {
+                skip: 0,
+                limit: 100,
+              });
+
+      setListUsers(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error(`Failed to load ${type}:`, error);
+      toast.error(
+        type === 'followers'
+          ? 'Failed to load followers'
+          : 'Failed to load following'
+      );
+    } finally {
+      setListLoading(false);
+    }
+  };
+
+  // Navigate to selected person's profile
+  const openPersonProfile = (person) => {
+    setListType(null);
+    navigate(`/profile/${person.id}`);
   };
 
   const handleFollow = async () => {
@@ -519,7 +563,6 @@ const PublicProfilePage = () => {
 
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
-      // Fallback for browsers where clipboard access is unavailable
       try {
         const textArea = document.createElement('textarea');
         textArea.value = url;
@@ -667,7 +710,7 @@ const PublicProfilePage = () => {
             )}
           </div>
 
-          {/* Follow & Direct Message - kept prominent */}
+          {/* Follow & Direct Message */}
           {user && !isOwnProfile && (
             <div className="grid grid-cols-2 gap-2 max-w-sm mx-auto mt-5">
               <button
@@ -708,7 +751,7 @@ const PublicProfilePage = () => {
             </div>
           )}
 
-          {/* Compact sharing buttons - no visible URL */}
+          {/* Compact sharing buttons */}
           <div className="flex items-center justify-center gap-2 mt-4">
             <button
               onClick={handleCopyLink}
@@ -743,6 +786,8 @@ const PublicProfilePage = () => {
         {/* Stats Row */}
         <div className="bg-gray-900 rounded-xl p-3 sm:p-4 mb-4">
           <div className="grid grid-cols-4 gap-1 text-center">
+
+            {/* Products - not clickable */}
             <div>
               <p className="text-xl sm:text-2xl font-bold text-white">
                 {products.length}
@@ -750,20 +795,31 @@ const PublicProfilePage = () => {
               <p className="text-gray-400 text-xs mt-1">Products</p>
             </div>
 
-            <div>
+            {/* Followers - clickable */}
+            <button
+              type="button"
+              onClick={() => openFollowList('followers')}
+              className="rounded-lg hover:bg-gray-800 transition py-1 cursor-pointer"
+            >
               <p className="text-xl sm:text-2xl font-bold text-white">
                 {followersCount}
               </p>
               <p className="text-gray-400 text-xs mt-1">Followers</p>
-            </div>
+            </button>
 
-            <div>
+            {/* Following - clickable */}
+            <button
+              type="button"
+              onClick={() => openFollowList('following')}
+              className="rounded-lg hover:bg-gray-800 transition py-1 cursor-pointer"
+            >
               <p className="text-xl sm:text-2xl font-bold text-white">
                 {followingCount}
               </p>
               <p className="text-gray-400 text-xs mt-1">Following</p>
-            </div>
+            </button>
 
+            {/* Sales - not clickable */}
             <div>
               <p className="text-xl sm:text-2xl font-bold text-white">
                 {salesCount}
@@ -773,7 +829,7 @@ const PublicProfilePage = () => {
           </div>
         </div>
 
-        {/* Products Section */}
+        {/* Products Section - unchanged */}
         <div>
           <h2 className="text-white font-semibold mb-3">
             Products ({products.length})
@@ -821,6 +877,113 @@ const PublicProfilePage = () => {
           )}
         </div>
       </div>
+
+      {/* Followers / Following Modal */}
+      {listType && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center sm:p-4"
+          onClick={() => setListType(null)}
+        >
+          <div
+            className="w-full max-w-md bg-gray-900 border border-gray-800 rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[85vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-4 py-4 border-b border-gray-800">
+              <div>
+                <h2 className="text-white font-semibold text-lg">
+                  {listType === 'followers' ? 'Followers' : 'Following'}
+                </h2>
+                <p className="text-gray-400 text-xs mt-1">
+                  {listType === 'followers'
+                    ? `${followersCount} followers`
+                    : `${followingCount} following`}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setListType(null)}
+                className="p-2 rounded-full bg-gray-800 text-gray-300 hover:bg-gray-700 transition"
+                aria-label="Close"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Modal Content */}
+            <div className="overflow-y-auto flex-1">
+              {listLoading ? (
+                <div className="flex justify-center py-12">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-orange" />
+                </div>
+              ) : listUsers.length === 0 ? (
+                <div className="text-center py-12 px-4">
+                  <p className="text-gray-400 text-sm">
+                    {listType === 'followers'
+                      ? 'No followers yet.'
+                      : 'Not following anyone yet.'}
+                  </p>
+                </div>
+              ) : (
+                <div className="divide-y divide-gray-800">
+                  {listUsers.map((person) => {
+                    const personName =
+                      person.first_name && person.last_name
+                        ? `${person.first_name} ${person.last_name}`
+                        : person.first_name || person.username || 'User';
+
+                    return (
+                      <button
+                        type="button"
+                        key={person.id}
+                        onClick={() => openPersonProfile(person)}
+                        className="w-full flex items-center gap-3 p-4 text-left hover:bg-gray-800/70 transition"
+                      >
+                        {/* Person Avatar */}
+                        <div className="w-11 h-11 rounded-full bg-gray-800 flex-shrink-0 overflow-hidden">
+                          {person.avatar_url ? (
+                            <img
+                              src={getImageUrl(person.avatar_url)}
+                              alt={personName}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.style.display = 'none';
+                              }}
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-brand-orange font-bold">
+                              {personName[0]?.toUpperCase() || 'U'}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Person Details */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1">
+                            <p className="text-white text-sm font-semibold truncate">
+                              {personName}
+                            </p>
+                            {person.verified_seller && (
+                              <BadgeCheck className="h-4 w-4 text-brand-orange flex-shrink-0" />
+                            )}
+                          </div>
+                          <p className="text-gray-400 text-xs truncate">
+                            @{person.username}
+                          </p>
+                        </div>
+
+                        <ArrowLeft className="h-4 w-4 text-gray-500 rotate-180 flex-shrink-0" />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
