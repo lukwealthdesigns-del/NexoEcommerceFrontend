@@ -708,6 +708,8 @@
 //           @media (prefers-reduced-motion: reduce) {
 //             .nexoleolite-ticker-track { animation: none !important; }
 //           }
+
+//           /* PREMIUM SELLER STYLES */
 //           .premium-gold-banner {
 //             background:
 //               radial-gradient(ellipse at 82% 15%, rgba(255, 132, 0, .8), transparent 32%),
@@ -741,6 +743,182 @@
 //           }
 //           .premium-seller-scroll::-webkit-scrollbar {
 //             display: none;
+//           }
+
+//           /* ================================
+//              DISCOUNT DEALS CONTINUOUS SLIDER
+//           ================================= */
+//           @keyframes nexoleoliteDiscountSlide {
+//             from { transform: translateX(0); }
+//             to { transform: translateX(-50%); }
+//           }
+
+//           .nexoleolite-discount-viewport {
+//             overflow-x: auto;
+//             overflow-y: hidden;
+//             scrollbar-width: none;
+//             -ms-overflow-style: none;
+//             -webkit-overflow-scrolling: touch;
+//           }
+
+//           .nexoleolite-discount-viewport::-webkit-scrollbar {
+//             display: none;
+//           }
+
+//           .nexoleolite-discount-track {
+//             display: flex;
+//             width: max-content;
+//             gap: 0;
+//             animation: nexoleoliteDiscountSlide 10s linear infinite;
+//             will-change: transform;
+//           }
+
+//           .nexoleolite-discount-viewport:hover .nexoleolite-discount-track,
+//           .nexoleolite-discount-viewport:active .nexoleolite-discount-track,
+//           .nexoleolite-discount-viewport:focus-within .nexoleolite-discount-track {
+//             animation-play-state: paused;
+//           }
+
+//           .nexoleolite-discount-group {
+//             display: flex;
+//             flex-shrink: 0;
+//             gap: 1.5rem;
+//           }
+
+//           .nexoleolite-discount-card {
+//             width: 230px;
+//             flex: 0 0 230px;
+//           }
+
+//           @media (min-width: 640px) {
+//             .nexoleolite-discount-card {
+//               width: 260px;
+//               flex-basis: 260px;
+//             }
+//           }
+
+//           @media (min-width: 1024px) {
+//             .nexoleolite-discount-card {
+//               width: 280px;
+//               flex-basis: 280px;
+//             }
+//           }
+
+//           /* NEW ARRIVALS BOUNCE */
+//           @keyframes nexoleoliteNewArrivalBounce {
+//             0%, 100% { transform: translateY(0); }
+//             50% { transform: translateY(-9px); }
+//           }
+
+//           .nexoleolite-new-arrival-card {
+//             animation: nexoleoliteNewArrivalBounce 3.2s ease-in-out infinite;
+//             will-change: transform;
+//           }
+
+//           .nexoleolite-new-arrival-card:hover,
+//           .nexoleolite-new-arrival-card:focus-within {
+//             animation-play-state: paused;
+//           }
+
+//           /* FAST DELIVERY ANIMATION */
+//           @keyframes nexoleoliteDeliveryTruck {
+//             0% {
+//               transform: translateX(-115%) translateY(0);
+//               opacity: 0;
+//             }
+//             12% {
+//               opacity: 1;
+//             }
+//             40% {
+//               transform: translateX(0) translateY(-2px);
+//               opacity: 1;
+//             }
+//             55% {
+//               transform: translateX(0) translateY(0);
+//               opacity: 1;
+//             }
+//             88% {
+//               opacity: 1;
+//             }
+//             100% {
+//               transform: translateX(120%) translateY(0);
+//               opacity: 0;
+//             }
+//           }
+
+//           @keyframes nexoleoliteDeliveryText {
+//             0%, 10% {
+//               opacity: 0;
+//               transform: translateX(22px);
+//             }
+//             25%, 70% {
+//               opacity: 1;
+//               transform: translateX(0);
+//             }
+//             88%, 100% {
+//               opacity: 0;
+//               transform: translateX(-18px);
+//             }
+//           }
+
+//           @keyframes nexoleoliteRoadMotion {
+//             from { background-position-x: 0; }
+//             to { background-position-x: -42px; }
+//           }
+
+//           .nexoleolite-delivery-scene {
+//             position: relative;
+//             width: 58px;
+//             height: 52px;
+//             overflow: hidden;
+//             flex-shrink: 0;
+//             border-radius: 999px;
+//             background: linear-gradient(180deg, rgba(255, 155, 35, .14), rgba(255, 155, 35, .03));
+//           }
+
+//           .nexoleolite-delivery-truck {
+//             position: absolute;
+//             inset: 0;
+//             display: flex;
+//             align-items: center;
+//             justify-content: center;
+//             color: #f97316;
+//             animation: nexoleoliteDeliveryTruck 4.8s ease-in-out infinite;
+//           }
+
+//           .nexoleolite-delivery-truck svg {
+//             width: 28px;
+//             height: 28px;
+//             filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .18));
+//           }
+
+//           .nexoleolite-delivery-road {
+//             position: absolute;
+//             bottom: 7px;
+//             left: 0;
+//             right: 0;
+//             height: 3px;
+//             border-radius: 4px;
+//             background: repeating-linear-gradient(
+//               90deg,
+//               #fb923c 0 12px,
+//               transparent 12px 22px
+//             );
+//             animation: nexoleoliteRoadMotion .55s linear infinite;
+//           }
+
+//           .nexoleolite-delivery-content {
+//             animation: nexoleoliteDeliveryText 4.8s ease-in-out infinite;
+//           }
+
+//           @media (prefers-reduced-motion: reduce) {
+//             .nexoleolite-discount-track,
+//             .nexoleolite-new-arrival-card,
+//             .nexoleolite-delivery-truck,
+//             .nexoleolite-delivery-road,
+//             .nexoleolite-delivery-content {
+//               animation: none !important;
+//             }
 //           }
 //         `}</style>
 
@@ -940,10 +1118,21 @@
 //                 key={feature.title}
 //                 className="flex items-center gap-4 p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-md backdrop-blur-sm"
 //               >
-//                 <div className="p-3 bg-brand-orange/10 rounded-full text-brand-orange">
-//                   {feature.icon}
-//                 </div>
-//                 <div>
+//                 {/* FAST DELIVERY ANIMATED ICON */}
+//                 {feature.title === 'Fast Delivery' ? (
+//                   <div className="nexoleolite-delivery-scene">
+//                     <div className="nexoleolite-delivery-truck">
+//                       {feature.icon}
+//                     </div>
+//                     <div className="nexoleolite-delivery-road" />
+//                   </div>
+//                 ) : (
+//                   <div className="p-3 bg-brand-orange/10 rounded-full text-brand-orange">
+//                     {feature.icon}
+//                   </div>
+//                 )}
+
+//                 <div className={feature.title === 'Fast Delivery' ? 'nexoleolite-delivery-content' : ''}>
 //                   <h3 className="font-semibold text-gray-900 dark:text-white">
 //                     {feature.title}
 //                   </h3>
@@ -1479,7 +1668,7 @@
 //         </section>
 //       )}
 
-//       {/* DISCOUNT DEALS */}
+//       {/* DISCOUNT DEALS — CONTINUOUS SLIDING CAROUSEL */}
 //       {discountProducts.length > 0 && (
 //         <section className="py-16 bg-gradient-to-br from-red-50 via-orange-50 to-white dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
 //           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1501,10 +1690,39 @@
 //               </Link>
 //             </div>
 
-//             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-//               {discountProducts.slice(0, 8).map((product) => (
-//                 <ProductCard key={product.id} product={product} />
-//               ))}
+//             {/* SLIDING PRODUCT TRACK */}
+//             <div
+//               className="nexoleolite-discount-viewport rounded-2xl"
+//               aria-label="Discount deals carousel"
+//             >
+//               <div className="nexoleolite-discount-track">
+//                 {/* FIRST SET */}
+//                 <div className="nexoleolite-discount-group">
+//                   {discountProducts.slice(0, 8).map((product) => (
+//                     <div
+//                       key={`discount-first-${product.id}`}
+//                       className="nexoleolite-discount-card relative"
+//                     >
+//                       <ProductCard product={product} />
+//                     </div>
+//                   ))}
+//                 </div>
+
+//                 {/* DUPLICATE SET FOR SEAMLESS LOOP */}
+//                 <div
+//                   className="nexoleolite-discount-group"
+//                   aria-hidden="true"
+//                 >
+//                   {discountProducts.slice(0, 8).map((product) => (
+//                     <div
+//                       key={`discount-second-${product.id}`}
+//                       className="nexoleolite-discount-card relative"
+//                     >
+//                       <ProductCard product={product} />
+//                     </div>
+//                   ))}
+//                 </div>
+//               </div>
 //             </div>
 //           </div>
 //         </section>
@@ -1533,7 +1751,7 @@
 //         </div>
 //       </section>
 
-//       {/* NEW ARRIVALS */}
+//       {/* NEW ARRIVALS — STAGGERED BOUNCE ANIMATION */}
 //       <section className="py-16">
 //         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 //           <div className="flex justify-between items-center mb-8">
@@ -1549,8 +1767,16 @@
 //           </div>
 
 //           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-//             {newArrivals.slice(0, 8).map((product) => (
-//               <ProductCard key={product.id} product={product} />
+//             {newArrivals.slice(0, 8).map((product, index) => (
+//               <div
+//                 key={product.id}
+//                 className="nexoleolite-new-arrival-card"
+//                 style={{
+//                   animationDelay: `${(index % 4) * 0.25}s`,
+//                 }}
+//               >
+//                 <ProductCard product={product} />
+//               </div>
 //             ))}
 //           </div>
 //         </div>
@@ -1603,6 +1829,8 @@
 // };
 
 // export default LandingPage;
+
+
 
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -2278,12 +2506,125 @@ const LandingPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900">
-        <div
-          className="animate-spin rounded-full h-16 w-16 border-4 border-brand-orange border-t-transparent"
-          role="status"
-          aria-label="Loading products"
-        />
+      <div className="nexo-loading-screen relative min-h-screen flex items-center justify-center px-5 overflow-hidden">
+        <style>{`
+          @keyframes nexoTruckDrive {
+            0% { transform: translateX(-65vw) translateY(5px) scale(.88); opacity: 0; }
+            12% { opacity: 1; }
+            35% { transform: translateX(-12vw) translateY(-2px) scale(1); }
+            65% { transform: translateX(12vw) translateY(1px) scale(1); }
+            88% { opacity: 1; }
+            100% { transform: translateX(65vw) translateY(-3px) scale(.92); opacity: 0; }
+          }
+          @keyframes nexoRoadMove {
+            from { background-position-x: 0; }
+            to { background-position-x: -240px; }
+          }
+          @keyframes nexoLoaderGlow {
+            0%, 100% { opacity: .45; transform: scaleX(.78); }
+            50% { opacity: 1; transform: scaleX(1); }
+          }
+          @keyframes nexoLoaderPulse {
+            0%, 100% { opacity: .45; }
+            50% { opacity: 1; }
+          }
+          @keyframes nexoImageSlide {
+            0%, 20% { opacity: 1; transform: scale(1.04) translateX(0); }
+            25%, 95% { opacity: 0; transform: scale(1.12) translateX(-2%); }
+            100% { opacity: 1; transform: scale(1.04) translateX(0); }
+          }
+          @keyframes nexoImageSlideTwo {
+            0%, 20% { opacity: 0; transform: scale(1.12) translateX(2%); }
+            25%, 45% { opacity: 1; transform: scale(1.04) translateX(0); }
+            50%, 100% { opacity: 0; transform: scale(1.12) translateX(-2%); }
+          }
+          @keyframes nexoImageSlideThree {
+            0%, 45% { opacity: 0; transform: scale(1.12) translateX(2%); }
+            50%, 70% { opacity: 1; transform: scale(1.04) translateX(0); }
+            75%, 100% { opacity: 0; transform: scale(1.12) translateX(-2%); }
+          }
+          @keyframes nexoImageSlideFour {
+            0%, 70% { opacity: 0; transform: scale(1.12) translateX(2%); }
+            75%, 95% { opacity: 1; transform: scale(1.04) translateX(0); }
+            100% { opacity: 0; transform: scale(1.12) translateX(-2%); }
+          }
+          @keyframes nexoLoadingEntrance {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+          .nexo-loading-screen { background: #171717; color: #fff; isolation: isolate; }
+          .nexo-loading-slide {
+            position: absolute; inset: -2%; z-index: 0; background-size: cover; background-position: center;
+            opacity: 0; will-change: opacity, transform; animation-duration: 24s; animation-timing-function: ease-in-out; animation-iteration-count: infinite;
+          }
+          .nexo-loading-slide-one { background-image: url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=2000&auto=format&fit=crop'); animation-name: nexoImageSlide; }
+          .nexo-loading-slide-two { background-image: url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=2000&auto=format&fit=crop'); animation-name: nexoImageSlideTwo; }
+          .nexo-loading-slide-three { background-image: url('https://images.unsplash.com/photo-1542838132-92c53300491e?w=2000&auto=format&fit=crop'); animation-name: nexoImageSlideThree; }
+          .nexo-loading-slide-four { background-image: url('https://images.unsplash.com/photo-1556761175-b413da4baf72?w=2000&auto=format&fit=crop'); animation-name: nexoImageSlideFour; }
+          .nexo-loading-screen::before {
+            content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            background: linear-gradient(105deg, rgba(0,0,0,.78), rgba(0,0,0,.48) 52%, rgba(0,0,0,.72));
+          }
+          .nexo-loading-screen::after {
+            content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            background: radial-gradient(ellipse at 50% 55%, rgba(249,115,22,.12), transparent 55%);
+          }
+          .nexo-loading-content { position: relative; z-index: 2; animation: nexoLoadingEntrance .7s ease-out both; }
+          .nexo-loading-truck { animation: nexoTruckDrive 5.2s ease-in-out infinite; }
+          .nexo-loading-road {
+            background-image: repeating-linear-gradient(90deg, transparent 0 70px, rgba(255,255,255,.75) 70px 125px, transparent 125px 240px);
+            background-size: 240px 100%;
+            animation: nexoRoadMove .7s linear infinite;
+          }
+          .nexo-loading-progress::after {
+            content: ''; display: block; width: 42%; height: 100%; border-radius: 9999px;
+            background: linear-gradient(90deg, #f97316, #ffd08a, #f97316);
+            box-shadow: 0 0 18px rgba(249,115,22,.75); animation: nexoLoaderGlow 1.8s ease-in-out infinite;
+          }
+          .nexo-loading-dots { animation: nexoLoaderPulse 1.2s ease-in-out infinite; }
+          @media (prefers-reduced-motion: reduce) {
+            .nexo-loading-truck, .nexo-loading-road, .nexo-loading-progress::after, .nexo-loading-dots, .nexo-loading-content { animation: none !important; }
+            .nexo-loading-slide { animation: none !important; opacity: 0; }
+            .nexo-loading-slide-one { opacity: 1; }
+          }
+        `}</style>
+
+        <div className="nexo-loading-slide nexo-loading-slide-one" aria-hidden="true" />
+        <div className="nexo-loading-slide nexo-loading-slide-two" aria-hidden="true" />
+        <div className="nexo-loading-slide nexo-loading-slide-three" aria-hidden="true" />
+        <div className="nexo-loading-slide nexo-loading-slide-four" aria-hidden="true" />
+
+        <div className="nexo-loading-content w-full max-w-2xl text-center">
+          <div className="inline-flex items-center justify-center gap-3 mb-6">
+            <div className="rounded-2xl bg-orange-500/15 border border-orange-400/30 p-3 shadow-[0_0_35px_rgba(249,115,22,.12)]">
+              <ShoppingBag className="h-8 w-8 text-orange-400" />
+            </div>
+            <div className="text-left">
+              <div className="text-2xl sm:text-3xl font-black tracking-tight">NEXO<span className="text-orange-400">LEOLITE</span></div>
+              <div className="text-xs sm:text-sm text-white/80 tracking-widest uppercase">Shop smart. Sell better.</div>
+            </div>
+          </div>
+
+          <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight mb-3 drop-shadow-lg">Great finds are just moments away</h1>
+          <p className="text-sm sm:text-base text-white/85 mb-8">Bringing buyers, sellers, and great deals together.</p>
+
+          <div className="relative h-32 sm:h-36 mx-auto max-w-xl mb-3 overflow-hidden rounded-2xl border border-blue-100/10 bg-black/20 backdrop-blur-sm">
+            <div className="absolute bottom-7 left-0 right-0 h-2 rounded-full bg-white/10" />
+            <div className="absolute bottom-7 left-0 right-0 h-2 nexo-loading-road" />
+            <div className="nexo-loading-truck absolute bottom-8 left-1/2 -translate-x-1/2 text-orange-400 drop-shadow-[0_0_24px_rgba(249,115,22,.75)]">
+              <Truck className="h-16 w-24 sm:h-20 sm:w-28" strokeWidth={1.7} />
+            </div>
+            <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-2 text-orange-200 text-xs sm:text-sm whitespace-nowrap">
+              <ShoppingBag className="h-4 w-4" /> <span>Delivering a better shopping experience</span>
+            </div>
+          </div>
+
+          <div className="nexo-loading-progress h-2.5 rounded-full bg-white/10 overflow-hidden border border-white/15 mt-6 max-w-md mx-auto" role="progressbar" aria-label="Loading marketplace">
+            <div className="h-full w-full" />
+          </div>
+          <div className="mt-4 text-sm sm:text-base text-white">Preparing your marketplace<span className="nexo-loading-dots">...</span></div>
+          <div className="mt-2 text-xs sm:text-sm text-white/65">Hang tight — your next great find is coming.</div>
+        </div>
       </div>
     );
   }
@@ -2783,6 +3124,25 @@ const LandingPage = () => {
 
       {/* SHOP BY CATEGORY */}
       <section className="py-16">
+        <style>{`
+          @keyframes nexoCategoryBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-9px); }
+          }
+          .nexo-category-bounce {
+            animation: nexoCategoryBounce 1.8s ease-in-out infinite;
+            will-change: transform;
+          }
+          .nexo-category-bounce:hover {
+            animation-play-state: paused;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .nexo-category-bounce {
+              animation: none;
+              will-change: auto;
+            }
+          }
+        `}</style>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">
             Shop by <span className="text-brand-orange">Category</span>
@@ -2793,7 +3153,8 @@ const LandingPage = () => {
               <Link
                 key={category.name}
                 to={`/shop?category=${encodeURIComponent(category.name)}`}
-                className="group text-center"
+                className="group text-center nexo-category-bounce"
+                style={{ animationDelay: `${index * 0.14}s` }}
               >
                 <div className="w-20 h-20 mx-auto rounded-2xl overflow-hidden shadow-md group-hover:scale-105 transition duration-300">
                   <img
