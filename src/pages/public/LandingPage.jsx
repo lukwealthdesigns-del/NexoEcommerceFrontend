@@ -1876,6 +1876,50 @@ const LandingPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
+
+  const loadingMessages = [
+    {
+      title: 'Welcome to Nexoleolite',
+      description: 'Your marketplace for discovering great products and new opportunities.',
+      truck: 'Your next great find is on its way.',
+    },
+    {
+      title: 'Connect with verified vendors',
+      description: 'Explore sellers, compare products, ask questions, and find what you need.',
+      truck: 'Bringing trusted connections closer.',
+    },
+    {
+      title: 'Create your own online store',
+      description: 'Set up your store on Nexoleolite and give your business a place to grow.',
+      truck: 'Your business deserves to be seen.',
+    },
+    {
+      title: 'Put your products in the spotlight',
+      description: 'Post products for sale, add clear photos, and help more shoppers discover what you offer.',
+      truck: 'A bigger audience can start with one listing.',
+    },
+    {
+      title: 'Meet buyers and grow your business',
+      description: 'Chat with interested customers, answer questions, and build lasting connections.',
+      truck: 'Every great business starts with a connection.',
+    },
+    {
+      title: 'Shop with more confidence',
+      description: 'Discover new deals and complete purchases through the official Nexoleolite checkout.',
+      truck: 'A smarter way to shop is just ahead.',
+    },
+  ];
+
+  useEffect(() => {
+    if (!loading) return undefined;
+
+    const messageInterval = setInterval(() => {
+      setLoadingMessageIndex((previous) => (previous + 1) % 6);
+    }, 3600);
+
+    return () => clearInterval(messageInterval);
+  }, [loading]);
   const [heroImageIndex, setHeroImageIndex] = useState(0);
   const [searchPlaceholder, setSearchPlaceholder] = useState('');
 
@@ -2548,6 +2592,10 @@ const LandingPage = () => {
             75%, 95% { opacity: 1; transform: scale(1.04) translateX(0); }
             100% { opacity: 0; transform: scale(1.12) translateX(-2%); }
           }
+          @keyframes nexoMessageEntrance {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
           @keyframes nexoLoadingEntrance {
             from { opacity: 0; transform: translateY(18px); }
             to { opacity: 1; transform: translateY(0); }
@@ -2570,6 +2618,8 @@ const LandingPage = () => {
             background: radial-gradient(ellipse at 50% 55%, rgba(249,115,22,.12), transparent 55%);
           }
           .nexo-loading-content { position: relative; z-index: 2; animation: nexoLoadingEntrance .7s ease-out both; }
+          .nexo-loading-message { animation: nexoMessageEntrance .55s ease-out both; }
+
           .nexo-loading-truck { animation: nexoTruckDrive 5.2s ease-in-out infinite; }
           .nexo-loading-road {
             background-image: repeating-linear-gradient(90deg, transparent 0 70px, rgba(255,255,255,.75) 70px 125px, transparent 125px 240px);
@@ -2584,6 +2634,7 @@ const LandingPage = () => {
           .nexo-loading-dots { animation: nexoLoaderPulse 1.2s ease-in-out infinite; }
           @media (prefers-reduced-motion: reduce) {
             .nexo-loading-truck, .nexo-loading-road, .nexo-loading-progress::after, .nexo-loading-dots, .nexo-loading-content { animation: none !important; }
+            .nexo-loading-message { animation: none !important; }
             .nexo-loading-slide { animation: none !important; opacity: 0; }
             .nexo-loading-slide-one { opacity: 1; }
           }
@@ -2605,8 +2656,14 @@ const LandingPage = () => {
             </div>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight mb-3 drop-shadow-lg">Great finds are just moments away</h1>
-          <p className="text-sm sm:text-base text-white/85 mb-8">Bringing buyers, sellers, and great deals together.</p>
+          <div key={loadingMessageIndex} className="nexo-loading-message min-h-[112px] sm:min-h-[124px] mb-5 flex flex-col items-center justify-center">
+            <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight mb-3 drop-shadow-lg">
+              {loadingMessages[loadingMessageIndex].title}
+            </h1>
+            <p className="max-w-xl text-sm sm:text-base leading-relaxed text-white/85">
+              {loadingMessages[loadingMessageIndex].description}
+            </p>
+          </div>
 
           <div className="relative h-32 sm:h-36 mx-auto max-w-xl mb-3 overflow-hidden rounded-2xl border border-blue-100/10 bg-black/20 backdrop-blur-sm">
             <div className="absolute bottom-7 left-0 right-0 h-2 rounded-full bg-white/10" />
@@ -2615,15 +2672,15 @@ const LandingPage = () => {
               <Truck className="h-16 w-24 sm:h-20 sm:w-28" strokeWidth={1.7} />
             </div>
             <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-2 text-orange-200 text-xs sm:text-sm whitespace-nowrap">
-              <ShoppingBag className="h-4 w-4" /> <span>Delivering a better shopping experience</span>
+              <ShoppingBag className="h-4 w-4 shrink-0" /> <span>{loadingMessages[loadingMessageIndex].truck}</span>
             </div>
           </div>
 
           <div className="nexo-loading-progress h-2.5 rounded-full bg-white/10 overflow-hidden border border-white/15 mt-6 max-w-md mx-auto" role="progressbar" aria-label="Loading marketplace">
             <div className="h-full w-full" />
           </div>
-          <div className="mt-4 text-sm sm:text-base text-white">Preparing your marketplace<span className="nexo-loading-dots">...</span></div>
-          <div className="mt-2 text-xs sm:text-sm text-white/65">Hang tight — your next great find is coming.</div>
+          <div className="mt-4 text-sm sm:text-base font-semibold text-white">Getting Nexoleolite ready<span className="nexo-loading-dots">...</span></div>
+          <div className="mt-2 text-xs sm:text-sm text-white/65">Shop • Sell • Connect • Grow</div>
         </div>
       </div>
     );
