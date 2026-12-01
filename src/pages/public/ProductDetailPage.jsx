@@ -1,4 +1,6 @@
 
+
+
 // import React, { useState, useEffect } from 'react';
 // import { useParams, Link } from 'react-router-dom';
 // import {
@@ -15,6 +17,13 @@
 //   Minus,
 //   Plus,
 //   Rocket,
+//   Tag,
+//   Calendar,
+//   Percent,
+//   Edit2,
+//   Save,
+//   X,
+//   Trash2,
 // } from 'lucide-react';
 
 // import { productsService } from '../../services/products';
@@ -39,7 +48,6 @@
 //   return `http://localhost:8080${path}`;
 // };
 
-// // A boost is active only when its expiry date is still in the future.
 // const isProductBoostActive = (product) => {
 //   if (product?.is_boosted !== true || !product?.boosted_until) {
 //     return false;
@@ -48,6 +56,20 @@
 //   const expiryTime = new Date(product.boosted_until).getTime();
 
 //   return Number.isFinite(expiryTime) && expiryTime > Date.now();
+// };
+
+// const formatDateTimeLocal = (value) => {
+//   if (!value) return '';
+
+//   const date = new Date(value);
+
+//   if (!Number.isFinite(date.getTime())) return '';
+
+//   const offset = date.getTimezoneOffset() * 60000;
+
+//   return new Date(date.getTime() - offset)
+//     .toISOString()
+//     .slice(0, 16);
 // };
 
 // const ProductDetailPage = () => {
@@ -70,6 +92,15 @@
 //   const [addingToCart, setAddingToCart] = useState(false);
 //   const [isBoosting, setIsBoosting] = useState(false);
 
+//   // Promotion editor
+//   const [showPromotionEditor, setShowPromotionEditor] = useState(false);
+//   const [savingPromotion, setSavingPromotion] = useState(false);
+//   const [promotionEnabled, setPromotionEnabled] = useState(false);
+//   const [promotionName, setPromotionName] = useState('');
+//   const [discountPercent, setDiscountPercent] = useState('');
+//   const [promotionStartAt, setPromotionStartAt] = useState('');
+//   const [promotionEndAt, setPromotionEndAt] = useState('');
+
 //   useEffect(() => {
 //     loadProduct();
 //     loadComments();
@@ -86,6 +117,20 @@
 //       setLikesCount(data.likes_count || 0);
 //       setQuantity(1);
 
+//       setPromotionEnabled(Boolean(data.promotion_is_active));
+//       setPromotionName(data.promotion_name || '');
+//       setDiscountPercent(
+//         data.discount_percent != null
+//           ? String(data.discount_percent)
+//           : ''
+//       );
+//       setPromotionStartAt(
+//         formatDateTimeLocal(data.promotion_start_at)
+//       );
+//       setPromotionEndAt(
+//         formatDateTimeLocal(data.promotion_end_at)
+//       );
+
 //       if (data.seller_id) {
 //         try {
 //           const seller = await usersService.getPublicProfile(data.seller_id);
@@ -93,7 +138,7 @@
 //           setSellerInfo(seller);
 //           setFollowersCount(seller.followers_count || 0);
 
-//           if (user && data.seller_id !== user.id) {
+//           if (user && String(data.seller_id) !== String(user.id)) {
 //             const followStatus = await checkFollowStatus(data.seller_id);
 //             setIsFollowing(Boolean(followStatus.is_following));
 //           } else {
@@ -210,7 +255,7 @@
 //       return;
 //     }
 
-//     if (user.id === sellerId) {
+//     if (String(user.id) === String(sellerId)) {
 //       toast.error('You cannot follow yourself');
 //       return;
 //     }
@@ -248,7 +293,7 @@
 //       return;
 //     }
 
-//     if (user.id !== product?.seller_id) {
+//     if (String(user.id) !== String(product?.seller_id)) {
 //       toast.error('You can only boost your own products');
 //       return;
 //     }
@@ -258,7 +303,6 @@
 //       return;
 //     }
 
-//     // Check the expiry date, not just the database boolean.
 //     if (isProductBoostActive(product)) {
 //       toast.error('This product already has an active boost!');
 //       return;
@@ -307,8 +351,150 @@
 //     }
 //   };
 
+//   // Save or update the owner's promotion.
+//   const handleSavePromotion = async (e) => {
+//     e.preventDefault();
+
+//     if (!user || String(user.id) !== String(product?.seller_id)) {
+//       toast.error('You can only edit your own product promotion');
+//       return;
+//     }
+
+//     const discount = Number(discountPercent);
+
+//     if (promotionEnabled) {
+//       if (
+//         !Number.isInteger(discount) ||
+//         discount < 1 ||
+//         discount > 99
+//       ) {
+//         toast.error('Enter a whole-number discount between 1% and 99%');
+//         return;
+//       }
+
+//       if (promotionStartAt && promotionEndAt) {
+//         const start = new Date(promotionStartAt).getTime();
+//         const end = new Date(promotionEndAt).getTime();
+
+//         if (
+//           !Number.isFinite(start) ||
+//           !Number.isFinite(end) ||
+//           start >= end
+//         ) {
+//           toast.error('Promotion end date must be after the start date');
+//           return;
+//         }
+//       }
+//     }
+
+//     const payload = {
+//       promotion_is_active: Boolean(promotionEnabled),
+//       promotion_name: promotionName.trim() || null,
+//       discount_percent: promotionEnabled ? discount : null,
+//       promotion_start_at:
+//         promotionStartAt
+//           ? new Date(promotionStartAt).toISOString()
+//           : null,
+//       promotion_end_at:
+//         promotionEndAt
+//           ? new Date(promotionEndAt).toISOString()
+//           : null,
+//     };
+
+//     setSavingPromotion(true);
+
+//     try {
+//       await productsService.updateProduct(product.id, payload);
+
+//       toast.success(
+//         promotionEnabled
+//           ? 'Promotion saved successfully!'
+//           : 'Promotion settings updated!'
+//       );
+
+//       setShowPromotionEditor(false);
+//       await loadProduct();
+//     } catch (error) {
+//       console.error('Failed to save promotion:', error);
+
+//       const detail = error.response?.data?.detail;
+
+//       toast.error(
+//         typeof detail === 'string'
+//           ? detail
+//           : 'Failed to save promotion. Please try again.'
+//       );
+//     } finally {
+//       setSavingPromotion(false);
+//     }
+//   };
+
+//   const handleRemovePromotion = async () => {
+//     if (!user || String(user.id) !== String(product?.seller_id)) {
+//       toast.error('You can only edit your own product promotion');
+//       return;
+//     }
+
+//     if (!window.confirm('Are you sure you want to remove this promotion?')) {
+//       return;
+//     }
+
+//     setSavingPromotion(true);
+
+//     try {
+//       await productsService.updateProduct(product.id, {
+//         promotion_is_active: false,
+//         promotion_name: null,
+//         discount_percent: null,
+//         promotion_start_at: null,
+//         promotion_end_at: null,
+//       });
+
+//       toast.success('Promotion removed successfully');
+
+//       setPromotionEnabled(false);
+//       setPromotionName('');
+//       setDiscountPercent('');
+//       setPromotionStartAt('');
+//       setPromotionEndAt('');
+//       setShowPromotionEditor(false);
+
+//       await loadProduct();
+//     } catch (error) {
+//       console.error('Failed to remove promotion:', error);
+
+//       const detail = error.response?.data?.detail;
+
+//       toast.error(
+//         typeof detail === 'string'
+//           ? detail
+//           : 'Failed to remove promotion'
+//       );
+//     } finally {
+//       setSavingPromotion(false);
+//     }
+//   };
+
+//   // Manual availability is independent of stock_qty.
+//   const isManuallyOutOfStock = Boolean(product?.is_out_of_stock);
+
+//   const isUnavailable =
+//     isManuallyOutOfStock || product?.stock_qty === 0;
+
 //   const handleAddToCart = async () => {
 //     if (!product) return;
+
+//     // Prevent adding manually unavailable products.
+//     if (Boolean(product.is_out_of_stock)) {
+//       toast.error('This product is currently out of stock');
+//       return;
+//     }
+
+//     // Preserve the existing stock quantity protection.
+//     if (product.stock_qty === 0) {
+//       toast.error('This product is currently out of stock');
+//       return;
+//     }
 
 //     setAddingToCart(true);
 
@@ -333,6 +519,11 @@
 //   };
 
 //   const updateQuantity = (newQuantity) => {
+//     if (isUnavailable) {
+//       toast.error('This product is currently unavailable');
+//       return;
+//     }
+
 //     if (newQuantity < 1) return;
 
 //     if (product?.stock_qty != null && newQuantity > product.stock_qty) {
@@ -354,7 +545,6 @@
 //     })),
 //   ];
 
-//   // Automatically advance media every 4 seconds; pause on hover.
 //   useEffect(() => {
 //     if (allMedia.length <= 1 || !autoPlay) return;
 
@@ -365,22 +555,45 @@
 //     return () => clearInterval(interval);
 //   }, [allMedia.length, autoPlay]);
 
-//   // Recalculate when the product is loaded or updated.
 //   const isBoostActive = isProductBoostActive(product);
+
+//   const isOwner =
+//     Boolean(user) &&
+//     Boolean(product) &&
+//     String(user.id) === String(product.seller_id);
 
 //   const showBoostButton =
 //     Boolean(user) &&
-//     user.id === product?.seller_id &&
+//     String(user.id) === String(product?.seller_id) &&
 //     user.is_premium &&
 //     product?.status === 'approved' &&
 //     !isBoostActive;
 
 //   const showPremiumUpgrade =
 //     Boolean(user) &&
-//     user.id === product?.seller_id &&
+//     String(user.id) === String(product?.seller_id) &&
 //     !user.is_premium &&
 //     product?.status === 'approved' &&
 //     !isBoostActive;
+
+//   const isPromotionActive = product?.is_promotion_active === true;
+
+//   const regularPrice = Number(
+//     product?.regular_price ?? product?.price ?? 0
+//   );
+
+//   const effectivePrice = Number(
+//     product?.effective_price ??
+//       product?.discounted_price ??
+//       product?.price ??
+//       0
+//   );
+
+//   const displayPrice = isPromotionActive
+//     ? effectivePrice
+//     : regularPrice;
+
+//   const totalPrice = displayPrice * quantity;
 
 //   if (loading) {
 //     return (
@@ -422,8 +635,6 @@
 //     product.seller?.avatar ||
 //     null;
 
-//   const totalPrice = (product.price || 0) * quantity;
-
 //   return (
 //     <div className="min-h-screen bg-black">
 //       <div className="max-w-6xl mx-auto px-4 py-6">
@@ -435,7 +646,22 @@
 //           Back to Shop
 //         </Link>
 
-//         {/* Boost banner only appears while the boost is active */}
+//         {isManuallyOutOfStock && (
+//           <div className="mb-4 p-4 bg-red-500/10 border border-red-500/40 rounded-xl">
+//             <div className="flex items-center gap-3">
+//               <span className="w-3 h-3 rounded-full bg-red-500" />
+//               <div>
+//                 <p className="text-red-400 font-bold text-lg">
+//                   OUT OF STOCK
+//                 </p>
+//                 <p className="text-gray-300 text-sm">
+//                   This product is currently unavailable for purchase.
+//                 </p>
+//               </div>
+//             </div>
+//           </div>
+//         )}
+
 //         {isBoostActive && (
 //           <div className="mb-4 p-3 bg-gradient-to-r from-orange-500/20 to-brand-orange/20 border border-brand-orange/50 rounded-xl">
 //             <div className="flex items-center justify-between flex-wrap gap-2">
@@ -451,6 +677,31 @@
 //                 {new Date(product.boosted_until).toLocaleDateString()}
 //               </span>
 //             </div>
+//           </div>
+//         )}
+
+//         {isPromotionActive && (
+//           <div className="mb-4 p-4 bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/30 rounded-xl">
+//             <div className="flex items-center gap-2 text-green-400">
+//               <Tag className="h-5 w-5" />
+//               <span className="font-semibold">
+//                 {product.promotion_name || 'Special Promotion'}
+//               </span>
+//               {product.discount_percent != null && (
+//                 <span className="ml-auto bg-green-500 text-black text-xs font-bold px-3 py-1 rounded-full">
+//                   {product.discount_percent}% OFF
+//                 </span>
+//               )}
+//             </div>
+//             <p className="text-gray-300 text-sm mt-2">
+//               This product is currently on promotion.
+//             </p>
+//             {product.promotion_end_at && (
+//               <p className="text-gray-400 text-xs mt-1">
+//                 Promotion ends:{' '}
+//                 {new Date(product.promotion_end_at).toLocaleString()}
+//               </p>
+//             )}
 //           </div>
 //         )}
 
@@ -485,7 +736,12 @@
 //                 />
 //               )}
 
-//               {/* Previous / Next arrows */}
+//               {isManuallyOutOfStock && (
+//                 <div className="absolute top-4 left-4 bg-red-600 text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg">
+//                   OUT OF STOCK
+//                 </div>
+//               )}
+
 //               {allMedia.length > 1 && (
 //                 <>
 //                   <button
@@ -517,7 +773,6 @@
 //                 </>
 //               )}
 
-//               {/* Media indicators */}
 //               {allMedia.length > 1 && (
 //                 <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2 z-10">
 //                   {allMedia.map((_, idx) => (
@@ -536,14 +791,12 @@
 //                 </div>
 //               )}
 
-//               {/* Image counter */}
 //               {allMedia.length > 1 && (
 //                 <div className="absolute top-4 right-4 bg-black/50 rounded-full px-3 py-1 text-xs text-white">
 //                   {currentMediaIndex + 1} / {allMedia.length}
 //                 </div>
 //               )}
 
-//               {/* Seller profile link */}
 //               {sellerId && (
 //                 <Link
 //                   to={`/profile/${sellerId}`}
@@ -554,7 +807,6 @@
 //               )}
 //             </div>
 
-//             {/* Thumbnail strip */}
 //             {allMedia.length > 1 && (
 //               <div className="flex gap-2 p-3 overflow-x-auto bg-gray-900">
 //                 {allMedia.map((media, idx) => (
@@ -636,7 +888,7 @@
 //                 </div>
 //               )}
 
-//               {user && sellerId && user.id !== sellerId && (
+//               {user && sellerId && String(user.id) !== String(sellerId) && (
 //                 <button
 //                   type="button"
 //                   onClick={handleFollow}
@@ -663,15 +915,38 @@
 //                 {product.title}
 //               </h1>
 
-//               <p className="text-3xl font-bold text-brand-orange">
-//                 ₦{Number(product.price || 0).toLocaleString()}
-//               </p>
-
-//               {product.old_price != null && (
-//                 <p className="text-gray-400 line-through text-sm">
-//                   ₦{Number(product.old_price).toLocaleString()}
-//                 </p>
+//               {isManuallyOutOfStock && (
+//                 <div className="inline-flex items-center gap-2 mb-3 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-semibold">
+//                   <span className="w-2 h-2 rounded-full bg-red-500" />
+//                   This product is out of stock
+//                 </div>
 //               )}
+
+//               <div className="flex items-center flex-wrap gap-3">
+//                 <p className="text-3xl font-bold text-brand-orange">
+//                   ₦{Number(displayPrice).toLocaleString()}
+//                 </p>
+
+//                 {isPromotionActive && (
+//                   <>
+//                     <p className="text-gray-400 line-through text-sm">
+//                       ₦{Number(regularPrice).toLocaleString()}
+//                     </p>
+
+//                     {product.discount_percent != null && (
+//                       <span className="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-semibold">
+//                         Save {product.discount_percent}%
+//                       </span>
+//                     )}
+//                   </>
+//                 )}
+
+//                 {!isPromotionActive && product.old_price != null && (
+//                   <p className="text-gray-400 line-through text-sm">
+//                     ₦{Number(product.old_price).toLocaleString()}
+//                   </p>
+//                 )}
+//               </div>
 
 //               <p className="text-gray-400 mt-3">
 //                 {product.description}
@@ -700,6 +975,217 @@
 //                 <span>Stock: {product.stock_qty ?? 0}</span>
 //               </div>
 //             </div>
+
+//             {/* Owner Promotion Management */}
+//             {isOwner && (
+//               <div className="mb-4 p-4 bg-gray-900 border border-gray-800 rounded-2xl">
+//                 <div className="flex items-center justify-between gap-3 flex-wrap">
+//                   <div>
+//                     <h3 className="text-white font-semibold flex items-center gap-2">
+//                       <Tag className="h-5 w-5 text-brand-orange" />
+//                       Product Promotion
+//                     </h3>
+
+//                     <p className="text-gray-400 text-sm mt-1">
+//                       Create or manage a discount for this product.
+//                     </p>
+
+//                     {product.promotion_name && (
+//                       <p className="text-gray-300 text-sm mt-2">
+//                         Current promotion: {product.promotion_name}
+//                       </p>
+//                     )}
+
+//                     {product.discount_percent != null && (
+//                       <p className="text-gray-400 text-sm">
+//                         Discount: {product.discount_percent}%
+//                       </p>
+//                     )}
+
+//                     <p className="text-xs mt-1">
+//                       {isPromotionActive ? (
+//                         <span className="text-green-400">
+//                           Promotion currently active
+//                         </span>
+//                       ) : product.promotion_is_active ? (
+//                         <span className="text-yellow-400">
+//                           Promotion enabled but not currently active
+//                         </span>
+//                       ) : (
+//                         <span className="text-gray-500">
+//                           No active promotion
+//                         </span>
+//                       )}
+//                     </p>
+//                   </div>
+
+//                   <button
+//                     type="button"
+//                     onClick={() => setShowPromotionEditor((prev) => !prev)}
+//                     className="px-4 py-2 rounded-lg bg-brand-orange hover:bg-orange-600 text-white font-semibold flex items-center gap-2"
+//                   >
+//                     {showPromotionEditor ? (
+//                       <>
+//                         <X className="h-4 w-4" />
+//                         Close
+//                       </>
+//                     ) : (
+//                       <>
+//                         <Edit2 className="h-4 w-4" />
+//                         Edit Promotion
+//                       </>
+//                     )}
+//                   </button>
+//                 </div>
+
+//                 {showPromotionEditor && (
+//                   <form
+//                     onSubmit={handleSavePromotion}
+//                     className="mt-5 pt-5 border-t border-gray-800 space-y-4"
+//                   >
+//                     <label className="flex items-center gap-3 cursor-pointer">
+//                       <input
+//                         type="checkbox"
+//                         checked={promotionEnabled}
+//                         onChange={(e) =>
+//                           setPromotionEnabled(e.target.checked)
+//                         }
+//                         className="w-5 h-5 accent-orange-500"
+//                       />
+//                       <span className="text-white font-medium">
+//                         Enable this promotion
+//                       </span>
+//                     </label>
+
+//                     <div>
+//                       <label className="block text-gray-300 text-sm mb-2">
+//                         Promotion name
+//                       </label>
+//                       <input
+//                         type="text"
+//                         maxLength={100}
+//                         value={promotionName}
+//                         onChange={(e) =>
+//                           setPromotionName(e.target.value)
+//                         }
+//                         placeholder="e.g. Black Friday Sale"
+//                         className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+//                       />
+//                     </div>
+
+//                     <div>
+//                       <label className="block text-gray-300 text-sm mb-2">
+//                         Discount percentage
+//                       </label>
+//                       <div className="relative">
+//                         <Percent className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500" />
+//                         <input
+//                           type="number"
+//                           min="1"
+//                           max="99"
+//                           step="1"
+//                           value={discountPercent}
+//                           onChange={(e) =>
+//                             setDiscountPercent(e.target.value)
+//                           }
+//                           disabled={!promotionEnabled}
+//                           placeholder="Enter discount (1 - 99)"
+//                           className="w-full pl-11 pr-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange disabled:opacity-50"
+//                         />
+//                       </div>
+//                     </div>
+
+//                     <div className="grid sm:grid-cols-2 gap-4">
+//                       <div>
+//                         <label className="block text-gray-300 text-sm mb-2">
+//                           Start date (optional)
+//                         </label>
+//                         <div className="relative">
+//                           <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+//                           <input
+//                             type="datetime-local"
+//                             value={promotionStartAt}
+//                             onChange={(e) =>
+//                               setPromotionStartAt(e.target.value)
+//                             }
+//                             disabled={!promotionEnabled}
+//                             className="w-full pl-10 pr-2 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:outline-none focus:border-brand-orange disabled:opacity-50"
+//                           />
+//                         </div>
+//                       </div>
+
+//                       <div>
+//                         <label className="block text-gray-300 text-sm mb-2">
+//                           End date (optional)
+//                         </label>
+//                         <div className="relative">
+//                           <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+//                           <input
+//                             type="datetime-local"
+//                             value={promotionEndAt}
+//                             onChange={(e) =>
+//                               setPromotionEndAt(e.target.value)
+//                             }
+//                             disabled={!promotionEnabled}
+//                             className="w-full pl-10 pr-2 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:outline-none focus:border-brand-orange disabled:opacity-50"
+//                           />
+//                         </div>
+//                       </div>
+//                     </div>
+
+//                     {promotionEnabled && discountPercent && (
+//                       <div className="p-3 bg-gray-800 rounded-lg">
+//                         <p className="text-gray-400 text-sm">
+//                           Estimated promotional price
+//                         </p>
+//                         <p className="text-green-400 text-xl font-bold mt-1">
+//                           ₦
+//                           {Number(
+//                             regularPrice *
+//                               (1 - Number(discountPercent) / 100)
+//                           ).toLocaleString(undefined, {
+//                             maximumFractionDigits: 2,
+//                           })}
+//                         </p>
+//                         <p className="text-gray-500 text-xs mt-1">
+//                           Based on the regular product price. The backend
+//                           calculates the final checkout price.
+//                         </p>
+//                       </div>
+//                     )}
+
+//                     <div className="flex flex-wrap gap-3">
+//                       <button
+//                         type="submit"
+//                         disabled={savingPromotion}
+//                         className="px-5 py-3 rounded-lg bg-brand-orange hover:bg-orange-600 text-white font-semibold flex items-center gap-2 disabled:opacity-50"
+//                       >
+//                         {savingPromotion ? (
+//                           <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+//                         ) : (
+//                           <Save className="h-4 w-4" />
+//                         )}
+//                         {savingPromotion ? 'Saving...' : 'Save Promotion'}
+//                       </button>
+
+//                       {(product.promotion_name ||
+//                         product.discount_percent != null ||
+//                         product.promotion_is_active) && (
+//                         <button
+//                           type="button"
+//                           onClick={handleRemovePromotion}
+//                           disabled={savingPromotion}
+//                           className="px-5 py-3 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-semibold flex items-center gap-2 disabled:opacity-50"
+//                         >
+//                           <Trash2 className="h-4 w-4" />
+//                           Remove Promotion
+//                         </button>
+//                       )}
+//                     </div>
+//                   </form>
+//                 )}
+//               </div>
+//             )}
 
 //             {/* Boost Button */}
 //             {showBoostButton && (
@@ -761,12 +1247,12 @@
 //             <div className="mb-4 p-4 bg-gray-900 rounded-2xl">
 //               <p className="text-white text-sm mb-2">Quantity:</p>
 
-//               <div className="flex items-center gap-3">
+//               <div className="flex items-center gap-3 flex-wrap">
 //                 <button
 //                   type="button"
 //                   onClick={() => updateQuantity(quantity - 1)}
-//                   className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition text-white"
-//                   disabled={quantity <= 1}
+//                   className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition text-white disabled:opacity-40"
+//                   disabled={isUnavailable || quantity <= 1}
 //                 >
 //                   <Minus className="h-4 w-4" />
 //                 </button>
@@ -778,10 +1264,13 @@
 //                 <button
 //                   type="button"
 //                   onClick={() => updateQuantity(quantity + 1)}
-//                   className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition text-white"
+//                   className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition text-white disabled:opacity-40"
 //                   disabled={
-//                     product.stock_qty != null &&
-//                     quantity >= product.stock_qty
+//                     isUnavailable ||
+//                     (
+//                       product.stock_qty != null &&
+//                       quantity >= product.stock_qty
+//                     )
 //                   }
 //                 >
 //                   <Plus className="h-4 w-4" />
@@ -791,13 +1280,19 @@
 //                   Total: ₦{totalPrice.toLocaleString()}
 //                 </span>
 //               </div>
+
+//               {isUnavailable && (
+//                 <p className="text-red-400 text-sm mt-3">
+//                   This product cannot currently be purchased.
+//                 </p>
+//               )}
 //             </div>
 
 //             {/* Add to Cart */}
 //             <button
 //               type="button"
 //               onClick={handleAddToCart}
-//               disabled={addingToCart || product.stock_qty === 0}
+//               disabled={addingToCart || isUnavailable}
 //               className="w-full mb-4 py-3 rounded-full font-semibold transition flex items-center justify-center gap-2 bg-brand-orange text-white hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed"
 //             >
 //               {addingToCart ? (
@@ -806,9 +1301,11 @@
 //                 <ShoppingCart className="h-5 w-5" />
 //               )}
 
-//               {product.stock_qty === 0
-//                 ? 'Out of Stock'
-//                 : `Add to Cart • ₦${totalPrice.toLocaleString()}`}
+//               {addingToCart
+//                 ? 'Adding to Cart...'
+//                 : isUnavailable
+//                   ? 'Out of Stock'
+//                   : `Add to Cart • ₦${totalPrice.toLocaleString()}`}
 //             </button>
 
 //             {/* Action Buttons */}
@@ -913,7 +1410,6 @@
 //                             ).toLocaleDateString()}
 //                           </p>
 
-//                           {/* Replies */}
 //                           {comment.replies?.length > 0 && (
 //                             <div className="mt-2 space-y-2 pl-3 border-l border-gray-700">
 //                               {comment.replies.map((reply) => {
@@ -978,8 +1474,6 @@
 // };
 
 // export default ProductDetailPage;
-
-
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
@@ -1095,6 +1589,7 @@ const ProductDetailPage = () => {
       setProduct(data);
       setLikesCount(data.likes_count || 0);
       setQuantity(1);
+      setCurrentMediaIndex(0);
 
       setPromotionEnabled(Boolean(data.promotion_is_active));
       setPromotionName(data.promotion_name || '');
@@ -1576,7 +2071,7 @@ const ProductDetailPage = () => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-screen bg-black">
+      <div className="flex justify-center items-center min-h-screen bg-white dark:bg-black">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-orange" />
       </div>
     );
@@ -1584,9 +2079,11 @@ const ProductDetailPage = () => {
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="min-h-screen bg-white dark:bg-black flex items-center justify-center">
         <div className="text-center">
-          <p className="text-white text-xl mb-4">Product not found</p>
+          <p className="text-gray-900 dark:text-white text-xl mb-4">
+            Product not found
+          </p>
           <Link
             to="/shop"
             className="text-brand-orange hover:underline"
@@ -1615,11 +2112,11 @@ const ProductDetailPage = () => {
     null;
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-white dark:bg-black text-gray-900 dark:text-white transition-colors duration-200">
       <div className="max-w-6xl mx-auto px-4 py-6">
         <Link
           to="/shop"
-          className="inline-flex items-center gap-2 text-gray-400 hover:text-white mb-4"
+          className="inline-flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-4 transition-colors"
         >
           <ArrowLeft className="h-5 w-5" />
           Back to Shop
@@ -1633,7 +2130,7 @@ const ProductDetailPage = () => {
                 <p className="text-red-400 font-bold text-lg">
                   OUT OF STOCK
                 </p>
-                <p className="text-gray-300 text-sm">
+                <p className="text-gray-700 dark:text-gray-300 text-sm">
                   This product is currently unavailable for purchase.
                 </p>
               </div>
@@ -1646,12 +2143,12 @@ const ProductDetailPage = () => {
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <Rocket className="h-5 w-5 text-brand-orange" />
-                <span className="text-white font-semibold">
+                <span className="text-gray-900 dark:text-white font-semibold">
                   This product is BOOSTED!
                 </span>
               </div>
 
-              <span className="text-gray-400 text-sm">
+              <span className="text-gray-600 dark:text-gray-400 text-sm">
                 Boosted until:{' '}
                 {new Date(product.boosted_until).toLocaleDateString()}
               </span>
@@ -1661,7 +2158,7 @@ const ProductDetailPage = () => {
 
         {isPromotionActive && (
           <div className="mb-4 p-4 bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/30 rounded-xl">
-            <div className="flex items-center gap-2 text-green-400">
+            <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
               <Tag className="h-5 w-5" />
               <span className="font-semibold">
                 {product.promotion_name || 'Special Promotion'}
@@ -1672,11 +2169,11 @@ const ProductDetailPage = () => {
                 </span>
               )}
             </div>
-            <p className="text-gray-300 text-sm mt-2">
+            <p className="text-gray-700 dark:text-gray-300 text-sm mt-2">
               This product is currently on promotion.
             </p>
             {product.promotion_end_at && (
-              <p className="text-gray-400 text-xs mt-1">
+              <p className="text-gray-600 dark:text-gray-400 text-xs mt-1">
                 Promotion ends:{' '}
                 {new Date(product.promotion_end_at).toLocaleString()}
               </p>
@@ -1686,7 +2183,7 @@ const ProductDetailPage = () => {
 
         <div className="grid md:grid-cols-2 gap-8">
           {/* Media Section */}
-          <div className="bg-gray-900 rounded-2xl overflow-hidden">
+          <div className="bg-gray-100 dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800">
             <div
               className="relative aspect-square"
               onMouseEnter={() => setAutoPlay(false)}
@@ -1787,7 +2284,7 @@ const ProductDetailPage = () => {
             </div>
 
             {allMedia.length > 1 && (
-              <div className="flex gap-2 p-3 overflow-x-auto bg-gray-900">
+              <div className="flex gap-2 p-3 overflow-x-auto bg-gray-100 dark:bg-gray-900">
                 {allMedia.map((media, idx) => (
                   <button
                     key={idx}
@@ -1801,8 +2298,8 @@ const ProductDetailPage = () => {
                     }`}
                   >
                     {media.type === 'video' ? (
-                      <div className="w-full h-full bg-gray-800 flex items-center justify-center">
-                        <Play className="h-5 w-5 text-white" />
+                      <div className="w-full h-full bg-gray-200 dark:bg-gray-800 flex items-center justify-center">
+                        <Play className="h-5 w-5 text-gray-900 dark:text-white" />
                       </div>
                     ) : (
                       <img
@@ -1820,7 +2317,7 @@ const ProductDetailPage = () => {
           {/* Product Information */}
           <div>
             {/* Seller Information */}
-            <div className="flex items-center justify-between mb-4 p-4 bg-gray-900 rounded-2xl">
+            <div className="flex items-center justify-between mb-4 p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl">
               {sellerId ? (
                 <Link
                   to={`/profile/${sellerId}`}
@@ -1841,10 +2338,10 @@ const ProductDetailPage = () => {
                   </div>
 
                   <div>
-                    <p className="text-white font-semibold">
+                    <p className="text-gray-900 dark:text-white font-semibold">
                       {sellerName}
                     </p>
-                    <p className="text-gray-400 text-sm">
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">
                       {followersCount}{' '}
                       {followersCount === 1 ? 'follower' : 'followers'}
                     </p>
@@ -1859,10 +2356,12 @@ const ProductDetailPage = () => {
                   </div>
 
                   <div>
-                    <p className="text-white font-semibold">
+                    <p className="text-gray-900 dark:text-white font-semibold">
                       {sellerName}
                     </p>
-                    <p className="text-gray-400 text-sm">Seller</p>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">
+                      Seller
+                    </p>
                   </div>
                 </div>
               )}
@@ -1873,7 +2372,7 @@ const ProductDetailPage = () => {
                   onClick={handleFollow}
                   className={`px-4 py-2 rounded-full text-sm font-semibold transition flex items-center gap-2 ${
                     isFollowing
-                      ? 'bg-gray-800 text-white border border-gray-700 hover:bg-gray-700'
+                      ? 'bg-gray-200 dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-300 dark:border-gray-700 hover:bg-gray-300 dark:hover:bg-gray-700'
                       : 'bg-brand-orange text-white hover:bg-orange-600'
                   }`}
                 >
@@ -1889,13 +2388,13 @@ const ProductDetailPage = () => {
             </div>
 
             {/* Product Details */}
-            <div className="mb-4 p-4 bg-gray-900 rounded-2xl">
-              <h1 className="text-2xl font-bold text-white mb-2">
+            <div className="mb-4 p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
                 {product.title}
               </h1>
 
               {isManuallyOutOfStock && (
-                <div className="inline-flex items-center gap-2 mb-3 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-semibold">
+                <div className="inline-flex items-center gap-2 mb-3 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 dark:text-red-400 text-sm font-semibold">
                   <span className="w-2 h-2 rounded-full bg-red-500" />
                   This product is out of stock
                 </div>
@@ -1908,12 +2407,12 @@ const ProductDetailPage = () => {
 
                 {isPromotionActive && (
                   <>
-                    <p className="text-gray-400 line-through text-sm">
+                    <p className="text-gray-500 dark:text-gray-400 line-through text-sm">
                       ₦{Number(regularPrice).toLocaleString()}
                     </p>
 
                     {product.discount_percent != null && (
-                      <span className="px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-semibold">
+                      <span className="px-2 py-1 rounded-full bg-green-500/20 text-green-600 dark:text-green-400 text-xs font-semibold">
                         Save {product.discount_percent}%
                       </span>
                     )}
@@ -1921,31 +2420,31 @@ const ProductDetailPage = () => {
                 )}
 
                 {!isPromotionActive && product.old_price != null && (
-                  <p className="text-gray-400 line-through text-sm">
+                  <p className="text-gray-500 dark:text-gray-400 line-through text-sm">
                     ₦{Number(product.old_price).toLocaleString()}
                   </p>
                 )}
               </div>
 
-              <p className="text-gray-400 mt-3">
+              <p className="text-gray-700 dark:text-gray-400 mt-3">
                 {product.description}
               </p>
 
               <div className="flex flex-wrap gap-2 mt-3">
                 {product.category && (
-                  <span className="px-2 py-1 bg-gray-800 rounded-full text-xs text-gray-400">
+                  <span className="px-2 py-1 bg-gray-200 dark:bg-gray-800 rounded-full text-xs text-gray-600 dark:text-gray-400">
                     {product.category}
                   </span>
                 )}
 
                 {product.condition && (
-                  <span className="px-2 py-1 bg-gray-800 rounded-full text-xs text-gray-400 capitalize">
+                  <span className="px-2 py-1 bg-gray-200 dark:bg-gray-800 rounded-full text-xs text-gray-600 dark:text-gray-400 capitalize">
                     {product.condition}
                   </span>
                 )}
               </div>
 
-              <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
+              <div className="flex items-center gap-4 mt-3 text-xs text-gray-500 dark:text-gray-400">
                 <span className="flex items-center gap-1">
                   <Eye className="h-3 w-3" />
                   {product.views || 0} views
@@ -1957,41 +2456,41 @@ const ProductDetailPage = () => {
 
             {/* Owner Promotion Management */}
             {isOwner && (
-              <div className="mb-4 p-4 bg-gray-900 border border-gray-800 rounded-2xl">
+              <div className="mb-4 p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div>
-                    <h3 className="text-white font-semibold flex items-center gap-2">
+                    <h3 className="text-gray-900 dark:text-white font-semibold flex items-center gap-2">
                       <Tag className="h-5 w-5 text-brand-orange" />
                       Product Promotion
                     </h3>
 
-                    <p className="text-gray-400 text-sm mt-1">
+                    <p className="text-gray-600 dark:text-gray-400 text-sm mt-1">
                       Create or manage a discount for this product.
                     </p>
 
                     {product.promotion_name && (
-                      <p className="text-gray-300 text-sm mt-2">
+                      <p className="text-gray-700 dark:text-gray-300 text-sm mt-2">
                         Current promotion: {product.promotion_name}
                       </p>
                     )}
 
                     {product.discount_percent != null && (
-                      <p className="text-gray-400 text-sm">
+                      <p className="text-gray-600 dark:text-gray-400 text-sm">
                         Discount: {product.discount_percent}%
                       </p>
                     )}
 
                     <p className="text-xs mt-1">
                       {isPromotionActive ? (
-                        <span className="text-green-400">
+                        <span className="text-green-600 dark:text-green-400">
                           Promotion currently active
                         </span>
                       ) : product.promotion_is_active ? (
-                        <span className="text-yellow-400">
+                        <span className="text-yellow-600 dark:text-yellow-400">
                           Promotion enabled but not currently active
                         </span>
                       ) : (
-                        <span className="text-gray-500">
+                        <span className="text-gray-500 dark:text-gray-400">
                           No active promotion
                         </span>
                       )}
@@ -2020,7 +2519,7 @@ const ProductDetailPage = () => {
                 {showPromotionEditor && (
                   <form
                     onSubmit={handleSavePromotion}
-                    className="mt-5 pt-5 border-t border-gray-800 space-y-4"
+                    className="mt-5 pt-5 border-t border-gray-200 dark:border-gray-800 space-y-4"
                   >
                     <label className="flex items-center gap-3 cursor-pointer">
                       <input
@@ -2031,13 +2530,13 @@ const ProductDetailPage = () => {
                         }
                         className="w-5 h-5 accent-orange-500"
                       />
-                      <span className="text-white font-medium">
+                      <span className="text-gray-900 dark:text-white font-medium">
                         Enable this promotion
                       </span>
                     </label>
 
                     <div>
-                      <label className="block text-gray-300 text-sm mb-2">
+                      <label className="block text-gray-700 dark:text-gray-300 text-sm mb-2">
                         Promotion name
                       </label>
                       <input
@@ -2048,12 +2547,12 @@ const ProductDetailPage = () => {
                           setPromotionName(e.target.value)
                         }
                         placeholder="e.g. Black Friday Sale"
-                        className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+                        className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-gray-300 text-sm mb-2">
+                      <label className="block text-gray-700 dark:text-gray-300 text-sm mb-2">
                         Discount percentage
                       </label>
                       <div className="relative">
@@ -2069,14 +2568,14 @@ const ProductDetailPage = () => {
                           }
                           disabled={!promotionEnabled}
                           placeholder="Enter discount (1 - 99)"
-                          className="w-full pl-11 pr-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange disabled:opacity-50"
+                          className="w-full pl-11 pr-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange disabled:opacity-50"
                         />
                       </div>
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-gray-300 text-sm mb-2">
+                        <label className="block text-gray-700 dark:text-gray-300 text-sm mb-2">
                           Start date (optional)
                         </label>
                         <div className="relative">
@@ -2088,13 +2587,13 @@ const ProductDetailPage = () => {
                               setPromotionStartAt(e.target.value)
                             }
                             disabled={!promotionEnabled}
-                            className="w-full pl-10 pr-2 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:outline-none focus:border-brand-orange disabled:opacity-50"
+                            className="w-full pl-10 pr-2 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-brand-orange disabled:opacity-50"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-gray-300 text-sm mb-2">
+                        <label className="block text-gray-700 dark:text-gray-300 text-sm mb-2">
                           End date (optional)
                         </label>
                         <div className="relative">
@@ -2106,18 +2605,18 @@ const ProductDetailPage = () => {
                               setPromotionEndAt(e.target.value)
                             }
                             disabled={!promotionEnabled}
-                            className="w-full pl-10 pr-2 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:outline-none focus:border-brand-orange disabled:opacity-50"
+                            className="w-full pl-10 pr-2 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-brand-orange disabled:opacity-50"
                           />
                         </div>
                       </div>
                     </div>
 
                     {promotionEnabled && discountPercent && (
-                      <div className="p-3 bg-gray-800 rounded-lg">
-                        <p className="text-gray-400 text-sm">
+                      <div className="p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                        <p className="text-gray-600 dark:text-gray-400 text-sm">
                           Estimated promotional price
                         </p>
-                        <p className="text-green-400 text-xl font-bold mt-1">
+                        <p className="text-green-600 dark:text-green-400 text-xl font-bold mt-1">
                           ₦
                           {Number(
                             regularPrice *
@@ -2154,7 +2653,7 @@ const ProductDetailPage = () => {
                           type="button"
                           onClick={handleRemovePromotion}
                           disabled={savingPromotion}
-                          className="px-5 py-3 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-semibold flex items-center gap-2 disabled:opacity-50"
+                          className="px-5 py-3 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 dark:text-red-400 border border-red-500/30 font-semibold flex items-center gap-2 disabled:opacity-50"
                         >
                           <Trash2 className="h-4 w-4" />
                           Remove Promotion
@@ -2171,12 +2670,12 @@ const ProductDetailPage = () => {
               <div className="mb-4 p-4 bg-gradient-to-r from-orange-500/10 to-brand-orange/10 border border-brand-orange/30 rounded-2xl">
                 <div className="flex items-center justify-between flex-wrap gap-3">
                   <div>
-                    <h3 className="text-white font-semibold flex items-center gap-2">
+                    <h3 className="text-gray-900 dark:text-white font-semibold flex items-center gap-2">
                       <Rocket className="h-5 w-5 text-brand-orange" />
                       Boost This Product
                     </h3>
 
-                    <p className="text-gray-400 text-sm mt-1">
+                    <p className="text-gray-600 dark:text-gray-400 text-sm mt-1">
                       Get more visibility! Boosted products appear in the
                       ads carousel and get priority placement.
                     </p>
@@ -2206,9 +2705,9 @@ const ProductDetailPage = () => {
 
             {/* Premium Upgrade Prompt */}
             {showPremiumUpgrade && (
-              <div className="mb-4 p-4 bg-gray-900 rounded-2xl">
+              <div className="mb-4 p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl">
                 <div className="text-center">
-                  <p className="text-gray-300 mb-2">
+                  <p className="text-gray-700 dark:text-gray-300 mb-2">
                     ✨ Want to boost this product?
                   </p>
 
@@ -2223,27 +2722,29 @@ const ProductDetailPage = () => {
             )}
 
             {/* Quantity Selector */}
-            <div className="mb-4 p-4 bg-gray-900 rounded-2xl">
-              <p className="text-white text-sm mb-2">Quantity:</p>
+            <div className="mb-4 p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl">
+              <p className="text-gray-900 dark:text-white text-sm mb-2">
+                Quantity:
+              </p>
 
               <div className="flex items-center gap-3 flex-wrap">
                 <button
                   type="button"
                   onClick={() => updateQuantity(quantity - 1)}
-                  className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition text-white disabled:opacity-40"
+                  className="p-2 rounded-full bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700 transition text-gray-900 dark:text-white disabled:opacity-40"
                   disabled={isUnavailable || quantity <= 1}
                 >
                   <Minus className="h-4 w-4" />
                 </button>
 
-                <span className="text-white text-lg font-semibold w-12 text-center">
+                <span className="text-gray-900 dark:text-white text-lg font-semibold w-12 text-center">
                   {quantity}
                 </span>
 
                 <button
                   type="button"
                   onClick={() => updateQuantity(quantity + 1)}
-                  className="p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition text-white disabled:opacity-40"
+                  className="p-2 rounded-full bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700 transition text-gray-900 dark:text-white disabled:opacity-40"
                   disabled={
                     isUnavailable ||
                     (
@@ -2255,13 +2756,13 @@ const ProductDetailPage = () => {
                   <Plus className="h-4 w-4" />
                 </button>
 
-                <span className="text-gray-400 text-sm ml-4">
+                <span className="text-gray-600 dark:text-gray-400 text-sm ml-4">
                   Total: ₦{totalPrice.toLocaleString()}
                 </span>
               </div>
 
               {isUnavailable && (
-                <p className="text-red-400 text-sm mt-3">
+                <p className="text-red-500 dark:text-red-400 text-sm mt-3">
                   This product cannot currently be purchased.
                 </p>
               )}
@@ -2288,11 +2789,11 @@ const ProductDetailPage = () => {
             </button>
 
             {/* Action Buttons */}
-            <div className="flex gap-6 p-4 bg-gray-900 rounded-2xl mb-4">
+            <div className="flex gap-6 p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl mb-4">
               <button
                 type="button"
                 onClick={handleLike}
-                className="flex items-center gap-2 text-white hover:text-red-500 transition"
+                className="flex items-center gap-2 text-gray-900 dark:text-white hover:text-red-500 transition"
               >
                 <Heart
                   className={`h-6 w-6 ${
@@ -2302,7 +2803,7 @@ const ProductDetailPage = () => {
                 <span>{likesCount}</span>
               </button>
 
-              <div className="flex items-center gap-2 text-white">
+              <div className="flex items-center gap-2 text-gray-900 dark:text-white">
                 <MessageCircle className="h-6 w-6" />
                 <span>{comments.length}</span>
               </div>
@@ -2310,7 +2811,7 @@ const ProductDetailPage = () => {
               <button
                 type="button"
                 onClick={handleShare}
-                className="flex items-center gap-2 text-white hover:text-brand-orange transition"
+                className="flex items-center gap-2 text-gray-900 dark:text-white hover:text-brand-orange transition"
               >
                 <Share2 className="h-6 w-6" />
                 <span>Share</span>
@@ -2318,8 +2819,8 @@ const ProductDetailPage = () => {
             </div>
 
             {/* Comments */}
-            <div className="bg-gray-900 rounded-2xl p-4">
-              <h3 className="text-white font-semibold mb-3">
+            <div className="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-4">
+              <h3 className="text-gray-900 dark:text-white font-semibold mb-3">
                 Comments ({comments.length})
               </h3>
 
@@ -2332,7 +2833,7 @@ const ProductDetailPage = () => {
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
                   placeholder="Add a comment..."
-                  className="flex-1 px-4 py-2 bg-gray-800 rounded-full text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-brand-orange"
+                  className="flex-1 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-brand-orange"
                 />
 
                 <button
@@ -2346,7 +2847,7 @@ const ProductDetailPage = () => {
 
               <div className="space-y-3 max-h-96 overflow-y-auto">
                 {comments.length === 0 ? (
-                  <p className="text-gray-500 text-center py-4">
+                  <p className="text-gray-500 dark:text-gray-400 text-center py-4">
                     No comments yet. Be the first!
                   </p>
                 ) : (
@@ -2358,7 +2859,7 @@ const ProductDetailPage = () => {
 
                     return (
                       <div key={comment.id} className="flex gap-3">
-                        <div className="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                        <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center flex-shrink-0 overflow-hidden">
                           {commenterAvatar ? (
                             <img
                               src={getMediaUrl(commenterAvatar)}
@@ -2369,28 +2870,28 @@ const ProductDetailPage = () => {
                               }}
                             />
                           ) : (
-                            <span className="text-white text-xs">
+                            <span className="text-gray-900 dark:text-white text-xs">
                               {commenterName[0]?.toUpperCase() || 'U'}
                             </span>
                           )}
                         </div>
 
                         <div className="flex-1">
-                          <p className="text-white text-sm">
+                          <p className="text-gray-900 dark:text-white text-sm">
                             <span className="font-semibold">
                               {commenterName}
                             </span>{' '}
                             {comment.content}
                           </p>
 
-                          <p className="text-gray-500 text-xs mt-0.5">
+                          <p className="text-gray-500 dark:text-gray-400 text-xs mt-0.5">
                             {new Date(
                               comment.created_at
                             ).toLocaleDateString()}
                           </p>
 
                           {comment.replies?.length > 0 && (
-                            <div className="mt-2 space-y-2 pl-3 border-l border-gray-700">
+                            <div className="mt-2 space-y-2 pl-3 border-l border-gray-300 dark:border-gray-700">
                               {comment.replies.map((reply) => {
                                 const replyName =
                                   reply.user?.name || 'Unknown';
@@ -2402,7 +2903,7 @@ const ProductDetailPage = () => {
                                     key={reply.id}
                                     className="flex gap-2"
                                   >
-                                    <div className="w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                                    <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center flex-shrink-0 overflow-hidden">
                                       {replyAvatar ? (
                                         <img
                                           src={getMediaUrl(replyAvatar)}
@@ -2413,21 +2914,21 @@ const ProductDetailPage = () => {
                                           }}
                                         />
                                       ) : (
-                                        <span className="text-white text-xs">
+                                        <span className="text-gray-900 dark:text-white text-xs">
                                           {replyName[0]?.toUpperCase() || 'U'}
                                         </span>
                                       )}
                                     </div>
 
                                     <div>
-                                      <p className="text-white text-xs">
+                                      <p className="text-gray-900 dark:text-white text-xs">
                                         <span className="font-semibold">
                                           {replyName}
                                         </span>{' '}
                                         {reply.content}
                                       </p>
 
-                                      <p className="text-gray-500 text-xs">
+                                      <p className="text-gray-500 dark:text-gray-400 text-xs">
                                         {new Date(
                                           reply.created_at
                                         ).toLocaleDateString()}
