@@ -1,1836 +1,6 @@
 
 
 
-// import React, { useState, useEffect, useRef } from 'react';
-// import { Link, useNavigate } from 'react-router-dom';
-// import {
-//   Search, MapPin, Star, TrendingUp, ChevronRight, ChevronLeft,
-//   ShoppingBag, ArrowRight, Zap, Shield, Truck, Heart, Crown,
-//   Store, Users, X, Loader2,
-// } from 'lucide-react';
-
-// import ProductCard from '../../components/ui/ProductCard';
-// import AdsCarousel from '../../components/common/AdsCarousel';
-// import { productsService } from '../../services/products';
-// import { usersService } from '../../services/users';
-// import { premiumService } from '../../services/premium';
-// import { useAuthStore } from '../../store/authStore';
-
-// const LandingPage = () => {
-//   const navigate = useNavigate();
-//   const { user, isAuthenticated } = useAuthStore();
-
-//   const [featuredProducts, setFeaturedProducts] = useState([]);
-//   const [promotedProducts, setPromotedProducts] = useState([]);
-//   const [discountProducts, setDiscountProducts] = useState([]);
-//   const [trendingProducts, setTrendingProducts] = useState([]);
-//   const [newArrivals, setNewArrivals] = useState([]);
-
-//   // PREMIUM SELLERS
-//   const [premiumSellers, setPremiumSellers] = useState([]);
-//   const [premiumSellersLoading, setPremiumSellersLoading] = useState(true);
-//   const premiumCarouselRef = useRef(null);
-//   const premiumActiveIndexRef = useRef(0);
-//   const touchStartXRef = useRef(null);
-//   const [premiumActiveIndex, setPremiumActiveIndex] = useState(0);
-//   const [premiumCarouselPaused, setPremiumCarouselPaused] = useState(false);
-
-//   // SELLER SEARCH
-//   const [sellerSearchQuery, setSellerSearchQuery] = useState('');
-//   const [sellerSearchResults, setSellerSearchResults] = useState([]);
-//   const [sellerSearchLoading, setSellerSearchLoading] = useState(false);
-//   const [sellerSearchError, setSellerSearchError] = useState('');
-
-//   const [searchQuery, setSearchQuery] = useState('');
-//   const [selectedCategory, setSelectedCategory] = useState('');
-//   const [loading, setLoading] = useState(true);
-//   const [heroImageIndex, setHeroImageIndex] = useState(0);
-//   const [searchPlaceholder, setSearchPlaceholder] = useState('');
-
-//   // HERO BACKGROUND SLIDESHOW
-//   const heroBackgroundImages = [
-//     'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1920&h=1080&fit=crop',
-//     'https://images.unsplash.com/photo-1523206489230-c012c64b2b48?w=1920&h=1080&fit=crop',
-//     'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=1920&h=1080&fit=crop',
-//     'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1920&h=1080&fit=crop',
-//     'https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=1920&h=1080&fit=crop',
-//     'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1920&h=1080&fit=crop',
-//   ];
-
-//   useEffect(() => {
-//     const heroInterval = setInterval(() => {
-//       setHeroImageIndex((previous) => (previous + 1) % heroBackgroundImages.length);
-//     }, 6000);
-
-//     return () => clearInterval(heroInterval);
-//   }, []);
-
-//   // ANIMATED SEARCH PLACEHOLDER
-//   useEffect(() => {
-//     const phrases = [
-//       'What are you looking for?',
-//       'Search phones, laptops, and electronics...',
-//       'Find fashion, shoes, and accessories...',
-//       'Discover something amazing...',
-//       'Search for your favorite products...',
-//     ];
-
-//     let phraseIndex = 0;
-//     let characterIndex = 0;
-//     let deleting = false;
-//     let timeout;
-
-//     const animatePlaceholder = () => {
-//       const currentPhrase = phrases[phraseIndex];
-
-//       if (!deleting) {
-//         characterIndex++;
-//         setSearchPlaceholder(currentPhrase.substring(0, characterIndex));
-
-//         if (characterIndex >= currentPhrase.length) {
-//           deleting = true;
-//           timeout = setTimeout(animatePlaceholder, 1800);
-//           return;
-//         }
-
-//         timeout = setTimeout(animatePlaceholder, 75);
-//       } else {
-//         characterIndex--;
-//         setSearchPlaceholder(currentPhrase.substring(0, characterIndex));
-
-//         if (characterIndex <= 0) {
-//           deleting = false;
-//           phraseIndex = (phraseIndex + 1) % phrases.length;
-//           timeout = setTimeout(animatePlaceholder, 400);
-//           return;
-//         }
-
-//         timeout = setTimeout(animatePlaceholder, 35);
-//       }
-//     };
-
-//     animatePlaceholder();
-
-//     return () => clearTimeout(timeout);
-//   }, []);
-
-//   // CATEGORIES
-//   const categoriesData = [
-//     {
-//       name: 'Electronics',
-//       images: [
-//         'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=150&h=150&fit=crop',
-//       ],
-//       alt: 'Electronics',
-//     },
-//     {
-//       name: 'Fashion',
-//       images: [
-//         'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=150&h=150&fit=crop',
-//       ],
-//       alt: 'Fashion',
-//     },
-//     {
-//       name: 'Home & Garden',
-//       images: [
-//         'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=150&h=150&fit=crop',
-//       ],
-//       alt: 'Home and Garden',
-//     },
-//     {
-//       name: 'Beauty',
-//       images: [
-//         'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=150&h=150&fit=crop',
-//       ],
-//       alt: 'Beauty',
-//     },
-//     {
-//       name: 'Sports',
-//       images: [
-//         'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=150&h=150&fit=crop',
-//       ],
-//       alt: 'Sports',
-//     },
-//     {
-//       name: 'Food',
-//       images: [
-//         'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=150&h=150&fit=crop',
-//       ],
-//       alt: 'Food',
-//     },
-//     {
-//       name: 'Books',
-//       images: [
-//         'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=150&h=150&fit=crop',
-//       ],
-//       alt: 'Books',
-//     },
-//     {
-//       name: 'Auto',
-//       images: [
-//         'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=150&h=150&fit=crop',
-//         'https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=150&h=150&fit=crop',
-//       ],
-//       alt: 'Auto',
-//     },
-//   ];
-
-//   const [categoryImageIndices, setCategoryImageIndices] = useState(() =>
-//     categoriesData.map(() => 0)
-//   );
-
-//   // CATEGORY IMAGE ROTATION
-//   useEffect(() => {
-//     const interval = setInterval(() => {
-//       setCategoryImageIndices((previous) =>
-//         previous.map((index, i) => (index + 1) % categoriesData[i].images.length)
-//       );
-//     }, 5000);
-
-//     return () => clearInterval(interval);
-//   }, []);
-
-//   // FEATURES
-//   const features = [
-//     {
-//       icon: <Truck className="h-6 w-6" />,
-//       title: 'Fast Delivery',
-//       desc: 'Convenient delivery options for your orders',
-//     },
-//     {
-//       icon: <Shield className="h-6 w-6" />,
-//       title: 'Secure Shopping',
-//       desc: 'Shop with confidence on our marketplace',
-//     },
-//     {
-//       icon: <Zap className="h-6 w-6" />,
-//       title: 'Easy Shopping',
-//       desc: 'Find products that match your needs',
-//     },
-//     {
-//       icon: <Heart className="h-6 w-6" />,
-//       title: 'Buyer and Seller Connection',
-//       desc: 'Connect with sellers about their products',
-//     },
-//   ];
-
-//   // DEMO FALLBACK PRODUCTS
-//   const mockProducts = [
-//     {
-//       id: 'demo-1',
-//       title: 'iPhone 14 Pro Max',
-//       price: 1200000,
-//       category: 'Electronics',
-//       images: ['https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=400&fit=crop'],
-//       views: 1520,
-//       seller_name: 'Apple Store NG',
-//       likes_count: 45,
-//     },
-//     {
-//       id: 'demo-2',
-//       title: 'Nike Air Max 270',
-//       price: 85000,
-//       category: 'Fashion',
-//       images: ['https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=400&fit=crop'],
-//       views: 3200,
-//       seller_name: 'Nike Official',
-//       likes_count: 89,
-//     },
-//     {
-//       id: 'demo-3',
-//       title: 'Samsung Galaxy S23 Ultra',
-//       price: 950000,
-//       category: 'Electronics',
-//       images: ['https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=400&h=400&fit=crop'],
-//       views: 980,
-//       seller_name: 'Samsung NG',
-//       likes_count: 34,
-//     },
-//     {
-//       id: 'demo-4',
-//       title: 'Sony WH-1000XM5',
-//       price: 350000,
-//       category: 'Electronics',
-//       images: ['https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=400&h=400&fit=crop'],
-//       views: 2100,
-//       seller_name: 'Sony Store',
-//       likes_count: 67,
-//     },
-//     {
-//       id: 'demo-5',
-//       title: 'Gucci Handbag',
-//       price: 450000,
-//       category: 'Fashion',
-//       images: ['https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400&h=400&fit=crop'],
-//       views: 560,
-//       seller_name: 'Luxury Hub',
-//       likes_count: 23,
-//     },
-//     {
-//       id: 'demo-6',
-//       title: 'Dyson V15 Vacuum',
-//       price: 650000,
-//       category: 'Home & Garden',
-//       images: ['https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=400&fit=crop'],
-//       views: 430,
-//       seller_name: 'Dyson NG',
-//       likes_count: 12,
-//     },
-//     {
-//       id: 'demo-7',
-//       title: 'MacBook Pro M3',
-//       price: 2500000,
-//       category: 'Electronics',
-//       images: ['https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=400&fit=crop'],
-//       views: 890,
-//       seller_name: 'Apple Store NG',
-//       likes_count: 56,
-//     },
-//     {
-//       id: 'demo-8',
-//       title: 'Adidas Ultraboost',
-//       price: 75000,
-//       category: 'Fashion',
-//       images: ['https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=400&h=400&fit=crop'],
-//       views: 1670,
-//       seller_name: 'Adidas NG',
-//       likes_count: 78,
-//     },
-//   ];
-
-//   // NORMALIZE API RESPONSE SHAPES
-//   const normalizeProducts = (response) => {
-//     if (Array.isArray(response)) return response;
-//     if (Array.isArray(response?.products)) return response.products;
-//     if (Array.isArray(response?.data)) return response.data;
-//     if (Array.isArray(response?.data?.products)) return response.data.products;
-//     return [];
-//   };
-
-//   const normalizeUsers = (response) => {
-//     if (Array.isArray(response)) return response;
-//     if (Array.isArray(response?.users)) return response.users;
-//     if (Array.isArray(response?.data)) return response.data;
-//     if (Array.isArray(response?.data?.users)) return response.data.users;
-//     return [];
-//   };
-
-//   // LOAD PUBLIC PREMIUM SELLERS
-//   useEffect(() => {
-//     let cancelled = false;
-
-//     const loadPremiumSellers = async () => {
-//       setPremiumSellersLoading(true);
-
-//       try {
-//         const response = await premiumService.getPublicSellers();
-
-//         const sellers = Array.isArray(response)
-//           ? response
-//           : Array.isArray(response?.sellers)
-//             ? response.sellers
-//             : Array.isArray(response?.data?.sellers)
-//               ? response.data.sellers
-//               : [];
-
-//         if (!cancelled) {
-//           const sortedSellers = [...sellers].sort(
-//             (a, b) =>
-//               Number(b.product_count ?? b.products_count ?? b.total_products ?? 0) -
-//               Number(a.product_count ?? a.products_count ?? a.total_products ?? 0)
-//           );
-
-//           setPremiumSellers(sortedSellers);
-//           setPremiumActiveIndex(0);
-//           premiumActiveIndexRef.current = 0;
-//         }
-//       } catch (error) {
-//         console.error('Unable to load premium sellers:', error);
-
-//         if (!cancelled) {
-//           setPremiumSellers([]);
-//         }
-//       } finally {
-//         if (!cancelled) {
-//           setPremiumSellersLoading(false);
-//         }
-//       }
-//     };
-
-//     loadPremiumSellers();
-
-//     return () => {
-//       cancelled = true;
-//     };
-//   }, []);
-
-//   // PREMIUM SELLER CAROUSEL CONTROLS
-//   const goToPremiumSeller = (requestedIndex) => {
-//     const container = premiumCarouselRef.current;
-
-//     if (!container || premiumSellers.length === 0) return;
-
-//     const nextIndex =
-//       (requestedIndex + premiumSellers.length) % premiumSellers.length;
-
-//     premiumActiveIndexRef.current = nextIndex;
-//     setPremiumActiveIndex(nextIndex);
-
-//     container.scrollTo({
-//       left: nextIndex * container.clientWidth,
-//       behavior: 'smooth',
-//     });
-//   };
-
-//   const nextPremiumSeller = () => {
-//     goToPremiumSeller(premiumActiveIndexRef.current + 1);
-//   };
-
-//   const previousPremiumSeller = () => {
-//     goToPremiumSeller(premiumActiveIndexRef.current - 1);
-//   };
-
-//   const handlePremiumCarouselScroll = () => {
-//     const container = premiumCarouselRef.current;
-
-//     if (!container || container.clientWidth === 0) return;
-
-//     const nextIndex = Math.round(
-//       container.scrollLeft / container.clientWidth
-//     );
-
-//     const safeIndex = Math.min(
-//       Math.max(nextIndex, 0),
-//       premiumSellers.length - 1
-//     );
-
-//     premiumActiveIndexRef.current = safeIndex;
-//     setPremiumActiveIndex((previous) =>
-//       previous === safeIndex ? previous : safeIndex
-//     );
-//   };
-
-//   // AUTOMATIC PREMIUM SELLER SLIDESHOW
-//   useEffect(() => {
-//     if (premiumSellers.length <= 1 || premiumCarouselPaused) return undefined;
-
-//     const interval = setInterval(() => {
-//       const nextIndex =
-//         (premiumActiveIndexRef.current + 1) % premiumSellers.length;
-
-//       goToPremiumSeller(nextIndex);
-//     }, 3500);
-
-//     return () => clearInterval(interval);
-//   }, [premiumSellers.length, premiumCarouselPaused]);
-
-//   // KEEP CAROUSEL POSITION CORRECT WHEN THE WINDOW RESIZES
-//   useEffect(() => {
-//     const handleResize = () => {
-//       const container = premiumCarouselRef.current;
-
-//       if (!container) return;
-
-//       container.scrollTo({
-//         left: premiumActiveIndexRef.current * container.clientWidth,
-//         behavior: 'auto',
-//       });
-//     };
-
-//     window.addEventListener('resize', handleResize);
-
-//     return () => window.removeEventListener('resize', handleResize);
-//   }, []);
-
-//   // LOAD HOMEPAGE PRODUCTS
-//   useEffect(() => {
-//     let cancelled = false;
-
-//     const loadProducts = async () => {
-//       setLoading(true);
-
-//       const [
-//         featuredRes,
-//         promotedRes,
-//         trendingRes,
-//         newArrivalsRes,
-//         discountRes,
-//       ] = await Promise.allSettled([
-//         productsService.getFeaturedProducts(),
-//         productsService.getPromotedProducts(8),
-//         productsService.getTrendingProducts(),
-//         productsService.getProducts({ sort: 'newest', limit: 8 }),
-//         productsService.getProducts({ sort: 'newest', limit: 100 }),
-//       ]);
-
-//       if (cancelled) return;
-
-//       const featured = featuredRes.status === 'fulfilled'
-//         ? normalizeProducts(featuredRes.value) : [];
-
-//       const promoted = promotedRes.status === 'fulfilled'
-//         ? normalizeProducts(promotedRes.value) : [];
-
-//       const trending = trendingRes.status === 'fulfilled'
-//         ? normalizeProducts(trendingRes.value) : [];
-
-//       const newest = newArrivalsRes.status === 'fulfilled'
-//         ? normalizeProducts(newArrivalsRes.value) : [];
-
-//       const discountCandidates = discountRes.status === 'fulfilled'
-//         ? normalizeProducts(discountRes.value) : [];
-
-//       const activeDiscounts = discountCandidates
-//         .filter((product) => {
-//           const regularPrice = Number(product?.regular_price ?? product?.price);
-//           const salePrice = Number(
-//             product?.effective_price ?? product?.discounted_price
-//           );
-
-//           return (
-//             product?.is_promotion_active === true &&
-//             Number(product?.discount_percent) > 0 &&
-//             Number.isFinite(regularPrice) &&
-//             Number.isFinite(salePrice) &&
-//             regularPrice > salePrice &&
-//             salePrice > 0
-//           );
-//         })
-//         .filter((product, index, products) =>
-//           products.findIndex((item) => item.id === product.id) === index
-//         );
-
-//       setFeaturedProducts(featured.length ? featured : mockProducts);
-//       setPromotedProducts(promoted);
-//       setDiscountProducts(activeDiscounts);
-//       setTrendingProducts(trending.length ? trending : [...mockProducts].reverse());
-//       setNewArrivals(newest.length ? newest : mockProducts);
-//       setLoading(false);
-//     };
-
-//     loadProducts();
-
-//     return () => {
-//       cancelled = true;
-//     };
-//   }, []);
-
-//   // SELLER SEARCH — REAL REGISTERED USERS
-//   useEffect(() => {
-//     const query = sellerSearchQuery.trim();
-
-//     if (query.length < 2) {
-//       setSellerSearchResults([]);
-//       setSellerSearchError('');
-//       setSellerSearchLoading(false);
-//       return;
-//     }
-
-//     let cancelled = false;
-
-//     const timer = setTimeout(async () => {
-//       setSellerSearchLoading(true);
-//       setSellerSearchError('');
-
-//       try {
-//         const response = await usersService.searchUsers(query);
-//         const users = normalizeUsers(response);
-
-//         if (!cancelled) {
-//           setSellerSearchResults(users);
-//         }
-//       } catch (error) {
-//         if (!cancelled) {
-//           setSellerSearchResults([]);
-//           setSellerSearchError(
-//             'Unable to search users right now. Please try again.'
-//           );
-//         }
-//       } finally {
-//         if (!cancelled) {
-//           setSellerSearchLoading(false);
-//         }
-//       }
-//     }, 350);
-
-//     return () => {
-//       cancelled = true;
-//       clearTimeout(timer);
-//     };
-//   }, [sellerSearchQuery]);
-
-//   // SEARCH PRODUCTS
-//   const handleSearch = () => {
-//     const params = new URLSearchParams();
-
-//     if (searchQuery.trim()) params.set('search', searchQuery.trim());
-//     if (selectedCategory) params.set('category', selectedCategory);
-
-//     const query = params.toString();
-//     navigate(query ? `/shop?${query}` : '/shop');
-//   };
-
-//   const handleKeyPress = (event) => {
-//     if (event.key === 'Enter') handleSearch();
-//   };
-
-//   // BECOME A SELLER
-//   const handleSellerClick = () => {
-//     if (isAuthenticated || user) {
-//       navigate('/dashboard/listings');
-//     } else {
-//       navigate('/signup');
-//     }
-//   };
-
-//   // SELLER HELPERS
-//   const getSellerName = (seller) => {
-//     const firstName = seller?.first_name?.trim() || '';
-//     const lastName = seller?.last_name?.trim() || '';
-//     const fullName = `${firstName} ${lastName}`.trim();
-
-//     return (
-//       seller?.full_name ||
-//       fullName ||
-//       seller?.name ||
-//       seller?.username ||
-//       seller?.email ||
-//       'Nexoleolite User'
-//     );
-//   };
-
-//   const getSellerAvatar = (seller) => (
-//     seller?.avatar ||
-//     seller?.avatar_url ||
-//     seller?.profile_picture ||
-//     seller?.profile_image ||
-//     ''
-//   );
-
-//   const getSellerUsername = (seller) => (
-//     seller?.username || seller?.full_name || seller?.name || 'Seller'
-//   );
-
-//   const getSellerId = (seller) => (
-//     seller?.id || seller?.user_id || seller?._id
-//   );
-
-//   const getSellerProductCount = (seller) => (
-//     Number(
-//       seller?.product_count ??
-//       seller?.products_count ??
-//       seller?.total_products ??
-//       0
-//     )
-//   );
-
-//   const openSellerProfile = (seller) => {
-//     const id = getSellerId(seller);
-//     if (id) navigate(`/profile/${id}`);
-//   };
-
-//   const handleSellerSearch = (event) => {
-//     event.preventDefault();
-//     const query = sellerSearchQuery.trim();
-
-//     if (query.length >= 2) {
-//       document.getElementById('seller-search-results')?.scrollIntoView({
-//         behavior: 'smooth',
-//         block: 'nearest',
-//       });
-//     }
-//   };
-
-//   const goToPremium = () => {
-//     if (isAuthenticated || user) {
-//       navigate('/dashboard/premium');
-//     } else {
-//       navigate('/signup');
-//     }
-//   };
-
-//   if (loading) {
-//     return (
-//       <div className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900">
-//         <div
-//           className="animate-spin rounded-full h-16 w-16 border-4 border-brand-orange border-t-transparent"
-//           role="status"
-//           aria-label="Loading products"
-//         />
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div className="min-h-screen bg-white dark:bg-gray-900">
-//       {/* HERO SECTION */}
-//       <section className="relative overflow-hidden">
-//         <style>{`
-//           @keyframes nexoleoliteTickerLeft {
-//             from { transform: translateX(0); }
-//             to { transform: translateX(-50%); }
-//           }
-//           @keyframes nexoleoliteTickerRight {
-//             from { transform: translateX(-50%); }
-//             to { transform: translateX(0); }
-//           }
-//           .nexoleolite-ticker-track {
-//             display: flex;
-//             width: max-content;
-//             will-change: transform;
-//           }
-//           .nexoleolite-ticker-left { animation: nexoleoliteTickerLeft 32s linear infinite; }
-//           .nexoleolite-ticker-right { animation: nexoleoliteTickerRight 38s linear infinite; }
-//           .nexoleolite-ticker-track:hover { animation-play-state: paused; }
-//           @media (prefers-reduced-motion: reduce) {
-//             .nexoleolite-ticker-track { animation: none !important; }
-//           }
-
-//           /* PREMIUM SELLER STYLES */
-//           .premium-gold-banner {
-//             background:
-//               radial-gradient(ellipse at 82% 15%, rgba(255, 132, 0, .8), transparent 32%),
-//               radial-gradient(ellipse at 15% 100%, rgba(176, 91, 13, .38), transparent 38%),
-//               linear-gradient(155deg, #090909 0%, #21150b 42%, #050505 70%, #5a2b08 100%);
-//           }
-//           .premium-gold-line {
-//             position: absolute;
-//             height: 95px;
-//             width: 120%;
-//             left: -10%;
-//             bottom: -45px;
-//             border-top: 3px solid rgba(255, 190, 72, .95);
-//             border-radius: 50%;
-//             transform: rotate(-7deg);
-//             filter: drop-shadow(0 0 5px rgba(255, 170, 45, .85));
-//           }
-//           .premium-gold-line-two {
-//             position: absolute;
-//             height: 100px;
-//             width: 115%;
-//             left: -5%;
-//             bottom: -58px;
-//             border-top: 2px solid rgba(255, 221, 135, .8);
-//             border-radius: 50%;
-//             transform: rotate(-13deg);
-//           }
-//           .premium-seller-scroll {
-//             scrollbar-width: none;
-//             -ms-overflow-style: none;
-//           }
-//           .premium-seller-scroll::-webkit-scrollbar {
-//             display: none;
-//           }
-
-//           /* ================================
-//              DISCOUNT DEALS CONTINUOUS SLIDER
-//           ================================= */
-//           @keyframes nexoleoliteDiscountSlide {
-//             from { transform: translateX(0); }
-//             to { transform: translateX(-50%); }
-//           }
-
-//           .nexoleolite-discount-viewport {
-//             overflow-x: auto;
-//             overflow-y: hidden;
-//             scrollbar-width: none;
-//             -ms-overflow-style: none;
-//             -webkit-overflow-scrolling: touch;
-//           }
-
-//           .nexoleolite-discount-viewport::-webkit-scrollbar {
-//             display: none;
-//           }
-
-//           .nexoleolite-discount-track {
-//             display: flex;
-//             width: max-content;
-//             gap: 0;
-//             animation: nexoleoliteDiscountSlide 10s linear infinite;
-//             will-change: transform;
-//           }
-
-//           .nexoleolite-discount-viewport:hover .nexoleolite-discount-track,
-//           .nexoleolite-discount-viewport:active .nexoleolite-discount-track,
-//           .nexoleolite-discount-viewport:focus-within .nexoleolite-discount-track {
-//             animation-play-state: paused;
-//           }
-
-//           .nexoleolite-discount-group {
-//             display: flex;
-//             flex-shrink: 0;
-//             gap: 1.5rem;
-//           }
-
-//           .nexoleolite-discount-card {
-//             width: 230px;
-//             flex: 0 0 230px;
-//           }
-
-//           @media (min-width: 640px) {
-//             .nexoleolite-discount-card {
-//               width: 260px;
-//               flex-basis: 260px;
-//             }
-//           }
-
-//           @media (min-width: 1024px) {
-//             .nexoleolite-discount-card {
-//               width: 280px;
-//               flex-basis: 280px;
-//             }
-//           }
-
-//           /* NEW ARRIVALS BOUNCE */
-//           @keyframes nexoleoliteNewArrivalBounce {
-//             0%, 100% { transform: translateY(0); }
-//             50% { transform: translateY(-9px); }
-//           }
-
-//           .nexoleolite-new-arrival-card {
-//             animation: nexoleoliteNewArrivalBounce 3.2s ease-in-out infinite;
-//             will-change: transform;
-//           }
-
-//           .nexoleolite-new-arrival-card:hover,
-//           .nexoleolite-new-arrival-card:focus-within {
-//             animation-play-state: paused;
-//           }
-
-//           /* FAST DELIVERY ANIMATION */
-//           @keyframes nexoleoliteDeliveryTruck {
-//             0% {
-//               transform: translateX(-115%) translateY(0);
-//               opacity: 0;
-//             }
-//             12% {
-//               opacity: 1;
-//             }
-//             40% {
-//               transform: translateX(0) translateY(-2px);
-//               opacity: 1;
-//             }
-//             55% {
-//               transform: translateX(0) translateY(0);
-//               opacity: 1;
-//             }
-//             88% {
-//               opacity: 1;
-//             }
-//             100% {
-//               transform: translateX(120%) translateY(0);
-//               opacity: 0;
-//             }
-//           }
-
-//           @keyframes nexoleoliteDeliveryText {
-//             0%, 10% {
-//               opacity: 0;
-//               transform: translateX(22px);
-//             }
-//             25%, 70% {
-//               opacity: 1;
-//               transform: translateX(0);
-//             }
-//             88%, 100% {
-//               opacity: 0;
-//               transform: translateX(-18px);
-//             }
-//           }
-
-//           @keyframes nexoleoliteRoadMotion {
-//             from { background-position-x: 0; }
-//             to { background-position-x: -42px; }
-//           }
-
-//           .nexoleolite-delivery-scene {
-//             position: relative;
-//             width: 58px;
-//             height: 52px;
-//             overflow: hidden;
-//             flex-shrink: 0;
-//             border-radius: 999px;
-//             background: linear-gradient(180deg, rgba(255, 155, 35, .14), rgba(255, 155, 35, .03));
-//           }
-
-//           .nexoleolite-delivery-truck {
-//             position: absolute;
-//             inset: 0;
-//             display: flex;
-//             align-items: center;
-//             justify-content: center;
-//             color: #f97316;
-//             animation: nexoleoliteDeliveryTruck 4.8s ease-in-out infinite;
-//           }
-
-//           .nexoleolite-delivery-truck svg {
-//             width: 28px;
-//             height: 28px;
-//             filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .18));
-//           }
-
-//           .nexoleolite-delivery-road {
-//             position: absolute;
-//             bottom: 7px;
-//             left: 0;
-//             right: 0;
-//             height: 3px;
-//             border-radius: 4px;
-//             background: repeating-linear-gradient(
-//               90deg,
-//               #fb923c 0 12px,
-//               transparent 12px 22px
-//             );
-//             animation: nexoleoliteRoadMotion .55s linear infinite;
-//           }
-
-//           .nexoleolite-delivery-content {
-//             animation: nexoleoliteDeliveryText 4.8s ease-in-out infinite;
-//           }
-
-//           @media (prefers-reduced-motion: reduce) {
-//             .nexoleolite-discount-track,
-//             .nexoleolite-new-arrival-card,
-//             .nexoleolite-delivery-truck,
-//             .nexoleolite-delivery-road,
-//             .nexoleolite-delivery-content {
-//               animation: none !important;
-//             }
-//           }
-//         `}</style>
-
-//         {/* HERO BACKGROUND SLIDESHOW */}
-//         <div className="absolute inset-0 z-0">
-//           {heroBackgroundImages.map((image, index) => (
-//             <img
-//               key={image}
-//               src={image}
-//               alt="E-commerce shopping"
-//               className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1500ms] ease-in-out ${
-//                 index === heroImageIndex ? 'opacity-100' : 'opacity-0'
-//               }`}
-//               loading={index === 0 ? 'eager' : 'lazy'}
-//             />
-//           ))}
-//           <div className="absolute inset-0 bg-gradient-to-br from-brand-orange/40 via-black/40 to-black/60 dark:from-brand-orange/50 dark:via-black/60 dark:to-black/80" />
-//         </div>
-
-//         {/* HERO SLIDESHOW INDICATORS */}
-//         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex gap-2">
-//           {heroBackgroundImages.map((image, index) => (
-//             <span
-//               key={image}
-//               className={`h-1.5 rounded-full transition-all duration-500 ${
-//                 index === heroImageIndex ? 'w-6 bg-white' : 'w-1.5 bg-white/50'
-//               }`}
-//             />
-//           ))}
-//         </div>
-
-//         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
-//           {/* WELCOME TICKER */}
-//           <div className="overflow-hidden py-3 sm:py-4 mb-6 sm:mb-8">
-//             <div className="nexoleolite-ticker-track nexoleolite-ticker-left">
-//               {[0, 1].map((copy) => (
-//                 <div
-//                   key={copy}
-//                   className="flex shrink-0 items-center gap-5 px-5 sm:gap-8 sm:px-8"
-//                   aria-hidden={copy === 1 ? 'true' : undefined}
-//                 >
-//                   <span className="text-lg sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-lg">
-//                     WELCOME TO <span className="text-brand-orange">NEXOLEOLITE</span> — WHERE BUYERS AND SELLERS CONNECT
-//                   </span>
-//                   <span className="text-brand-orange text-xl sm:text-2xl drop-shadow" aria-hidden="true">
-//                     ✦
-//                   </span>
-//                 </div>
-//               ))}
-//             </div>
-//           </div>
-
-//           {/* HERO MAIN CONTENT */}
-//           <div className="text-center max-w-4xl mx-auto">
-//             <h1 className="font-bold text-white mb-6 drop-shadow-lg leading-tight">
-//               <span className="block whitespace-nowrap text-[clamp(1.45rem,5.5vw,4rem)]">
-//                 Buy &amp; Sell Everything
-//               </span>
-//               <span className="block text-brand-orange text-4xl sm:text-5xl md:text-6xl">
-//                 Anywhere
-//               </span>
-//             </h1>
-
-//             <p className="text-lg md:text-xl text-gray-100 mb-10 drop-shadow">
-//               Discover products, connect with sellers, and shop on Nexoleolite.
-//             </p>
-
-//             {/* PRODUCT SEARCH */}
-//             <div className="max-w-3xl mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-2 flex flex-col md:flex-row gap-2">
-//               <div className="flex-1 flex items-center px-4">
-//                 <Search className="h-5 w-5 text-gray-400 shrink-0" />
-//                 <input
-//                   type="text"
-//                   placeholder={searchPlaceholder}
-//                   value={searchQuery}
-//                   onChange={(event) => setSearchQuery(event.target.value)}
-//                   onKeyDown={handleKeyPress}
-//                   className="flex-1 min-w-0 px-3 py-3 outline-none bg-transparent text-gray-900 dark:text-white"
-//                 />
-//               </div>
-
-//               <div className="flex items-center px-4">
-//                 <MapPin className="h-5 w-5 text-gray-400 shrink-0" />
-//                 <select
-//                   value={selectedCategory}
-//                   onChange={(event) => setSelectedCategory(event.target.value)}
-//                   className="flex-1 px-3 py-3 outline-none bg-transparent text-gray-900 dark:text-white"
-//                 >
-//                   <option value="">All Categories</option>
-//                   {categoriesData.map((category) => (
-//                     <option key={category.name} value={category.name}>
-//                       {category.name}
-//                     </option>
-//                   ))}
-//                 </select>
-//               </div>
-
-//               <button
-//                 type="button"
-//                 onClick={handleSearch}
-//                 className="bg-brand-orange text-white px-8 py-3 rounded-xl hover:bg-orange-600 transition font-medium flex items-center justify-center gap-2"
-//               >
-//                 Search <ArrowRight className="h-4 w-4" />
-//               </button>
-//             </div>
-
-//             {/* HERO BUTTONS */}
-//             <div className="flex flex-col sm:flex-row justify-center gap-4 mt-10">
-//               <Link
-//                 to="/shop"
-//                 className="inline-flex items-center justify-center gap-2 bg-brand-orange text-white px-8 py-3 rounded-xl hover:bg-orange-600 transition font-medium"
-//               >
-//                 <ShoppingBag className="h-5 w-5" />
-//                 Shop Now
-//               </Link>
-
-//               <button
-//                 type="button"
-//                 onClick={handleSellerClick}
-//                 className="inline-flex items-center justify-center gap-2 border-2 border-white text-white px-8 py-3 rounded-xl hover:bg-white hover:text-brand-orange transition font-medium"
-//               >
-//                 Become a Seller
-//               </button>
-//             </div>
-
-//             {/* HERO ACTION TICKER */}
-//             <div className="mt-8 mx-auto max-w-4xl overflow-hidden rounded-xl border border-white/30 bg-black/25 backdrop-blur-sm py-3">
-//               <div className="nexoleolite-ticker-track nexoleolite-ticker-left">
-//                 {[0, 1].map((copy) => (
-//                   <div
-//                     key={copy}
-//                     className="flex shrink-0 items-center gap-4 px-5 sm:gap-7 sm:px-8"
-//                     aria-hidden={copy === 1 ? 'true' : undefined}
-//                   >
-//                     {['LIST', 'BUY', 'SELL', 'DISCOVER', 'CONNECT', 'CHAT DIRECTLY', 'GROW'].map((item) => (
-//                       <React.Fragment key={`${copy}-${item}`}>
-//                         <span className="text-xs sm:text-sm font-extrabold tracking-[0.16em] text-white">
-//                           {item}
-//                         </span>
-//                         <span className="text-brand-orange" aria-hidden="true">•</span>
-//                       </React.Fragment>
-//                     ))}
-//                   </div>
-//                 ))}
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-//       </section>
-
-//       {/* FRAUD AWARENESS TICKER */}
-//       <section className="relative overflow-hidden border-y border-red-200 bg-red-50 dark:bg-red-950/40 dark:border-red-900">
-//         <div className="overflow-hidden py-3 sm:py-4">
-//           <div className="nexoleolite-ticker-track nexoleolite-ticker-right">
-//             {[0, 1].map((copy) => (
-//               <div
-//                 key={copy}
-//                 className="flex shrink-0 items-center gap-4 px-5 sm:gap-7 sm:px-8"
-//                 aria-hidden={copy === 1 ? 'true' : undefined}
-//               >
-//                 {[
-//                   '⚠ BEWARE OF FRAUD',
-//                   'CHAT DIRECTLY WITH BUYERS AND SELLERS',
-//                   'NEVER TRANSFER MONEY TO UNKNOWN ACCOUNTS',
-//                   'PAY ONLY THROUGH OFFICIAL NEXOLEOLITE CHECKOUT',
-//                   'NEVER SHARE OTP OR PASSWORD',
-//                 ].map((item) => (
-//                   <React.Fragment key={`${copy}-${item}`}>
-//                     <span className="text-xs sm:text-sm font-extrabold tracking-wide text-red-700 dark:text-red-300">
-//                       {item}
-//                     </span>
-//                     <span className="text-red-400" aria-hidden="true">•</span>
-//                   </React.Fragment>
-//                 ))}
-//               </div>
-//             ))}
-//           </div>
-//         </div>
-//       </section>
-
-//       {/* FEATURES */}
-//       <section className="relative overflow-hidden">
-//         <div className="absolute inset-0 z-0">
-//           <img
-//             src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1920&h=600&fit=crop"
-//             alt="Shopping bags and products"
-//             className="w-full h-full object-cover"
-//             loading="lazy"
-//           />
-//           <div className="absolute inset-0 bg-white/70 dark:bg-gray-900/70" />
-//         </div>
-
-//         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-//           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-//             {features.map((feature) => (
-//               <div
-//                 key={feature.title}
-//                 className="flex items-center gap-4 p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-md backdrop-blur-sm"
-//               >
-//                 {/* FAST DELIVERY ANIMATED ICON */}
-//                 {feature.title === 'Fast Delivery' ? (
-//                   <div className="nexoleolite-delivery-scene">
-//                     <div className="nexoleolite-delivery-truck">
-//                       {feature.icon}
-//                     </div>
-//                     <div className="nexoleolite-delivery-road" />
-//                   </div>
-//                 ) : (
-//                   <div className="p-3 bg-brand-orange/10 rounded-full text-brand-orange">
-//                     {feature.icon}
-//                   </div>
-//                 )}
-
-//                 <div className={feature.title === 'Fast Delivery' ? 'nexoleolite-delivery-content' : ''}>
-//                   <h3 className="font-semibold text-gray-900 dark:text-white">
-//                     {feature.title}
-//                   </h3>
-//                   <p className="text-sm text-gray-500 dark:text-gray-400">
-//                     {feature.desc}
-//                   </p>
-//                 </div>
-//               </div>
-//             ))}
-//           </div>
-//         </div>
-//       </section>
-
-//       {/* MARKETPLACE SAFETY REMINDER */}
-//       <section className="py-10 sm:py-14 bg-gradient-to-br from-orange-50 via-white to-red-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-//         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//           <div className="relative overflow-hidden rounded-3xl border border-orange-200 dark:border-orange-900/60 bg-white dark:bg-gray-800 shadow-lg">
-//             <div className="absolute inset-y-0 left-0 w-1.5 bg-brand-orange" />
-//             <div className="flex flex-col md:flex-row md:items-center gap-5 p-6 sm:p-8">
-//               <div className="shrink-0 rounded-2xl bg-orange-100 dark:bg-orange-900/30 p-4 text-brand-orange">
-//                 <Shield className="h-8 w-8" />
-//               </div>
-//               <div className="flex-1">
-//                 <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-red-600 dark:text-red-400 mb-2">
-//                   Stay alert • Shop safely
-//                 </p>
-//                 <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3">
-//                   Your safety matters on Nexoleolite
-//                 </h2>
-//                 <p className="text-sm sm:text-base leading-relaxed text-gray-600 dark:text-gray-300">
-//                   Buyers and sellers can chat directly to ask questions and discuss products. Be careful of fraud: never transfer money to unknown accounts, complete payments only through official Nexoleolite checkout, and never share your OTP or password.
-//                 </p>
-//               </div>
-//               <Link
-//                 to="/shop"
-//                 className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-5 py-3 font-semibold text-white hover:bg-orange-600 transition"
-//               >
-//                 Shop Safely <ArrowRight className="h-4 w-4" />
-//               </Link>
-//             </div>
-//           </div>
-//         </div>
-//       </section>
-
-//       {/* SHOP BY CATEGORY */}
-//       <section className="py-16">
-//         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//           <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">
-//             Shop by <span className="text-brand-orange">Category</span>
-//           </h2>
-
-//           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-4">
-//             {categoriesData.map((category, index) => (
-//               <Link
-//                 key={category.name}
-//                 to={`/shop?category=${encodeURIComponent(category.name)}`}
-//                 className="group text-center"
-//               >
-//                 <div className="w-20 h-20 mx-auto rounded-2xl overflow-hidden shadow-md group-hover:scale-105 transition duration-300">
-//                   <img
-//                     src={category.images[categoryImageIndices[index]]}
-//                     alt={category.alt}
-//                     className="w-full h-full object-cover transition-opacity duration-500"
-//                     loading="lazy"
-//                   />
-//                 </div>
-//                 <p className="mt-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-//                   {category.name}
-//                 </p>
-//               </Link>
-//             ))}
-//           </div>
-//         </div>
-//       </section>
-
-//       {/* PREMIUM SELLERS + SELLER SEARCH */}
-//       <section className="py-14 sm:py-20 bg-gradient-to-br from-orange-50 via-white to-amber-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-//         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-//           {/* PREMIUM SELLERS HEADER */}
-//           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-8">
-//             <div>
-//               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-100 dark:bg-orange-900/30 text-brand-orange text-xs font-bold uppercase tracking-wider mb-4">
-//                 <Crown className="h-4 w-4" />
-//                 Premium Stores
-//               </div>
-//               <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white">
-//                 Discover <span className="text-brand-orange">Premium Sellers</span>
-//               </h2>
-//               <p className="mt-3 max-w-2xl text-gray-600 dark:text-gray-400">
-//                 Discover active Premium sellers on Nexoleolite. Browse their stores,
-//                 explore their products, and connect directly with sellers.
-//               </p>
-//             </div>
-
-//             <Link
-//               to="/shop"
-//               className="inline-flex items-center gap-2 text-brand-orange font-semibold hover:gap-3 transition-all"
-//             >
-//               Explore Marketplace <ArrowRight className="h-4 w-4" />
-//             </Link>
-//           </div>
-
-//           {/* PREMIUM SELLERS CAROUSEL */}
-//           {premiumSellersLoading ? (
-//             <div className="flex justify-center py-16">
-//               <Loader2 className="h-9 w-9 animate-spin text-brand-orange" />
-//             </div>
-//           ) : premiumSellers.length > 0 ? (
-//             <div
-//               className="relative"
-//               onMouseEnter={() => setPremiumCarouselPaused(true)}
-//               onMouseLeave={() => setPremiumCarouselPaused(false)}
-//               onFocusCapture={() => setPremiumCarouselPaused(true)}
-//               onBlurCapture={(event) => {
-//                 if (!event.currentTarget.contains(event.relatedTarget)) {
-//                   setPremiumCarouselPaused(false);
-//                 }
-//               }}
-//             >
-//               {/* CARD VIEWPORT */}
-//               <div
-//                 ref={premiumCarouselRef}
-//                 onScroll={handlePremiumCarouselScroll}
-//                 onTouchStart={(event) => {
-//                   touchStartXRef.current = event.touches[0].clientX;
-//                   setPremiumCarouselPaused(true);
-//                 }}
-//                 onTouchEnd={(event) => {
-//                   if (touchStartXRef.current !== null) {
-//                     const difference =
-//                       touchStartXRef.current - event.changedTouches[0].clientX;
-
-//                     if (Math.abs(difference) > 55) {
-//                       if (difference > 0) {
-//                         nextPremiumSeller();
-//                       } else {
-//                         previousPremiumSeller();
-//                       }
-//                     }
-//                   }
-
-//                   touchStartXRef.current = null;
-//                   setPremiumCarouselPaused(false);
-//                 }}
-//                 className="premium-seller-scroll flex w-full max-w-[1000px] mx-auto overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-[28px]"
-//                 style={{ WebkitOverflowScrolling: 'touch' }}
-//                 aria-label="Premium seller carousel"
-//               >
-//                 {premiumSellers.map((seller, index) => {
-//                   const sellerName = getSellerName(seller);
-//                   const sellerAvatar = getSellerAvatar(seller);
-//                   const sellerUsername = getSellerUsername(seller);
-//                   const productCount = getSellerProductCount(seller);
-//                   const sellerPlan =
-//                     seller?.premium_plan ||
-//                     seller?.plan ||
-//                     'Premium';
-
-//                   return (
-//                     <article
-//                       key={getSellerId(seller) || index}
-//                       className="min-w-full w-full snap-start overflow-hidden rounded-[28px] border border-amber-500/70 bg-[#171717] text-white shadow-[0_18px_55px_rgba(0,0,0,0.28)]"
-//                     >
-//                       {/* GOLD WAVE BANNER */}
-//                       <div className="premium-gold-banner relative h-[125px] sm:h-[145px] overflow-hidden border-b border-amber-500/30">
-//                         <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-orange-500/10" />
-//                         <div className="premium-gold-line" />
-//                         <div className="premium-gold-line-two" />
-//                         <div className="absolute top-0 right-0 h-28 w-56 rounded-full bg-amber-400/10 blur-3xl" />
-//                         <div className="absolute bottom-0 left-1/3 h-16 w-48 rounded-full bg-orange-500/10 blur-2xl" />
-//                       </div>
-
-//                       {/* CARD CONTENT */}
-//                       <div className="px-4 sm:px-6 pb-5 sm:pb-6">
-//                         {/* PREMIUM LABELS */}
-//                         <div className="flex items-center justify-between gap-3 pt-5">
-//                           <span className="inline-flex items-center gap-2 rounded-full bg-orange-500/15 px-3 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-orange-400">
-//                             <Crown className="h-3.5 w-3.5 fill-current" />
-//                             Premium Seller
-//                           </span>
-
-//                           {index === 0 && (
-//                             <span className="inline-flex items-center rounded-full bg-green-900/50 px-3 py-1.5 text-xs sm:text-sm font-semibold text-green-400">
-//                               TOP STORE
-//                             </span>
-//                           )}
-//                         </div>
-
-//                         {/* SELLER PROFILE */}
-//                         <div className="mt-4 flex items-center gap-4 sm:gap-5">
-//                           <div className="h-[88px] w-[88px] sm:h-[110px] sm:w-[110px] shrink-0 overflow-hidden rounded-[20px] border border-white/20 bg-gray-700 shadow-xl">
-//                             {sellerAvatar ? (
-//                               <img
-//                                 src={sellerAvatar}
-//                                 alt={sellerName}
-//                                 className="h-full w-full object-cover"
-//                                 loading="lazy"
-//                               />
-//                             ) : (
-//                               <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-orange-500 to-amber-600 text-4xl font-extrabold text-white">
-//                                 {sellerName.charAt(0).toUpperCase()}
-//                               </div>
-//                             )}
-//                           </div>
-
-//                           <div className="min-w-0 flex-1">
-//                             <h3 className="truncate text-lg sm:text-xl font-bold text-white">
-//                               {sellerName}
-//                             </h3>
-//                             <p className="mt-1 truncate text-sm sm:text-base text-gray-300">
-//                               @{String(sellerUsername).replace(/^@/, '')}
-//                             </p>
-//                             <div className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-400">
-//                               <span className="flex h-4 w-4 items-center justify-center rounded-full border border-amber-400 text-[10px]">
-//                                 ✓
-//                               </span>
-//                               Premium store
-//                             </div>
-//                           </div>
-//                         </div>
-
-//                         {/* DIVIDER */}
-//                         <div className="my-6 border-t border-amber-100/20" />
-
-//                         {/* STORE STATISTICS */}
-//                         <div className="grid grid-cols-2 gap-4 sm:gap-8">
-//                           <div>
-//                             <p className="text-2xl sm:text-3xl font-bold text-white tabular-nums">
-//                               {productCount}
-//                             </p>
-//                             <p className="mt-2 text-sm sm:text-base text-gray-300">
-//                               Products listed
-//                             </p>
-//                           </div>
-
-//                           <div>
-//                             <p className="text-2xl sm:text-3xl font-bold text-white capitalize">
-//                               {sellerPlan}
-//                             </p>
-//                             <p className="mt-2 text-sm sm:text-base text-gray-300">
-//                               Membership
-//                             </p>
-//                           </div>
-//                         </div>
-
-//                         {/* VISIT STORE BUTTON */}
-//                         <button
-//                           type="button"
-//                           onClick={() => openSellerProfile(seller)}
-//                           className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-orange-500 px-5 py-4 text-base sm:text-lg font-extrabold uppercase tracking-wide text-white shadow-lg shadow-orange-950/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-orange-600 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-orange-500/40"
-//                         >
-//                           Visit Seller's Store
-//                           <ArrowRight className="h-5 w-5" />
-//                         </button>
-//                       </div>
-//                     </article>
-//                   );
-//                 })}
-//               </div>
-
-//               {/* CAROUSEL CONTROLS */}
-//               {premiumSellers.length > 1 && (
-//                 <div className="mx-auto mt-5 flex max-w-[1000px] items-center justify-between gap-4">
-//                   <div className="flex items-center gap-2">
-//                     <button
-//                       type="button"
-//                       onClick={previousPremiumSeller}
-//                       aria-label="Previous premium seller"
-//                       className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-800 shadow-sm transition hover:border-brand-orange hover:bg-brand-orange hover:text-white dark:border-gray-600 dark:bg-gray-800 dark:text-white"
-//                     >
-//                       <ChevronLeft className="h-5 w-5" />
-//                     </button>
-
-//                     <button
-//                       type="button"
-//                       onClick={nextPremiumSeller}
-//                       aria-label="Next premium seller"
-//                       className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-800 shadow-sm transition hover:border-brand-orange hover:bg-brand-orange hover:text-white dark:border-gray-600 dark:bg-gray-800 dark:text-white"
-//                     >
-//                       <ChevronRight className="h-5 w-5" />
-//                     </button>
-//                   </div>
-
-//                   <div className="flex items-center justify-center gap-2">
-//                     {premiumSellers.map((seller, index) => (
-//                       <button
-//                         key={getSellerId(seller) || index}
-//                         type="button"
-//                         onClick={() => goToPremiumSeller(index)}
-//                         aria-label={`Go to premium seller ${index + 1}`}
-//                         aria-current={premiumActiveIndex === index ? 'true' : undefined}
-//                         className={`h-2.5 rounded-full transition-all duration-300 ${
-//                           premiumActiveIndex === index
-//                             ? 'w-8 bg-brand-orange'
-//                             : 'w-2.5 bg-gray-300 hover:bg-orange-300 dark:bg-gray-600'
-//                         }`}
-//                       />
-//                     ))}
-//                   </div>
-
-//                   <p className="min-w-[65px] text-right text-xs font-semibold tabular-nums text-gray-500 dark:text-gray-400">
-//                     {premiumActiveIndex + 1} / {premiumSellers.length}
-//                   </p>
-//                 </div>
-//               )}
-
-//               <p className="mt-3 text-center text-xs text-gray-500 dark:text-gray-400">
-//                 Swipe to explore more Premium sellers
-//               </p>
-//             </div>
-//           ) : (
-//             <div className="rounded-3xl border border-orange-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-8 sm:p-10 text-center shadow-sm">
-//               <div className="mx-auto w-16 h-16 flex items-center justify-center rounded-2xl bg-orange-100 dark:bg-orange-900/30 text-brand-orange">
-//                 <Store className="h-8 w-8" />
-//               </div>
-//               <h3 className="mt-5 text-xl font-bold text-gray-900 dark:text-white">
-//                 Premium stores are growing on Nexoleolite
-//               </h3>
-//               <p className="mt-2 text-gray-600 dark:text-gray-400 max-w-xl mx-auto">
-//                 Premium sellers will appear here so you can explore their stores,
-//                 profile photos, and products in one place.
-//               </p>
-//               <button
-//                 type="button"
-//                 onClick={goToPremium}
-//                 className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-orange px-6 py-3 font-bold text-white hover:bg-orange-600 transition"
-//               >
-//                 Become a Premium Seller <Crown className="h-4 w-4" />
-//               </button>
-//             </div>
-//           )}
-
-//           {/* PREMIUM PROMO */}
-//           <div className="mt-8 relative overflow-hidden rounded-3xl bg-gray-950 text-white shadow-xl">
-//             <div className="absolute inset-0 bg-gradient-to-r from-brand-orange/30 via-transparent to-amber-500/20" />
-//             <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 sm:p-8">
-//               <div className="flex gap-4 items-start">
-//                 <div className="shrink-0 rounded-2xl bg-brand-orange p-3">
-//                   <Crown className="h-6 w-6" />
-//                 </div>
-//                 <div>
-//                   <h3 className="text-xl sm:text-2xl font-extrabold">
-//                     Want your store to stand out?
-//                   </h3>
-//                   <p className="mt-2 text-gray-300 max-w-2xl">
-//                     Become a Premium seller, showcase your products, boost your
-//                     visibility, and give buyers more reasons to discover your store.
-//                   </p>
-//                 </div>
-//               </div>
-//               <button
-//                 type="button"
-//                 onClick={goToPremium}
-//                 className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-6 py-3 font-bold hover:bg-orange-600 transition"
-//               >
-//                 Explore Premium <ArrowRight className="h-4 w-4" />
-//               </button>
-//             </div>
-//           </div>
-
-//           {/* SELLER SEARCH */}
-//           <div className="mt-14 rounded-3xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 sm:p-8 shadow-lg">
-//             <div className="flex items-start gap-4 mb-6">
-//               <div className="shrink-0 rounded-2xl bg-gray-100 dark:bg-gray-700 p-3 text-brand-orange">
-//                 <Users className="h-6 w-6" />
-//               </div>
-//               <div>
-//                 <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-//                   Find a <span className="text-brand-orange">Seller</span>
-//                 </h2>
-//                 <p className="mt-2 text-gray-600 dark:text-gray-400">
-//                   Search Nexoleolite users by name or username and visit their public profile.
-//                 </p>
-//               </div>
-//             </div>
-
-//             <form onSubmit={handleSellerSearch} className="relative max-w-3xl">
-//               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-//               <input
-//                 type="search"
-//                 value={sellerSearchQuery}
-//                 onChange={(event) => setSellerSearchQuery(event.target.value)}
-//                 placeholder="Search a seller by name or username..."
-//                 className="w-full rounded-2xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white pl-12 pr-12 py-4 outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition"
-//                 aria-label="Search registered Nexoleolite users"
-//               />
-//               {sellerSearchQuery && (
-//                 <button
-//                   type="button"
-//                   onClick={() => {
-//                     setSellerSearchQuery('');
-//                     setSellerSearchResults([]);
-//                     setSellerSearchError('');
-//                   }}
-//                   className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-white"
-//                   aria-label="Clear seller search"
-//                 >
-//                   <X className="h-5 w-5" />
-//                 </button>
-//               )}
-//             </form>
-
-//             <div id="seller-search-results" className="mt-6">
-//               {sellerSearchQuery.trim().length < 2 ? (
-//                 <div className="rounded-2xl bg-gray-50 dark:bg-gray-900 p-6 text-center">
-//                   <Users className="h-8 w-8 text-gray-400 mx-auto" />
-//                   <p className="mt-3 text-gray-500 dark:text-gray-400">
-//                     Enter at least 2 characters to search registered users.
-//                   </p>
-//                 </div>
-//               ) : sellerSearchLoading ? (
-//                 <div className="flex items-center justify-center gap-3 py-10 text-gray-500">
-//                   <Loader2 className="h-5 w-5 animate-spin text-brand-orange" />
-//                   Searching users...
-//                 </div>
-//               ) : sellerSearchError ? (
-//                 <div className="rounded-2xl bg-red-50 dark:bg-red-900/20 p-5 text-center text-red-600 dark:text-red-400">
-//                   {sellerSearchError}
-//                 </div>
-//               ) : sellerSearchResults.length > 0 ? (
-//                 <>
-//                   <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-//                     {sellerSearchResults.length} matching account{sellerSearchResults.length !== 1 ? 's' : ''}
-//                   </p>
-//                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-//                     {sellerSearchResults.map((seller, index) => {
-//                       const sellerId = getSellerId(seller);
-//                       const avatar = getSellerAvatar(seller);
-//                       const sellerName = getSellerName(seller);
-
-//                       return (
-//                         <div
-//                           key={sellerId || seller.username || index}
-//                           className="flex items-center gap-4 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-4 hover:border-brand-orange/50 transition"
-//                         >
-//                           <div className="shrink-0 w-14 h-14 rounded-full overflow-hidden bg-orange-100 dark:bg-orange-900/30">
-//                             {avatar ? (
-//                               <img
-//                                 src={avatar}
-//                                 alt={sellerName}
-//                                 className="w-full h-full object-cover"
-//                                 loading="lazy"
-//                               />
-//                             ) : (
-//                               <div className="w-full h-full flex items-center justify-center text-brand-orange font-bold text-xl">
-//                                 {sellerName.charAt(0).toUpperCase()}
-//                               </div>
-//                             )}
-//                           </div>
-
-//                           <div className="flex-1 min-w-0">
-//                             <p className="font-semibold text-gray-900 dark:text-white truncate">
-//                               {sellerName}
-//                             </p>
-//                             <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
-//                               @{seller.username || 'user'}
-//                             </p>
-//                             {seller.is_premium && (
-//                               <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-orange mt-1">
-//                                 <Crown className="h-3 w-3" /> Premium
-//                               </span>
-//                             )}
-//                           </div>
-
-//                           {sellerId && (
-//                             <button
-//                               type="button"
-//                               onClick={() => openSellerProfile(seller)}
-//                               className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-brand-orange px-3 py-2 text-sm font-semibold text-white hover:bg-orange-600 transition"
-//                             >
-//                               View <ArrowRight className="h-3.5 w-3.5" />
-//                             </button>
-//                           )}
-//                         </div>
-//                       );
-//                     })}
-//                   </div>
-//                 </>
-//               ) : (
-//                 <div className="rounded-2xl bg-gray-50 dark:bg-gray-900 p-8 text-center">
-//                   <Search className="h-8 w-8 text-gray-400 mx-auto" />
-//                   <h3 className="mt-3 font-semibold text-gray-900 dark:text-white">
-//                     No users found
-//                   </h3>
-//                   <p className="mt-1 text-gray-500 dark:text-gray-400">
-//                     Try a different name or username.
-//                   </p>
-//                 </div>
-//               )}
-//             </div>
-//           </div>
-//         </div>
-//       </section>
-
-//       {/* ADVERTISEMENTS */}
-//       <AdsCarousel />
-
-//       {/* PROMOTED PRODUCTS */}
-//       {promotedProducts.length > 0 && (
-//         <section className="py-16 bg-orange-50/70 dark:bg-gray-800/50">
-//           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//             <div className="flex justify-between items-center gap-4 mb-8">
-//               <div>
-//                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-//                   <Zap className="h-6 w-6 text-brand-orange" />
-//                   Promoted Products
-//                 </h2>
-//                 <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-//                   Products sellers are promoting on Nexoleolite.
-//                 </p>
-//               </div>
-//               <Link
-//                 to="/shop?boosted=true"
-//                 className="text-brand-orange flex items-center gap-1 hover:gap-2 transition shrink-0"
-//               >
-//                 View All <ChevronRight className="h-4 w-4" />
-//               </Link>
-//             </div>
-
-//             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-//               {promotedProducts.slice(0, 8).map((product) => (
-//                 <div key={product.id} className="relative min-w-0">
-//                   <span className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 rounded-full bg-brand-orange px-3 py-1 text-xs font-semibold text-white shadow">
-//                     <Zap className="h-3 w-3" />
-//                     Promoted
-//                   </span>
-//                   <ProductCard product={product} />
-//                 </div>
-//               ))}
-//             </div>
-//           </div>
-//         </section>
-//       )}
-
-//       {/* DISCOUNT DEALS — CONTINUOUS SLIDING CAROUSEL */}
-//       {discountProducts.length > 0 && (
-//         <section className="py-16 bg-gradient-to-br from-red-50 via-orange-50 to-white dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-//           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-//               <div>
-//                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-//                   <Zap className="h-6 w-6 text-red-500" />
-//                   Discount Deals
-//                 </h2>
-//                 <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-//                   Save more on products with active discounts. Limited-time offers from sellers.
-//                 </p>
-//               </div>
-//               <Link
-//                 to="/shop?discounted=true"
-//                 className="inline-flex items-center gap-1 text-brand-orange hover:gap-2 transition shrink-0 font-medium"
-//               >
-//                 View All Deals <ChevronRight className="h-4 w-4" />
-//               </Link>
-//             </div>
-
-//             {/* SLIDING PRODUCT TRACK */}
-//             <div
-//               className="nexoleolite-discount-viewport rounded-2xl"
-//               aria-label="Discount deals carousel"
-//             >
-//               <div className="nexoleolite-discount-track">
-//                 {/* FIRST SET */}
-//                 <div className="nexoleolite-discount-group">
-//                   {discountProducts.slice(0, 8).map((product) => (
-//                     <div
-//                       key={`discount-first-${product.id}`}
-//                       className="nexoleolite-discount-card relative"
-//                     >
-//                       <ProductCard product={product} />
-//                     </div>
-//                   ))}
-//                 </div>
-
-//                 {/* DUPLICATE SET FOR SEAMLESS LOOP */}
-//                 <div
-//                   className="nexoleolite-discount-group"
-//                   aria-hidden="true"
-//                 >
-//                   {discountProducts.slice(0, 8).map((product) => (
-//                     <div
-//                       key={`discount-second-${product.id}`}
-//                       className="nexoleolite-discount-card relative"
-//                     >
-//                       <ProductCard product={product} />
-//                     </div>
-//                   ))}
-//                 </div>
-//               </div>
-//             </div>
-//           </div>
-//         </section>
-//       )}
-
-//       {/* FEATURED PRODUCTS */}
-//       <section className="py-16 bg-gray-50 dark:bg-gray-800/50">
-//         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//           <div className="flex justify-between items-center mb-8">
-//             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-//               Featured Products
-//             </h2>
-//             <Link
-//               to="/shop"
-//               className="text-brand-orange flex items-center gap-1 hover:gap-2 transition"
-//             >
-//               View All <ChevronRight className="h-4 w-4" />
-//             </Link>
-//           </div>
-
-//           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-//             {featuredProducts.slice(0, 8).map((product) => (
-//               <ProductCard key={product.id} product={product} />
-//             ))}
-//           </div>
-//         </div>
-//       </section>
-
-//       {/* NEW ARRIVALS — STAGGERED BOUNCE ANIMATION */}
-//       <section className="py-16">
-//         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//           <div className="flex justify-between items-center mb-8">
-//             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-//               New Arrivals
-//             </h2>
-//             <Link
-//               to="/shop?sort=newest"
-//               className="text-brand-orange flex items-center gap-1 hover:gap-2 transition"
-//             >
-//               View All <ChevronRight className="h-4 w-4" />
-//             </Link>
-//           </div>
-
-//           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-//             {newArrivals.slice(0, 8).map((product, index) => (
-//               <div
-//                 key={product.id}
-//                 className="nexoleolite-new-arrival-card"
-//                 style={{
-//                   animationDelay: `${(index % 4) * 0.25}s`,
-//                 }}
-//               >
-//                 <ProductCard product={product} />
-//               </div>
-//             ))}
-//           </div>
-//         </div>
-//       </section>
-
-//       {/* TRENDING PRODUCTS */}
-//       <section className="py-16 bg-gray-50 dark:bg-gray-800/50">
-//         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//           <div className="flex justify-between items-center mb-8">
-//             <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-//               <TrendingUp className="h-6 w-6 text-brand-orange" />
-//               Trending Now
-//             </h2>
-//             <Link
-//               to="/shop?sort=popular"
-//               className="text-brand-orange flex items-center gap-1 hover:gap-2 transition"
-//             >
-//               View All <ChevronRight className="h-4 w-4" />
-//             </Link>
-//           </div>
-
-//           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-//             {trendingProducts.slice(0, 8).map((product) => (
-//               <ProductCard key={product.id} product={product} />
-//             ))}
-//           </div>
-//         </div>
-//       </section>
-
-//       {/* SELLER CALL TO ACTION */}
-//       <section className="bg-gradient-to-br from-brand-orange/20 via-brand-light/30 to-white dark:from-brand-orange/30 dark:via-brand-dark/50 dark:to-gray-900 py-20">
-//         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-//           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-//             Ready to Start Selling?
-//           </h2>
-//           <p className="text-gray-600 dark:text-gray-300 text-lg mb-8 max-w-2xl mx-auto">
-//             Join Nexoleolite, showcase your products, connect with buyers, and grow your business.
-//           </p>
-//           <button
-//             type="button"
-//             onClick={handleSellerClick}
-//             className="inline-flex items-center gap-2 bg-brand-orange text-white px-8 py-3 rounded-xl font-semibold hover:bg-orange-600 transition shadow-lg hover:shadow-xl transform hover:-translate-y-1"
-//           >
-//             Become a Seller <ArrowRight className="h-4 w-4" />
-//           </button>
-//         </div>
-//       </section>
-//     </div>
-//   );
-// };
-
-// export default LandingPage;
-
-
 
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -1848,6 +18,19 @@ import { usersService } from '../../services/users';
 import { premiumService } from '../../services/premium';
 import { useAuthStore } from '../../store/authStore';
 
+const PREMIUM_SELLER_TIERS = [
+  { name: 'Gold', accent: '#fbbf24', soft: 'rgba(251,191,36,.16)', border: 'rgba(251,191,36,.78)', glow: 'rgba(245,158,11,.72)', banner: 'radial-gradient(ellipse at 82% 15%, rgba(245,158,11,.78), transparent 34%), linear-gradient(155deg,#090909 0%,#21150b 42%,#050505 70%,#5a2b08 100%)' },
+  { name: 'Silver', accent: '#d1d5db', soft: 'rgba(209,213,219,.16)', border: 'rgba(209,213,219,.78)', glow: 'rgba(203,213,225,.7)', banner: 'radial-gradient(ellipse at 82% 15%, rgba(203,213,225,.58), transparent 34%), linear-gradient(155deg,#080a0d 0%,#252a31 42%,#080a0d 72%,#59616b 100%)' },
+  { name: 'Bronze', accent: '#cd7f32', soft: 'rgba(205,127,50,.17)', border: 'rgba(205,127,50,.8)', glow: 'rgba(205,127,50,.72)', banner: 'radial-gradient(ellipse at 82% 15%, rgba(205,127,50,.7), transparent 34%), linear-gradient(155deg,#100905 0%,#2b180d 42%,#090604 72%,#633719 100%)' },
+  { name: 'Platinum', accent: '#9ca3af', soft: 'rgba(156,163,175,.17)', border: 'rgba(156,163,175,.8)', glow: 'rgba(156,163,175,.7)', banner: 'radial-gradient(ellipse at 82% 15%, rgba(156,163,175,.58), transparent 34%), linear-gradient(155deg,#08090c 0%,#252a35 42%,#08090c 72%,#555d6d 100%)' },
+  { name: 'Diamond', accent: '#67e8f9', soft: 'rgba(103,232,249,.15)', border: 'rgba(103,232,249,.78)', glow: 'rgba(34,211,238,.68)', banner: 'radial-gradient(ellipse at 82% 15%, rgba(34,211,238,.55), transparent 34%), linear-gradient(155deg,#061014 0%,#102a32 42%,#050b10 72%,#15566a 100%)' },
+  { name: 'Ruby', accent: '#fb7185', soft: 'rgba(251,113,133,.16)', border: 'rgba(251,113,133,.8)', glow: 'rgba(244,63,94,.68)', banner: 'radial-gradient(ellipse at 82% 15%, rgba(244,63,94,.62), transparent 34%), linear-gradient(155deg,#100609 0%,#32101b 42%,#090407 72%,#681b32 100%)' },
+  { name: 'Sapphire', accent: '#60a5fa', soft: 'rgba(96,165,250,.16)', border: 'rgba(96,165,250,.8)', glow: 'rgba(59,130,246,.7)', banner: 'radial-gradient(ellipse at 82% 15%, rgba(59,130,246,.62), transparent 34%), linear-gradient(155deg,#050914 0%,#101e3c 42%,#050811 72%,#173d78 100%)' },
+  { name: 'Emerald', accent: '#34d399', soft: 'rgba(52,211,153,.16)', border: 'rgba(52,211,153,.8)', glow: 'rgba(16,185,129,.68)', banner: 'radial-gradient(ellipse at 82% 15%, rgba(16,185,129,.58), transparent 34%), linear-gradient(155deg,#04100c 0%,#103026 42%,#040a08 72%,#145c43 100%)' },
+  { name: 'Amethyst', accent: '#c4b5fd', soft: 'rgba(196,181,253,.16)', border: 'rgba(196,181,253,.8)', glow: 'rgba(139,92,246,.7)', banner: 'radial-gradient(ellipse at 82% 15%, rgba(139,92,246,.62), transparent 34%), linear-gradient(155deg,#0b0712 0%,#24143a 42%,#08050e 72%,#4b2875 100%)' },
+  { name: 'Onyx', accent: '#e5e7eb', soft: 'rgba(229,231,235,.14)', border: 'rgba(107,114,128,.9)', glow: 'rgba(107,114,128,.65)', banner: 'radial-gradient(ellipse at 82% 15%, rgba(107,114,128,.62), transparent 34%), linear-gradient(155deg,#030303 0%,#171717 42%,#050505 72%,#383838 100%)' },
+];
+
 const LandingPage = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuthStore();
@@ -1861,6 +44,7 @@ const LandingPage = () => {
   // PREMIUM SELLERS
   const [premiumSellers, setPremiumSellers] = useState([]);
   const [premiumSellersLoading, setPremiumSellersLoading] = useState(true);
+  const [premiumSellerProducts, setPremiumSellerProducts] = useState({});
   const premiumCarouselRef = useRef(null);
   const premiumActiveIndexRef = useRef(0);
   const touchStartXRef = useRef(null);
@@ -1872,54 +56,16 @@ const LandingPage = () => {
   const [sellerSearchResults, setSellerSearchResults] = useState([]);
   const [sellerSearchLoading, setSellerSearchLoading] = useState(false);
   const [sellerSearchError, setSellerSearchError] = useState('');
+  const [sellerSearchPlaceholder, setSellerSearchPlaceholder] = useState('');
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedMainCategory, setSelectedMainCategory] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedSubcategory, setSelectedSubcategory] = useState('');
+  const [categoryLevel, setCategoryLevel] = useState('main');
+  const [activeMainCategory, setActiveMainCategory] = useState(null);
+  const [activeCategory, setActiveCategory] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
-
-  const loadingMessages = [
-    {
-      title: 'Welcome to Nexoleolite',
-      description: 'Your marketplace for discovering great products and new opportunities.',
-      truck: 'Your next great find is on its way.',
-    },
-    {
-      title: 'Connect with verified vendors',
-      description: 'Explore sellers, compare products, ask questions, and find what you need.',
-      truck: 'Bringing trusted connections closer.',
-    },
-    {
-      title: 'Create your own online store',
-      description: 'Set up your store on Nexoleolite and give your business a place to grow.',
-      truck: 'Your business deserves to be seen.',
-    },
-    {
-      title: 'Put your products in the spotlight',
-      description: 'Post products for sale, add clear photos, and help more shoppers discover what you offer.',
-      truck: 'A bigger audience can start with one listing.',
-    },
-    {
-      title: 'Meet buyers and grow your business',
-      description: 'Chat with interested customers, answer questions, and build lasting connections.',
-      truck: 'Every great business starts with a connection.',
-    },
-    {
-      title: 'Shop with more confidence',
-      description: 'Discover new deals and complete purchases through the official Nexoleolite checkout.',
-      truck: 'A smarter way to shop is just ahead.',
-    },
-  ];
-
-  useEffect(() => {
-    if (!loading) return undefined;
-
-    const messageInterval = setInterval(() => {
-      setLoadingMessageIndex((previous) => (previous + 1) % 6);
-    }, 3600);
-
-    return () => clearInterval(messageInterval);
-  }, [loading]);
   const [heroImageIndex, setHeroImageIndex] = useState(0);
   const [searchPlaceholder, setSearchPlaceholder] = useState('');
 
@@ -1990,104 +136,283 @@ const LandingPage = () => {
     return () => clearTimeout(timeout);
   }, []);
 
-  // CATEGORIES
-  const categoriesData = [
-    {
-      name: 'Electronics',
-      images: [
-        'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=150&h=150&fit=crop',
-      ],
-      alt: 'Electronics',
-    },
-    {
-      name: 'Fashion',
-      images: [
-        'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=150&h=150&fit=crop',
-      ],
-      alt: 'Fashion',
-    },
-    {
-      name: 'Home & Garden',
-      images: [
-        'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=150&h=150&fit=crop',
-      ],
-      alt: 'Home and Garden',
-    },
-    {
-      name: 'Beauty',
-      images: [
-        'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=150&h=150&fit=crop',
-      ],
-      alt: 'Beauty',
-    },
-    {
-      name: 'Sports',
-      images: [
-        'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=150&h=150&fit=crop',
-      ],
-      alt: 'Sports',
-    },
-    {
-      name: 'Food',
-      images: [
-        'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=150&h=150&fit=crop',
-      ],
-      alt: 'Food',
-    },
-    {
-      name: 'Books',
-      images: [
-        'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=150&h=150&fit=crop',
-      ],
-      alt: 'Books',
-    },
-    {
-      name: 'Auto',
-      images: [
-        'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=150&h=150&fit=crop',
-        'https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=150&h=150&fit=crop',
-      ],
-      alt: 'Auto',
-    },
-  ];
+  // SELLER SEARCH PLACEHOLDER TYPEWRITER
+  useEffect(() => {
+    const phrases = [
+      'Search for a seller by name...',
+      'Find a store or username...',
+      'Discover sellers on Nexoleolite...',
+    ];
+
+    let phraseIndex = 0;
+    let characterIndex = 0;
+    let deleting = false;
+    let timeout;
+
+    const animateSellerPlaceholder = () => {
+      const phrase = phrases[phraseIndex];
+
+      if (!deleting) {
+        characterIndex += 1;
+        setSellerSearchPlaceholder(phrase.substring(0, characterIndex));
+        if (characterIndex >= phrase.length) {
+          deleting = true;
+          timeout = setTimeout(animateSellerPlaceholder, 1500);
+          return;
+        }
+        timeout = setTimeout(animateSellerPlaceholder, 70);
+      } else {
+        characterIndex -= 1;
+        setSellerSearchPlaceholder(phrase.substring(0, characterIndex));
+        if (characterIndex <= 0) {
+          deleting = false;
+          phraseIndex = (phraseIndex + 1) % phrases.length;
+          timeout = setTimeout(animateSellerPlaceholder, 350);
+          return;
+        }
+        timeout = setTimeout(animateSellerPlaceholder, 32);
+      }
+    };
+
+    animateSellerPlaceholder();
+    return () => clearTimeout(timeout);
+  }, []);
+
+  // COMPLETE THREE-LEVEL MARKETPLACE TAXONOMY
+  // Keep these labels consistent with product upload and the Shop page.
+  const categoryImages = {
+    'Electronics': [
+      'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=500&h=500&fit=crop',
+    ],
+    'Phones & Tablets': [
+      'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&h=500&fit=crop',
+    ],
+    'Computers & Accessories': [
+      'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=500&h=500&fit=crop',
+    ],
+    'Fashion': [
+      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=500&h=500&fit=crop',
+    ],
+    'Home & Furniture': [
+      'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&h=500&fit=crop',
+    ],
+    'Home Appliances': [
+      'https://www.ballou976.com/web/image/33116-a874567d/big-min.webp',
+      'https://thetrendyideas.com/wp-content/uploads/2026/01/Top-Appliances-and-American-Brands_.webp',
+    ],
+    'Beauty & Personal Care': [
+      'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=500&h=500&fit=crop',
+    ],
+    'Health & Wellness': [
+      'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=500&h=500&fit=crop',
+    ],
+    'Sports & Outdoors': [
+      'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=500&h=500&fit=crop',
+    ],
+    'Automotive': [
+      'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=500&h=500&fit=crop',
+    ],
+    'Food & Groceries': [
+      'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&h=500&fit=crop',
+    ],
+    'Baby & Kids': [
+      'https://www.bumblesandboo.com/cdn/shop/files/reach-for-the-stars-clothing-set.jpg?v=1769607378',
+      'https://tjsallstyles.com/cdn/shop/collections/Screenshot_2026-01-02_080132.jpg?v=1771457122&width=1500',
+    ],
+    'Toys, Games & Gaming': [
+      'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?w=500&h=500&fit=crop',
+    ],
+    'Books, Education & Stationery': [
+      'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=500&h=500&fit=crop',
+    ],
+    'Arts, Crafts & Musical Instruments': [
+      'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=500&h=500&fit=crop',
+    ],
+    'Garden, Tools & Industrial': [
+      'https://stream-market.com.ua/imgcache/640x640/G0722.png',
+      'https://images.thdstatic.com/productImages/96b57ab1-06da-4aa6-b86f-9e3cf4d7ed8c/svn/light-green-garden-tool-sets-b09nrkjyr8-64_600.jpg',
+    ],
+    'Services': [
+      'https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=500&h=500&fit=crop',
+      'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=500&h=500&fit=crop',
+    ],
+  };
+
+  const categoryTaxonomy = [
+    { name: 'Electronics', categories: [
+      { name: 'Audio & Headphones', subcategories: ['Headphones', 'Earbuds', 'Speakers', 'Home Theatre', 'Microphones'] },
+      { name: 'Cameras & Photography', subcategories: ['Digital Cameras', 'Video Cameras', 'Lenses', 'Camera Accessories', 'Drones'] },
+      { name: 'TV & Entertainment', subcategories: ['Televisions', 'Projectors', 'Streaming Devices', 'DVD & Media Players'] },
+      { name: 'Video Games & Consoles', subcategories: ['Game Consoles', 'Gaming Accessories', 'VR Headsets', 'Gaming Software'] },
+      { name: 'Electronic Accessories', subcategories: ['Chargers', 'Cables', 'Power Banks', 'Adapters', 'Batteries'] },
+    ]},
+    { name: 'Phones & Tablets', categories: [
+      { name: 'Mobile Phones', subcategories: ['Android Phones', 'iPhones', 'Feature Phones', 'Refurbished Phones'] },
+      { name: 'Tablets & iPads', subcategories: ['Android Tablets', 'iPads', 'Kids Tablets', 'E-readers'] },
+      { name: 'Phone Accessories', subcategories: ['Phone Cases', 'Screen Protectors', 'Chargers', 'Power Banks', 'Headsets'] },
+      { name: 'Wearable Technology', subcategories: ['Smart Watches', 'Fitness Trackers', 'Smart Bands'] },
+    ]},
+    { name: 'Computers & Accessories', categories: [
+      { name: 'Laptops & Desktops', subcategories: ['Windows Laptops', 'MacBooks', 'Desktop Computers', 'All-in-One PCs', 'Workstations'] },
+      { name: 'Computer Components', subcategories: ['Processors', 'Graphics Cards', 'Motherboards', 'RAM', 'Storage Drives'] },
+      { name: 'Computer Accessories', subcategories: ['Keyboards', 'Mice', 'Monitors', 'Webcams', 'Laptop Bags'] },
+      { name: 'Printers & Scanners', subcategories: ['Printers', 'Scanners', 'Ink & Toner', '3D Printers'] },
+      { name: 'Networking', subcategories: ['Routers', 'Modems', 'Switches', 'Network Cables', 'Wi-Fi Extenders'] },
+    ]},
+    { name: 'Fashion', categories: [
+      { name: 'Men’s Clothing', subcategories: ['Shirts', 'T-Shirts & Polos', 'Trousers', 'Jeans', 'Suits & Traditional Wear', 'Jackets'] },
+      { name: 'Women’s Clothing', subcategories: ['Dresses', 'Tops & Blouses', 'Skirts', 'Trousers', 'Jeans', 'Traditional Wear'] },
+      { name: 'Shoes', subcategories: ['Men’s Shoes', 'Women’s Shoes', 'Sneakers', 'Sandals', 'Formal Shoes', 'Kids’ Shoes'] },
+      { name: 'Bags & Luggage', subcategories: ['Handbags', 'Backpacks', 'Travel Bags', 'Wallets', 'Purses'] },
+      { name: 'Watches & Jewellery', subcategories: ['Wrist Watches', 'Fashion Jewellery', 'Fine Jewellery', 'Sunglasses'] },
+      { name: 'Fashion Accessories', subcategories: ['Belts', 'Hats & Caps', 'Scarves', 'Ties', 'Hair Accessories'] },
+    ]},
+    { name: 'Home & Furniture', categories: [
+      { name: 'Living Room', subcategories: ['Sofas', 'TV Stands', 'Coffee Tables', 'Shelves', 'Living Room Sets'] },
+      { name: 'Bedroom', subcategories: ['Beds', 'Mattresses', 'Wardrobes', 'Bedside Tables', 'Dressers'] },
+      { name: 'Dining & Kitchen Furniture', subcategories: ['Dining Sets', 'Dining Chairs', 'Kitchen Cabinets', 'Bar Stools'] },
+      { name: 'Office Furniture', subcategories: ['Office Chairs', 'Office Desks', 'Filing Cabinets', 'Workstations'] },
+      { name: 'Home Decor', subcategories: ['Lighting', 'Rugs & Carpets', 'Curtains', 'Wall Art', 'Mirrors'] },
+    ]},
+    { name: 'Home Appliances', categories: [
+      { name: 'Kitchen Appliances', subcategories: ['Refrigerators', 'Freezers', 'Microwaves', 'Blenders', 'Cookers & Ovens', 'Air Fryers'] },
+      { name: 'Laundry Appliances', subcategories: ['Washing Machines', 'Dryers', 'Irons', 'Steamers'] },
+      { name: 'Cooling & Heating', subcategories: ['Air Conditioners', 'Fans', 'Heaters', 'Air Coolers'] },
+      { name: 'Cleaning Appliances', subcategories: ['Vacuum Cleaners', 'Pressure Washers', 'Steam Cleaners'] },
+      { name: 'Small Appliances', subcategories: ['Kettles', 'Toasters', 'Coffee Makers', 'Food Processors'] },
+    ]},
+    { name: 'Beauty & Personal Care', categories: [
+      { name: 'Skincare', subcategories: ['Cleansers', 'Moisturisers', 'Serums', 'Sunscreen', 'Body Care'] },
+      { name: 'Makeup', subcategories: ['Face Makeup', 'Eye Makeup', 'Lip Makeup', 'Makeup Tools'] },
+      { name: 'Hair Care', subcategories: ['Shampoo & Conditioner', 'Hair Treatments', 'Wigs & Extensions', 'Hair Styling Tools'] },
+      { name: 'Fragrances', subcategories: ['Perfumes', 'Body Sprays', 'Deodorants'] },
+      { name: 'Personal Care Tools', subcategories: ['Shavers', 'Trimmers', 'Hair Dryers', 'Electric Toothbrushes'] },
+    ]},
+    { name: 'Health & Wellness', categories: [
+      { name: 'Health Care', subcategories: ['First Aid', 'Health Monitors', 'Thermometers', 'Mobility Aids'] },
+      { name: 'Fitness & Recovery', subcategories: ['Massage Devices', 'Recovery Tools', 'Fitness Trackers'] },
+      { name: 'Wellness & Lifestyle', subcategories: ['Sleep Accessories', 'Relaxation Products', 'Personal Wellness'] },
+      { name: 'Medical Equipment', subcategories: ['Diagnostic Equipment', 'Medical Supplies', 'Clinic Equipment'] },
+    ]},
+    { name: 'Sports & Outdoors', categories: [
+      { name: 'Fitness Equipment', subcategories: ['Weights', 'Treadmills', 'Exercise Bikes', 'Yoga Mats', 'Resistance Bands'] },
+      { name: 'Team Sports', subcategories: ['Football', 'Basketball', 'Volleyball', 'Tennis', 'Table Tennis'] },
+      { name: 'Outdoor Recreation', subcategories: ['Camping', 'Hiking', 'Cycling', 'Fishing', 'Water Sports'] },
+      { name: 'Sportswear', subcategories: ['Jerseys', 'Sports Shoes', 'Training Wear', 'Sports Bags'] },
+    ]},
+    { name: 'Automotive', categories: [
+      { name: 'Cars & Vehicles', subcategories: ['Cars', 'SUVs', 'Trucks', 'Buses', 'Motorcycles'] },
+      { name: 'Vehicle Parts', subcategories: ['Engine Parts', 'Body Parts', 'Brakes', 'Suspension', 'Electrical Parts'] },
+      { name: 'Tyres & Rims', subcategories: ['Car Tyres', 'Motorcycle Tyres', 'Rims & Wheels'] },
+      { name: 'Car Electronics', subcategories: ['Car Audio', 'Dash Cameras', 'GPS & Navigation', 'Car Alarms'] },
+      { name: 'Automotive Accessories', subcategories: ['Car Care', 'Seat Covers', 'Floor Mats', 'Tools & Equipment'] },
+    ]},
+    { name: 'Food & Groceries', categories: [
+      { name: 'Fresh Food', subcategories: ['Fruits', 'Vegetables', 'Meat', 'Fish & Seafood', 'Dairy & Eggs'] },
+      { name: 'Pantry & Packaged Food', subcategories: ['Rice & Grains', 'Pasta', 'Canned Food', 'Cooking Ingredients', 'Snacks'] },
+      { name: 'Beverages', subcategories: ['Water', 'Juices', 'Soft Drinks', 'Tea & Coffee'] },
+      { name: 'Food Staples', subcategories: ['Garri & Cassava Products', 'Beans', 'Yam & Potatoes', 'Flour', 'Oils'] },
+    ]},
+    { name: 'Baby & Kids', categories: [
+      { name: 'Baby Clothing', subcategories: ['Baby Wear', 'Kids Clothing', 'Shoes', 'Accessories'] },
+      { name: 'Baby Care', subcategories: ['Diapers', 'Wipes', 'Bath & Skin Care', 'Feeding Accessories'] },
+      { name: 'Nursery & Furniture', subcategories: ['Cots & Cribs', 'Prams & Strollers', 'Car Seats', 'High Chairs'] },
+      { name: 'Kids Learning', subcategories: ['School Bags', 'Learning Materials', 'Kids Books'] },
+    ]},
+    { name: 'Toys, Games & Gaming', categories: [
+      { name: 'Toys', subcategories: ['Action Figures', 'Dolls', 'Building Toys', 'Educational Toys', 'Outdoor Toys'] },
+      { name: 'Board & Card Games', subcategories: ['Board Games', 'Playing Cards', 'Puzzles'] },
+      { name: 'Gaming', subcategories: ['Consoles', 'Video Games', 'Gaming Chairs', 'Controllers', 'Gaming Accessories'] },
+    ]},
+    { name: 'Books, Education & Stationery', categories: [
+      { name: 'Books', subcategories: ['Fiction', 'Non-Fiction', 'Children’s Books', 'Textbooks', 'Religious & Inspirational'] },
+      { name: 'School & Office Supplies', subcategories: ['Notebooks', 'Pens & Pencils', 'Art Supplies', 'Office Supplies'] },
+      { name: 'Educational Materials', subcategories: ['Study Guides', 'Exam Preparation', 'Learning Kits', 'Online Learning Materials'] },
+    ]},
+    { name: 'Arts, Crafts & Musical Instruments', categories: [
+      { name: 'Arts & Crafts', subcategories: ['Paintings', 'Drawing Supplies', 'Craft Materials', 'Handmade Items'] },
+      { name: 'Musical Instruments', subcategories: ['Keyboards & Pianos', 'Guitars', 'Drums', 'Wind Instruments', 'Traditional Instruments'] },
+      { name: 'Music Equipment', subcategories: ['Mixers', 'Amplifiers', 'Studio Equipment', 'DJ Equipment'] },
+    ]},
+    { name: 'Garden, Tools & Industrial', categories: [
+      { name: 'Garden & Outdoor', subcategories: ['Plants & Seeds', 'Garden Tools', 'Pots & Planters', 'Outdoor Furniture'] },
+      { name: 'Power & Hand Tools', subcategories: ['Drills', 'Saws', 'Wrenches', 'Tool Sets', 'Generators'] },
+      { name: 'Building Materials', subcategories: ['Plumbing', 'Electrical Materials', 'Paints', 'Tiles', 'Roofing'] },
+      { name: 'Industrial Equipment', subcategories: ['Workshop Equipment', 'Safety Equipment', 'Pumps', 'Compressors'] },
+    ]},
+    { name: 'Services', categories: [
+      { name: 'Professional Services', subcategories: ['Business Consulting', 'Accounting', 'Legal Services', 'Marketing'] },
+      { name: 'Home Services', subcategories: ['Cleaning', 'Plumbing', 'Electrical Repairs', 'Painting', 'Moving'] },
+      { name: 'Technology Services', subcategories: ['Web Development', 'Graphic Design', 'IT Support', 'Software Services'] },
+      { name: 'Events & Lifestyle', subcategories: ['Photography', 'Catering', 'Event Planning', 'Beauty Services'] },
+      { name: 'Education & Training', subcategories: ['Tutoring', 'Professional Training', 'Music Lessons', 'Vocational Training'] },
+    ]},
+  ].map((category) => ({
+    ...category,
+    images: categoryImages[category.name] || categoryImages['Electronics'],
+    alt: category.name,
+  }));
 
   const [categoryImageIndices, setCategoryImageIndices] = useState(() =>
-    categoriesData.map(() => 0)
+    categoryTaxonomy.map(() => 0)
   );
 
   // CATEGORY IMAGE ROTATION
   useEffect(() => {
     const interval = setInterval(() => {
       setCategoryImageIndices((previous) =>
-        previous.map((index, i) => (index + 1) % categoriesData[i].images.length)
+        previous.map((index, i) => (index + 1) % categoryTaxonomy[i].images.length)
       );
     }, 5000);
 
     return () => clearInterval(interval);
   }, []);
+
+  const openMainCategory = (category) => {
+    setActiveMainCategory(category);
+    setActiveCategory(null);
+    setCategoryLevel('category');
+  };
+
+  const openCategory = (category) => {
+    setActiveCategory(category);
+    setCategoryLevel('subcategory');
+  };
+
+  const goBackCategoryLevel = () => {
+    if (categoryLevel === 'subcategory') {
+      setActiveCategory(null);
+      setCategoryLevel('category');
+    } else {
+      setActiveMainCategory(null);
+      setCategoryLevel('main');
+    }
+  };
+
+  const browseCategory = (mainCategory, category = '', subcategory = '') => {
+    const params = new URLSearchParams();
+    params.set('main_category', mainCategory);
+    if (category) params.set('category', category);
+    if (subcategory) params.set('subcategory', subcategory);
+    navigate(`/shop?${params.toString()}`);
+  };
 
   // FEATURES
   const features = [
@@ -2242,6 +567,47 @@ const LandingPage = () => {
           setPremiumSellers(sortedSellers);
           setPremiumActiveIndex(0);
           premiumActiveIndexRef.current = 0;
+
+          // Load up to five of each seller's newest products for the
+          // small product showroom at the top of their premium card.
+          const productResults = await Promise.allSettled(
+            sortedSellers.map(async (seller) => {
+              const sellerId =
+                seller?.id || seller?.user_id || seller?._id;
+
+              if (!sellerId) return { sellerId: null, products: [] };
+
+              const productsResponse = await usersService.getUserProducts(
+                sellerId,
+                { limit: 5, sort: 'newest' }
+              );
+
+              const sellerProducts = Array.isArray(productsResponse)
+                ? productsResponse
+                : Array.isArray(productsResponse?.products)
+                  ? productsResponse.products
+                  : Array.isArray(productsResponse?.data)
+                    ? productsResponse.data
+                    : Array.isArray(productsResponse?.data?.products)
+                      ? productsResponse.data.products
+                      : [];
+
+              return {
+                sellerId: String(sellerId),
+                products: sellerProducts.slice(0, 5),
+              };
+            })
+          );
+
+          if (!cancelled) {
+            const productsBySeller = {};
+            productResults.forEach((result) => {
+              if (result.status === 'fulfilled' && result.value.sellerId) {
+                productsBySeller[result.value.sellerId] = result.value.products;
+              }
+            });
+            setPremiumSellerProducts(productsBySeller);
+          }
         }
       } catch (error) {
         console.error('Unable to load premium sellers:', error);
@@ -2318,7 +684,7 @@ const LandingPage = () => {
         (premiumActiveIndexRef.current + 1) % premiumSellers.length;
 
       goToPremiumSeller(nextIndex);
-    }, 3500);
+    }, 4500);
 
     return () => clearInterval(interval);
   }, [premiumSellers.length, premiumCarouselPaused]);
@@ -2463,7 +829,9 @@ const LandingPage = () => {
     const params = new URLSearchParams();
 
     if (searchQuery.trim()) params.set('search', searchQuery.trim());
+    if (selectedMainCategory) params.set('main_category', selectedMainCategory);
     if (selectedCategory) params.set('category', selectedCategory);
+    if (selectedSubcategory) params.set('subcategory', selectedSubcategory);
 
     const query = params.toString();
     navigate(query ? `/shop?${query}` : '/shop');
@@ -2522,6 +890,33 @@ const LandingPage = () => {
       0
     )
   );
+
+  const getSellerProductImage = (product) => {
+    const images = product?.images || product?.image_urls || [];
+    const firstImage = Array.isArray(images) ? images[0] : images;
+    return (
+      (typeof firstImage === 'string' ? firstImage : firstImage?.url) ||
+      product?.image_url ||
+      product?.thumbnail_url ||
+      product?.image ||
+      ''
+    );
+  };
+
+  const sellerSearchShowcaseProducts = premiumSellers
+    .slice(0, 10)
+    .flatMap((seller, sellerIndex) => {
+      const sellerId = getSellerId(seller);
+      const sellerProducts = premiumSellerProducts[String(sellerId)] || [];
+
+      return sellerProducts.slice(0, 5).map((product, productIndex) => ({
+        product,
+        image: getSellerProductImage(product),
+        sellerIndex,
+        productIndex,
+      }));
+    })
+    .filter((item) => item.image);
 
   const openSellerProfile = (seller) => {
     const id = getSellerId(seller);
@@ -2592,10 +987,6 @@ const LandingPage = () => {
             75%, 95% { opacity: 1; transform: scale(1.04) translateX(0); }
             100% { opacity: 0; transform: scale(1.12) translateX(-2%); }
           }
-          @keyframes nexoMessageEntrance {
-            from { opacity: 0; transform: translateY(12px); }
-            to { opacity: 1; transform: translateY(0); }
-          }
           @keyframes nexoLoadingEntrance {
             from { opacity: 0; transform: translateY(18px); }
             to { opacity: 1; transform: translateY(0); }
@@ -2618,8 +1009,6 @@ const LandingPage = () => {
             background: radial-gradient(ellipse at 50% 55%, rgba(249,115,22,.12), transparent 55%);
           }
           .nexo-loading-content { position: relative; z-index: 2; animation: nexoLoadingEntrance .7s ease-out both; }
-          .nexo-loading-message { animation: nexoMessageEntrance .55s ease-out both; }
-
           .nexo-loading-truck { animation: nexoTruckDrive 5.2s ease-in-out infinite; }
           .nexo-loading-road {
             background-image: repeating-linear-gradient(90deg, transparent 0 70px, rgba(255,255,255,.75) 70px 125px, transparent 125px 240px);
@@ -2634,7 +1023,6 @@ const LandingPage = () => {
           .nexo-loading-dots { animation: nexoLoaderPulse 1.2s ease-in-out infinite; }
           @media (prefers-reduced-motion: reduce) {
             .nexo-loading-truck, .nexo-loading-road, .nexo-loading-progress::after, .nexo-loading-dots, .nexo-loading-content { animation: none !important; }
-            .nexo-loading-message { animation: none !important; }
             .nexo-loading-slide { animation: none !important; opacity: 0; }
             .nexo-loading-slide-one { opacity: 1; }
           }
@@ -2656,14 +1044,8 @@ const LandingPage = () => {
             </div>
           </div>
 
-          <div key={loadingMessageIndex} className="nexo-loading-message min-h-[112px] sm:min-h-[124px] mb-5 flex flex-col items-center justify-center">
-            <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight mb-3 drop-shadow-lg">
-              {loadingMessages[loadingMessageIndex].title}
-            </h1>
-            <p className="max-w-xl text-sm sm:text-base leading-relaxed text-white/85">
-              {loadingMessages[loadingMessageIndex].description}
-            </p>
-          </div>
+          <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight mb-3 drop-shadow-lg">Great finds are just moments away</h1>
+          <p className="text-sm sm:text-base text-white/85 mb-8">Bringing buyers, sellers, and great deals together.</p>
 
           <div className="relative h-32 sm:h-36 mx-auto max-w-xl mb-3 overflow-hidden rounded-2xl border border-blue-100/10 bg-black/20 backdrop-blur-sm">
             <div className="absolute bottom-7 left-0 right-0 h-2 rounded-full bg-white/10" />
@@ -2672,15 +1054,15 @@ const LandingPage = () => {
               <Truck className="h-16 w-24 sm:h-20 sm:w-28" strokeWidth={1.7} />
             </div>
             <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-2 text-orange-200 text-xs sm:text-sm whitespace-nowrap">
-              <ShoppingBag className="h-4 w-4 shrink-0" /> <span>{loadingMessages[loadingMessageIndex].truck}</span>
+              <ShoppingBag className="h-4 w-4" /> <span>Delivering a better shopping experience</span>
             </div>
           </div>
 
           <div className="nexo-loading-progress h-2.5 rounded-full bg-white/10 overflow-hidden border border-white/15 mt-6 max-w-md mx-auto" role="progressbar" aria-label="Loading marketplace">
             <div className="h-full w-full" />
           </div>
-          <div className="mt-4 text-sm sm:text-base font-semibold text-white">Getting Nexoleolite ready<span className="nexo-loading-dots">...</span></div>
-          <div className="mt-2 text-xs sm:text-sm text-white/65">Shop • Sell • Connect • Grow</div>
+          <div className="mt-4 text-sm sm:text-base text-white">Preparing your marketplace<span className="nexo-loading-dots">...</span></div>
+          <div className="mt-2 text-xs sm:text-sm text-white/65">Hang tight — your next great find is coming.</div>
         </div>
       </div>
     );
@@ -2711,12 +1093,41 @@ const LandingPage = () => {
             .nexoleolite-ticker-track { animation: none !important; }
           }
 
+          /* PREMIUM SELLER PRODUCT SHOWROOM */
+          @keyframes premiumProductShowroomSlide {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+          }
+          .premium-product-showroom-track {
+            display: flex;
+            width: max-content;
+            height: 100%;
+            animation: premiumProductShowroomSlide 24s linear infinite;
+            will-change: transform;
+          }
+          .premium-product-showroom:hover .premium-product-showroom-track {
+            animation-play-state: paused;
+          }
+          .premium-product-showroom-item {
+            width: 150px;
+            min-width: 150px;
+            height: 100%;
+            overflow: hidden;
+            border-right: 1px solid rgba(255,255,255,.16);
+          }
+          .premium-product-showroom-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: .88;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .premium-product-showroom-track { animation: none !important; }
+          }
+
           /* PREMIUM SELLER STYLES */
           .premium-gold-banner {
-            background:
-              radial-gradient(ellipse at 82% 15%, rgba(255, 132, 0, .8), transparent 32%),
-              radial-gradient(ellipse at 15% 100%, rgba(176, 91, 13, .38), transparent 38%),
-              linear-gradient(155deg, #090909 0%, #21150b 42%, #050505 70%, #5a2b08 100%);
+            background: var(--premium-banner);
           }
           .premium-gold-line {
             position: absolute;
@@ -2724,10 +1135,10 @@ const LandingPage = () => {
             width: 120%;
             left: -10%;
             bottom: -45px;
-            border-top: 3px solid rgba(255, 190, 72, .95);
+            border-top: 3px solid var(--premium-accent);
             border-radius: 50%;
             transform: rotate(-7deg);
-            filter: drop-shadow(0 0 5px rgba(255, 170, 45, .85));
+            filter: drop-shadow(0 0 5px var(--premium-glow));
           }
           .premium-gold-line-two {
             position: absolute;
@@ -2735,13 +1146,15 @@ const LandingPage = () => {
             width: 115%;
             left: -5%;
             bottom: -58px;
-            border-top: 2px solid rgba(255, 221, 135, .8);
+            border-top: 2px solid var(--premium-accent);
             border-radius: 50%;
             transform: rotate(-13deg);
           }
           .premium-seller-scroll {
             scrollbar-width: none;
             -ms-overflow-style: none;
+            scroll-behavior: smooth;
+            scroll-snap-type: x mandatory;
           }
           .premium-seller-scroll::-webkit-scrollbar {
             display: none;
@@ -3002,19 +1415,39 @@ const LandingPage = () => {
                 />
               </div>
 
-              <div className="flex items-center px-4">
-                <MapPin className="h-5 w-5 text-gray-400 shrink-0" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 px-2 md:min-w-[390px]">
+                <select
+                  value={selectedMainCategory}
+                  onChange={(event) => {
+                    setSelectedMainCategory(event.target.value);
+                    setSelectedCategory('');
+                    setSelectedSubcategory('');
+                  }}
+                  className="min-w-0 rounded-lg px-3 py-3 outline-none bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                  aria-label="Main product category"
+                >
+                  <option value="">All main categories</option>
+                  {categoryTaxonomy.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
+                </select>
                 <select
                   value={selectedCategory}
-                  onChange={(event) => setSelectedCategory(event.target.value)}
-                  className="flex-1 px-3 py-3 outline-none bg-transparent text-gray-900 dark:text-white"
+                  onChange={(event) => { setSelectedCategory(event.target.value); setSelectedSubcategory(''); }}
+                  disabled={!selectedMainCategory}
+                  className="min-w-0 rounded-lg px-3 py-3 outline-none bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm disabled:opacity-50"
+                  aria-label="Product category"
                 >
-                  <option value="">All Categories</option>
-                  {categoriesData.map((category) => (
-                    <option key={category.name} value={category.name}>
-                      {category.name}
-                    </option>
-                  ))}
+                  <option value="">All categories</option>
+                  {(categoryTaxonomy.find((item) => item.name === selectedMainCategory)?.categories || []).map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
+                </select>
+                <select
+                  value={selectedSubcategory}
+                  onChange={(event) => setSelectedSubcategory(event.target.value)}
+                  disabled={!selectedCategory}
+                  className="min-w-0 rounded-lg px-3 py-3 outline-none bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm disabled:opacity-50"
+                  aria-label="Product subcategory"
+                >
+                  <option value="">All subcategories</option>
+                  {(categoryTaxonomy.find((item) => item.name === selectedMainCategory)?.categories.find((item) => item.name === selectedCategory)?.subcategories || []).map((item) => <option key={item} value={item}>{item}</option>)}
                 </select>
               </div>
 
@@ -3148,43 +1581,16 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* MARKETPLACE SAFETY REMINDER */}
-      <section className="py-10 sm:py-14 bg-gradient-to-br from-orange-50 via-white to-red-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl border border-orange-200 dark:border-orange-900/60 bg-white dark:bg-gray-800 shadow-lg">
-            <div className="absolute inset-y-0 left-0 w-1.5 bg-brand-orange" />
-            <div className="flex flex-col md:flex-row md:items-center gap-5 p-6 sm:p-8">
-              <div className="shrink-0 rounded-2xl bg-orange-100 dark:bg-orange-900/30 p-4 text-brand-orange">
-                <Shield className="h-8 w-8" />
-              </div>
-              <div className="flex-1">
-                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-red-600 dark:text-red-400 mb-2">
-                  Stay alert • Shop safely
-                </p>
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3">
-                  Your safety matters on Nexoleolite
-                </h2>
-                <p className="text-sm sm:text-base leading-relaxed text-gray-600 dark:text-gray-300">
-                  Buyers and sellers can chat directly to ask questions and discuss products. Be careful of fraud: never transfer money to unknown accounts, complete payments only through official Nexoleolite checkout, and never share your OTP or password.
-                </p>
-              </div>
-              <Link
-                to="/shop"
-                className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-5 py-3 font-semibold text-white hover:bg-orange-600 transition"
-              >
-                Shop Safely <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* SHOP BY CATEGORY */}
       <section className="py-16">
         <style>{`
           @keyframes nexoCategoryBounce {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-9px); }
+          }
+          @keyframes nexoCategoryEnter {
+            from { opacity: 0; transform: translateX(22px) scale(.98); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
           }
           .nexo-category-bounce {
             animation: nexoCategoryBounce 1.8s ease-in-out infinite;
@@ -3193,40 +1599,109 @@ const LandingPage = () => {
           .nexo-category-bounce:hover {
             animation-play-state: paused;
           }
+          @keyframes nexoCategorySlideLeft {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+          }
+          .nexo-category-marquee {
+            display: flex;
+            width: max-content;
+            animation: nexoCategorySlideLeft 48s linear infinite;
+            will-change: transform;
+          }
+          .nexo-category-marquee:hover,
+          .nexo-category-marquee:focus-within {
+            animation-play-state: paused;
+          }
+          .nexo-category-marquee-group {
+            display: flex;
+            flex: 0 0 auto;
+            gap: 1rem;
+            padding-right: 1rem;
+          }
+          .nexo-category-marquee-card {
+            width: 190px;
+            flex: 0 0 190px;
+          }
+          @media (max-width: 640px) {
+            .nexo-category-marquee-card {
+              width: 165px;
+              flex-basis: 165px;
+            }
+          }
           @media (prefers-reduced-motion: reduce) {
             .nexo-category-bounce {
               animation: none;
               will-change: auto;
             }
+            .nexo-category-marquee {
+              animation: none;
+              width: 100%;
+              overflow-x: auto;
+            }
           }
         `}</style>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">
-            Shop by <span className="text-brand-orange">Category</span>
-          </h2>
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-orange mb-2">Explore the marketplace</p>
+              <h2 className="text-3xl font-bold text-gray-900 dark:text-white">
+                Shop by <span className="text-brand-orange">Category</span>
+              </h2>
+              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Explore main categories, browse collections, and narrow down to exactly what you need.</p>
+            </div>
+            <button type="button" onClick={() => navigate('/shop')} className="inline-flex items-center gap-2 text-brand-orange font-semibold hover:gap-3 transition-all">
+              View all products <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-4">
-            {categoriesData.map((category, index) => (
-              <Link
-                key={category.name}
-                to={`/shop?category=${encodeURIComponent(category.name)}`}
-                className="group text-center nexo-category-bounce"
-                style={{ animationDelay: `${index * 0.14}s` }}
-              >
-                <div className="w-20 h-20 mx-auto rounded-2xl overflow-hidden shadow-md group-hover:scale-105 transition duration-300">
-                  <img
-                    src={category.images[categoryImageIndices[index]]}
-                    alt={category.alt}
-                    className="w-full h-full object-cover transition-opacity duration-500"
-                    loading="lazy"
-                  />
-                </div>
-                <p className="mt-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-                  {category.name}
-                </p>
-              </Link>
+          <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
+            <button type="button" onClick={() => { setCategoryLevel('main'); setActiveMainCategory(null); setActiveCategory(null); }} className={`font-semibold ${categoryLevel === 'main' ? 'text-brand-orange' : 'text-gray-500 hover:text-brand-orange'}`}>All categories</button>
+            {activeMainCategory && <><ChevronRight className="h-4 w-4 text-gray-400" /><button type="button" onClick={() => { setCategoryLevel('category'); setActiveCategory(null); }} className={`font-semibold ${categoryLevel === 'category' ? 'text-brand-orange' : 'text-gray-500 hover:text-brand-orange'}`}>{activeMainCategory.name}</button></>}
+            {activeCategory && <><ChevronRight className="h-4 w-4 text-gray-400" /><span className="font-semibold text-brand-orange">{activeCategory.name}</span></>}
+          </div>
+
+          <div key={`${categoryLevel}-${activeMainCategory?.name || 'all'}-${activeCategory?.name || ''}`} className={categoryLevel === 'main' ? 'overflow-hidden' : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 animate-[nexoCategoryEnter_.35s_ease-out]'}>
+            {categoryLevel === 'main' && (
+              <div className="nexo-category-marquee">
+                {[0, 1].map((groupIndex) => (
+                  <div key={`category-group-${groupIndex}`} className="nexo-category-marquee-group" aria-hidden={groupIndex === 1}>
+                    {categoryTaxonomy.map((category, index) => (
+                      <button key={`${groupIndex}-${category.name}`} type="button" tabIndex={groupIndex === 1 ? -1 : 0} onClick={() => openMainCategory(category)} className="group text-left nexo-category-bounce nexo-category-marquee-card rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-3 shadow-sm hover:shadow-xl hover:border-orange-300 dark:hover:border-orange-500 transition-all">
+                        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-orange-50 dark:bg-gray-700">
+                          <img src={category.images[categoryImageIndices[index] % category.images.length]} alt={category.alt} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" loading="lazy" />
+                          <span className="absolute bottom-2 right-2 rounded-full bg-white/95 p-1.5 text-brand-orange shadow"><ChevronRight className="h-4 w-4" /></span>
+                        </div>
+                        <p className="mt-3 text-sm font-bold text-gray-800 dark:text-white">{category.name}</p>
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{category.categories.length} collections</p>
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {categoryLevel === 'category' && activeMainCategory?.categories.map((category, index) => (
+              <button key={category.name} type="button" onClick={() => openCategory(category)} className="group text-left rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm hover:shadow-xl hover:border-orange-300 dark:hover:border-orange-500 transition-all animate-[nexoCategoryEnter_.35s_ease-out]" style={{ animationDelay: `${index * 0.05}s` }}>
+                <div className="flex items-center justify-between gap-2"><span className="font-bold text-gray-800 dark:text-white">{category.name}</span><ChevronRight className="h-5 w-5 shrink-0 text-brand-orange transition-transform group-hover:translate-x-1" /></div>
+                <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{category.subcategories.length} subcategories</p>
+                <div className="mt-4 flex flex-wrap gap-1.5">{category.subcategories.slice(0, 3).map((sub) => <span key={sub} className="rounded-full bg-orange-50 dark:bg-orange-900/20 px-2 py-1 text-[10px] text-gray-600 dark:text-gray-300">{sub}</span>)}</div>
+              </button>
+            ))}
+
+            {categoryLevel === 'subcategory' && activeCategory?.subcategories.map((subcategory, index) => (
+              <button key={subcategory} type="button" onClick={() => browseCategory(activeMainCategory.name, activeCategory.name, subcategory)} className="group flex min-h-[90px] items-center justify-between gap-3 rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 text-left shadow-sm hover:shadow-lg hover:border-orange-300 dark:hover:border-orange-500 transition-all animate-[nexoCategoryEnter_.35s_ease-out]" style={{ animationDelay: `${index * 0.04}s` }}>
+                <span className="text-sm font-semibold text-gray-800 dark:text-white">{subcategory}</span><ArrowRight className="h-4 w-4 shrink-0 text-brand-orange transition-transform group-hover:translate-x-1" />
+              </button>
             ))}
           </div>
+
+          {categoryLevel !== 'main' && (
+            <div className="mt-7 flex flex-col sm:flex-row gap-3">
+              <button type="button" onClick={goBackCategoryLevel} className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 dark:border-gray-700 px-5 py-3 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:border-brand-orange hover:text-brand-orange transition"><ChevronRight className="h-4 w-4 rotate-180" /> Back</button>
+              <button type="button" onClick={() => browseCategory(activeMainCategory.name, categoryLevel === 'subcategory' ? activeCategory.name : '')} className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-5 py-3 text-sm font-semibold text-white hover:bg-orange-600 transition">View all {categoryLevel === 'subcategory' ? activeCategory.name : activeMainCategory.name} products <ArrowRight className="h-4 w-4" /></button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -3313,35 +1788,91 @@ const LandingPage = () => {
                     seller?.premium_plan ||
                     seller?.plan ||
                     'Premium';
+                  const sellerTier = PREMIUM_SELLER_TIERS[
+                    Math.min(index, PREMIUM_SELLER_TIERS.length - 1)
+                  ];
+                  const tierStyle = {
+                    '--premium-banner': sellerTier.banner,
+                    '--premium-accent': sellerTier.accent,
+                    '--premium-glow': sellerTier.glow,
+                    borderColor: sellerTier.border,
+                  };
 
                   return (
                     <article
                       key={getSellerId(seller) || index}
-                      className="min-w-full w-full snap-start overflow-hidden rounded-[28px] border border-amber-500/70 bg-[#171717] text-white shadow-[0_18px_55px_rgba(0,0,0,0.28)]"
+                      className="min-w-full w-full snap-start overflow-hidden rounded-[28px] border bg-[#171717] text-white shadow-[0_18px_55px_rgba(0,0,0,0.28)]"
+                      style={tierStyle}
                     >
-                      {/* GOLD WAVE BANNER */}
-                      <div className="premium-gold-banner relative h-[125px] sm:h-[145px] overflow-hidden border-b border-amber-500/30">
-                        <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-orange-500/10" />
-                        <div className="premium-gold-line" />
-                        <div className="premium-gold-line-two" />
-                        <div className="absolute top-0 right-0 h-28 w-56 rounded-full bg-amber-400/10 blur-3xl" />
-                        <div className="absolute bottom-0 left-1/3 h-16 w-48 rounded-full bg-orange-500/10 blur-2xl" />
+                      {/* RECENT SELLER PRODUCTS SHOWROOM */}
+                      <div
+                        className="premium-gold-banner premium-product-showroom relative h-[125px] sm:h-[145px] overflow-hidden border-b"
+                        style={{ borderColor: sellerTier.border }}
+                        aria-label={`Recent products from ${sellerName}`}
+                      >
+                        {(() => {
+                          const sellerProducts =
+                            premiumSellerProducts[String(getSellerId(seller))] || [];
+                          const productsWithImages = sellerProducts
+                            .map((product) => ({
+                              product,
+                              image: getSellerProductImage(product),
+                            }))
+                            .filter((item) => item.image);
+
+                          if (!productsWithImages.length) {
+                            return (
+                              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-black/70 via-black/25 to-black/70">
+                                <div className="text-center">
+                                  <ShoppingBag className="mx-auto h-8 w-8" style={{ color: sellerTier.accent }} />
+                                  <p className="mt-2 text-xs font-bold uppercase tracking-[0.2em]" style={{ color: sellerTier.accent }}>
+                                    Seller Showroom
+                                  </p>
+                                </div>
+                              </div>
+                            );
+                          }
+
+                          const showroomItems = [...productsWithImages, ...productsWithImages];
+
+                          return (
+                            <>
+                              <div className="premium-product-showroom-track">
+                                {showroomItems.map((item, productIndex) => (
+                                  <div
+                                    key={`${item.product?.id || item.image}-${productIndex}`}
+                                    className="premium-product-showroom-item relative"
+                                  >
+                                    <img
+                                      src={item.image}
+                                      alt={item.product?.title || item.product?.name || 'Seller product'}
+                                      loading="lazy"
+                                    />
+                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2 pb-2 pt-5">
+                                      <p className="truncate text-[10px] sm:text-xs font-semibold text-white">
+                                        {item.product?.title || item.product?.name || 'Recent product'}
+                                      </p>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/25 via-transparent to-black/25" />
+                            </>
+                          );
+                        })()}
                       </div>
 
                       {/* CARD CONTENT */}
                       <div className="px-4 sm:px-6 pb-5 sm:pb-6">
                         {/* PREMIUM LABELS */}
                         <div className="flex items-center justify-between gap-3 pt-5">
-                          <span className="inline-flex items-center gap-2 rounded-full bg-orange-500/15 px-3 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-orange-400">
+                          <span className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-wide" style={{ backgroundColor: sellerTier.soft, color: sellerTier.accent }}>
                             <Crown className="h-3.5 w-3.5 fill-current" />
-                            Premium Seller
+                            {sellerTier.name} Seller
                           </span>
-
-                          {index === 0 && (
-                            <span className="inline-flex items-center rounded-full bg-green-900/50 px-3 py-1.5 text-xs sm:text-sm font-semibold text-green-400">
-                              TOP STORE
-                            </span>
-                          )}
+                          <span className="inline-flex items-center rounded-full px-3 py-1.5 text-xs sm:text-sm font-semibold" style={{ backgroundColor: sellerTier.soft, color: sellerTier.accent }}>
+                            RANK #{index + 1}
+                          </span>
                         </div>
 
                         {/* SELLER PROFILE */}
@@ -3368,8 +1899,8 @@ const LandingPage = () => {
                             <p className="mt-1 truncate text-sm sm:text-base text-gray-300">
                               @{String(sellerUsername).replace(/^@/, '')}
                             </p>
-                            <div className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-400">
-                              <span className="flex h-4 w-4 items-center justify-center rounded-full border border-amber-400 text-[10px]">
+                            <div className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: sellerTier.accent }}>
+                              <span className="flex h-4 w-4 items-center justify-center rounded-full border text-[10px]" style={{ borderColor: sellerTier.accent }}>
                                 ✓
                               </span>
                               Premium store
@@ -3378,7 +1909,7 @@ const LandingPage = () => {
                         </div>
 
                         {/* DIVIDER */}
-                        <div className="my-6 border-t border-amber-100/20" />
+                        <div className="my-6 border-t" style={{ borderColor: sellerTier.border, opacity: 0.35 }} />
 
                         {/* STORE STATISTICS */}
                         <div className="grid grid-cols-2 gap-4 sm:gap-8">
@@ -3405,7 +1936,8 @@ const LandingPage = () => {
                         <button
                           type="button"
                           onClick={() => openSellerProfile(seller)}
-                          className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-orange-500 px-5 py-4 text-base sm:text-lg font-extrabold uppercase tracking-wide text-white shadow-lg shadow-orange-950/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-orange-600 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-orange-500/40"
+                          className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-4 text-base sm:text-lg font-extrabold uppercase tracking-wide text-[#111111] shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-xl focus:outline-none focus:ring-4"
+                          style={{ backgroundColor: sellerTier.accent, boxShadow: `0 10px 24px ${sellerTier.glow}`, '--tw-ring-color': sellerTier.accent }}
                         >
                           Visit Seller's Store
                           <ArrowRight className="h-5 w-5" />
@@ -3489,18 +2021,27 @@ const LandingPage = () => {
           )}
 
           {/* PREMIUM PROMO */}
-          <div className="mt-8 relative overflow-hidden rounded-3xl bg-gray-950 text-white shadow-xl">
-            <div className="absolute inset-0 bg-gradient-to-r from-brand-orange/30 via-transparent to-amber-500/20" />
-            <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 sm:p-8">
-              <div className="flex gap-4 items-start">
-                <div className="shrink-0 rounded-2xl bg-brand-orange p-3">
-                  <Crown className="h-6 w-6" />
+          <div
+            className="mt-8 relative isolate overflow-hidden rounded-3xl bg-gray-950 text-white shadow-xl"
+            style={{
+              backgroundImage: "url('/premium-store-background.png')",
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+            }}
+          >
+            {/* Dark overlay keeps the existing text and button easy to read. */}
+            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-amber-950/45" />
+            <div className="relative z-10 flex flex-row items-center justify-between gap-2 sm:gap-6 p-3 sm:p-8">
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
+                <div className="shrink-0 rounded-xl sm:rounded-2xl bg-brand-orange p-2 sm:p-3">
+                  <Crown className="h-5 w-5 sm:h-6 sm:w-6" />
                 </div>
-                <div>
-                  <h3 className="text-xl sm:text-2xl font-extrabold">
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-2xl font-extrabold leading-tight">
                     Want your store to stand out?
                   </h3>
-                  <p className="mt-2 text-gray-300 max-w-2xl">
+                  <p className="mt-1 sm:mt-2 text-xs sm:text-base leading-relaxed text-gray-300 max-w-2xl">
                     Become a Premium seller, showcase your products, boost your
                     visibility, and give buyers more reasons to discover your store.
                   </p>
@@ -3509,15 +2050,75 @@ const LandingPage = () => {
               <button
                 type="button"
                 onClick={goToPremium}
-                className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-6 py-3 font-bold hover:bg-orange-600 transition"
+                className="shrink-0 inline-flex items-center justify-center gap-1 sm:gap-2 rounded-lg sm:rounded-xl bg-brand-orange px-2.5 sm:px-6 py-2.5 sm:py-3 text-[11px] sm:text-base font-bold whitespace-nowrap hover:bg-orange-600 transition"
               >
-                Explore Premium <ArrowRight className="h-4 w-4" />
+                Explore Premium <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </button>
             </div>
           </div>
 
           {/* SELLER SEARCH */}
-          <div className="mt-14 rounded-3xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 sm:p-8 shadow-lg">
+          <div className="seller-search-showcase relative isolate mt-14 overflow-hidden rounded-3xl border border-gray-200 dark:border-gray-700 bg-white/90 dark:bg-gray-800/90 p-6 sm:p-8 shadow-lg">
+            <style>{`
+              @keyframes nexoSellerProductFloat {
+                0%, 100% { opacity: .16; transform: translate3d(0, 12px, 0) scale(.88) rotate(-5deg); }
+                45% { opacity: .48; transform: translate3d(0, -16px, 0) scale(1.04) rotate(4deg); }
+                70% { opacity: .28; transform: translate3d(0, 5px, 0) scale(.96) rotate(-2deg); }
+              }
+              .seller-search-showcase-bg {
+                position: absolute;
+                inset: 0;
+                z-index: 0;
+                background-image:
+                  linear-gradient(110deg, rgba(255,255,255,.91), rgba(255,255,255,.80)),
+                  url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1600&h=900&fit=crop');
+                background-size: cover;
+                background-position: center;
+              }
+              .dark .seller-search-showcase-bg {
+                background-image:
+                  linear-gradient(110deg, rgba(17,24,39,.91), rgba(17,24,39,.82)),
+                  url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1600&h=900&fit=crop');
+              }
+              .seller-search-floating-product {
+                position: absolute;
+                width: clamp(38px, 5.5vw, 72px);
+                height: clamp(38px, 5.5vw, 72px);
+                border: 2px solid rgba(255,255,255,.9);
+                border-radius: 15px;
+                object-fit: cover;
+                box-shadow: 0 8px 24px rgba(15,23,42,.20);
+                animation: nexoSellerProductFloat var(--float-duration, 7s) ease-in-out infinite;
+                animation-delay: var(--float-delay, 0s);
+                pointer-events: none;
+              }
+              @media (prefers-reduced-motion: reduce) {
+                .seller-search-floating-product { animation: none !important; opacity: .2; }
+              }
+            `}</style>
+            <div className="seller-search-showcase-bg" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+              {sellerSearchShowcaseProducts.map((item, index) => {
+                const left = (index * 19 + item.sellerIndex * 7 + item.productIndex * 11) % 94;
+                const top = (index * 29 + item.sellerIndex * 13 + item.productIndex * 17) % 82;
+                return (
+                  <img
+                    key={`seller-search-product-${item.sellerIndex}-${item.product?.id || item.productIndex}`}
+                    src={item.image}
+                    alt=""
+                    loading="lazy"
+                    className="seller-search-floating-product"
+                    style={{
+                      left: `${left}%`,
+                      top: `${top}%`,
+                      '--float-delay': `${-((index % 16) * 0.55)}s`,
+                      '--float-duration': `${6 + (index % 5)}s`,
+                    }}
+                  />
+                );
+              })}
+            </div>
+            <div className="relative z-10">
             <div className="flex items-start gap-4 mb-6">
               <div className="shrink-0 rounded-2xl bg-gray-100 dark:bg-gray-700 p-3 text-brand-orange">
                 <Users className="h-6 w-6" />
@@ -3538,7 +2139,7 @@ const LandingPage = () => {
                 type="search"
                 value={sellerSearchQuery}
                 onChange={(event) => setSellerSearchQuery(event.target.value)}
-                placeholder="Search a seller by name or username..."
+                placeholder={sellerSearchPlaceholder || 'Search for a seller by name...'}
                 className="w-full rounded-2xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white pl-12 pr-12 py-4 outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition"
                 aria-label="Search registered Nexoleolite users"
               />
@@ -3645,6 +2246,7 @@ const LandingPage = () => {
                   </p>
                 </div>
               )}
+            </div>
             </div>
           </div>
         </div>
@@ -3846,6 +2448,54 @@ const LandingPage = () => {
           </button>
         </div>
       </section>
+
+      {/* MARKETPLACE SAFETY REMINDER */}
+      <style>{`
+        @keyframes nexoleoliteSafetyBounce {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-10px); }
+        }
+        .nexoleolite-safety-bounce {
+          animation: nexoleoliteSafetyBounce 2s ease-in-out infinite;
+          will-change: transform;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .nexoleolite-safety-bounce {
+            animation: none;
+            will-change: auto;
+          }
+        }
+      `}</style>
+      <section className="py-10 sm:py-14 bg-gradient-to-br from-orange-50 via-white to-red-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-3xl border border-orange-200 dark:border-orange-900/60 bg-white dark:bg-gray-800 shadow-lg nexoleolite-safety-bounce">
+            <div className="absolute inset-y-0 left-0 w-1.5 bg-brand-orange" />
+            <div className="flex flex-col md:flex-row md:items-center gap-5 p-6 sm:p-8">
+              <div className="shrink-0 rounded-2xl bg-orange-100 dark:bg-orange-900/30 p-4 text-brand-orange">
+                <Shield className="h-8 w-8" />
+              </div>
+              <div className="flex-1">
+                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-red-600 dark:text-red-400 mb-2">
+                  Stay alert • Shop safely
+                </p>
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3">
+                  Your safety matters on Nexoleolite
+                </h2>
+                <p className="text-sm sm:text-base leading-relaxed text-gray-600 dark:text-gray-300">
+                  Buyers and sellers can chat directly to ask questions and discuss products. Be careful of fraud: never transfer money to unknown accounts, complete payments only through official Nexoleolite checkout, and never share your OTP or password.
+                </p>
+              </div>
+              <Link
+                to="/shop"
+                className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-5 py-3 font-semibold text-white hover:bg-orange-600 transition"
+              >
+                Shop Safely <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </div>
   );
 };

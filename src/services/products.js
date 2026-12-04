@@ -166,6 +166,19 @@
 //     return response.data;
 //   },
 
+//   // Manually mark a product as Out of Stock or Available.
+//   // This does not change stock_qty or product approval status.
+//   async updateProductAvailability(productId, isOutOfStock) {
+//     const response = await api.patch(
+//       '/products/' + productId + '/availability',
+//       {
+//         is_out_of_stock: Boolean(isOutOfStock),
+//       }
+//     );
+
+//     return response.data;
+//   },
+
 //   // ─────────────────────────────────────────────────────────────
 //   // FEATURED, TRENDING & PROMOTED PRODUCTS
 //   // ─────────────────────────────────────────────────────────────
@@ -548,7 +561,6 @@
 //   },
 // };
 
-
 import api from './api';
 
 export const productsService = {
@@ -618,19 +630,33 @@ export const productsService = {
     const backendParams = {
       skip,
       ...(limit !== undefined ? { limit } : {}),
+
+      ...(params.main_category
+        ? { main_category: params.main_category }
+        : {}),
+
       ...(params.category
         ? { category: params.category }
         : {}),
+
+      ...(params.subcategory
+        ? { subcategory: params.subcategory }
+        : {}),
+
       ...(search ? { search } : {}),
+
       ...(minPrice !== undefined
         ? { min_price: minPrice }
         : {}),
+
       ...(maxPrice !== undefined
         ? { max_price: maxPrice }
         : {}),
+
       ...(params.condition
         ? { condition: params.condition }
         : {}),
+
       sort: params.sort || 'newest',
     };
 
@@ -731,13 +757,45 @@ export const productsService = {
   // FEATURED, TRENDING & PROMOTED PRODUCTS
   // ─────────────────────────────────────────────────────────────
 
-  async getFeaturedProducts() {
-    const response = await api.get('/products/featured');
+  async getFeaturedProducts(params = {}) {
+    const response = await api.get('/products/featured', {
+      params: {
+        ...(params.main_category
+          ? { main_category: params.main_category }
+          : {}),
+        ...(params.category
+          ? { category: params.category }
+          : {}),
+        ...(params.subcategory
+          ? { subcategory: params.subcategory }
+          : {}),
+        ...(params.limit !== undefined
+          ? { limit: params.limit }
+          : {}),
+      },
+    });
+
     return response.data;
   },
 
-  async getTrendingProducts() {
-    const response = await api.get('/products/trending');
+  async getTrendingProducts(params = {}) {
+    const response = await api.get('/products/trending', {
+      params: {
+        ...(params.main_category
+          ? { main_category: params.main_category }
+          : {}),
+        ...(params.category
+          ? { category: params.category }
+          : {}),
+        ...(params.subcategory
+          ? { subcategory: params.subcategory }
+          : {}),
+        ...(params.limit !== undefined
+          ? { limit: params.limit }
+          : {}),
+      },
+    });
+
     return response.data;
   },
 
@@ -788,6 +846,15 @@ export const productsService = {
     const response = await api.get('/products/', {
       params: {
         ...filters,
+        ...(filters.main_category
+          ? { main_category: filters.main_category }
+          : {}),
+        ...(filters.category
+          ? { category: filters.category }
+          : {}),
+        ...(filters.subcategory
+          ? { subcategory: filters.subcategory }
+          : {}),
         search: query,
       },
     });
