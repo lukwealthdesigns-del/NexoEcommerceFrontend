@@ -2506,7 +2506,6 @@
 
 
 
-
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -3629,6 +3628,47 @@ const LandingPage = () => {
             .premium-product-showroom-track { animation: none !important; }
           }
 
+          /* PREMIUM PRODUCTS FLOATING INSIDE THE HERO */
+          @keyframes nexoHeroProductFloat {
+            0%, 100% {
+              opacity: .20;
+              transform: translate3d(0, 14px, 0) scale(.88) rotate(-7deg);
+            }
+            45% {
+              opacity: .58;
+              transform: translate3d(0, -20px, 0) scale(1.06) rotate(6deg);
+            }
+            72% {
+              opacity: .34;
+              transform: translate3d(0, 5px, 0) scale(.96) rotate(-3deg);
+            }
+          }
+          .nexo-hero-floating-product {
+            position: absolute;
+            width: clamp(42px, 6.2vw, 88px);
+            height: clamp(42px, 6.2vw, 88px);
+            object-fit: cover;
+            border: 2px solid rgba(255,255,255,.88);
+            border-radius: 16px;
+            box-shadow: 0 10px 28px rgba(0,0,0,.30);
+            animation: nexoHeroProductFloat var(--hero-float-duration, 7s) ease-in-out infinite;
+            animation-delay: var(--hero-float-delay, 0s);
+          }
+          @media (max-width: 639px) {
+            .nexo-hero-floating-product {
+              width: clamp(34px, 10vw, 54px);
+              height: clamp(34px, 10vw, 54px);
+              border-radius: 11px;
+              opacity: .30;
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .nexo-hero-floating-product {
+              animation: none !important;
+              opacity: .24;
+            }
+          }
+
           /* PREMIUM SELLER STYLES */
           .premium-gold-banner {
             background: var(--premium-banner);
@@ -3855,6 +3895,30 @@ const LandingPage = () => {
             />
           ))}
           <div className="absolute inset-0 bg-gradient-to-br from-brand-orange/40 via-black/40 to-black/60 dark:from-brand-orange/50 dark:via-black/60 dark:to-black/80" />
+        </div>
+
+        {/* FLOATING PREMIUM SELLER PRODUCTS — SAME PRODUCTS AS SELLER SEARCH */}
+        <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
+          {sellerSearchShowcaseProducts.slice(0, 28).map((item, index) => {
+            const left = (index * 23 + item.sellerIndex * 9 + item.productIndex * 13) % 94;
+            const top = (index * 31 + item.sellerIndex * 17 + item.productIndex * 19) % 84;
+
+            return (
+              <img
+                key={`hero-premium-product-${item.sellerIndex}-${item.product?.id || item.productIndex}`}
+                src={item.image}
+                alt=""
+                loading="lazy"
+                className="nexo-hero-floating-product"
+                style={{
+                  left: `${left}%`,
+                  top: `${top}%`,
+                  '--hero-float-delay': `${-((index % 16) * 0.48)}s`,
+                  '--hero-float-duration': `${6 + (index % 5)}s`,
+                }}
+              />
+            );
+          })}
         </div>
 
         {/* HERO SLIDESHOW INDICATORS */}
@@ -4088,26 +4152,24 @@ const LandingPage = () => {
       {/* SHOP BY CATEGORY */}
       <section className="py-16">
         <style>{`
-          @keyframes nexoCategoryBounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-9px); }
-          }
           @keyframes nexoCategoryEnter {
-            from { opacity: 0; transform: translateX(22px) scale(.98); }
-            to { opacity: 1; transform: translateX(0) scale(1); }
+            from { opacity: 0; transform: translateY(14px) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
           }
-          .nexo-category-bounce {
-            animation: nexoCategoryBounce 1.8s ease-in-out infinite;
-            will-change: transform;
+          /* Each category image gently swims independently; the grid itself never slides. */
+          @keyframes nexoCategorySwim {
+            0%, 100% { transform: translateY(0) scale(.96); opacity: .88; }
+            50% { transform: translateY(-8px) scale(1.04); opacity: 1; }
           }
-          .nexo-category-bounce:hover {
+          .nexo-category-image-swim {
+            animation: nexoCategorySwim 3.4s ease-in-out infinite;
+            will-change: transform, opacity;
+          }
+          .nexo-category-card:hover .nexo-category-image-swim {
             animation-play-state: paused;
           }
           @media (prefers-reduced-motion: reduce) {
-            .nexo-category-bounce {
-              animation: none;
-              will-change: auto;
-            }
+            .nexo-category-image-swim { animation: none; will-change: auto; }
           }
         `}</style>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -4130,14 +4192,14 @@ const LandingPage = () => {
             {activeCategory && <><ChevronRight className="h-4 w-4 text-gray-400" /><span className="font-semibold text-brand-orange">{activeCategory.name}</span></>}
           </div>
 
-          <div key={`${categoryLevel}-${activeMainCategory?.name || 'all'}-${activeCategory?.name || ''}`} className={categoryLevel === 'main' ? 'grid grid-cols-3 min-[420px]:grid-cols-4 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4' : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 animate-[nexoCategoryEnter_.35s_ease-out]'}>
+          <div key={`${categoryLevel}-${activeMainCategory?.name || 'all'}-${activeCategory?.name || ''}`} className={categoryLevel === 'main' ? 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4' : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 animate-[nexoCategoryEnter_.35s_ease-out]'}>
             {categoryLevel === 'main' && categoryTaxonomy.map((category, index) => (
-              <button key={category.name} type="button" onClick={() => openMainCategory(category)} className="group min-w-0 w-full text-left rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-2 sm:p-3 shadow-sm hover:shadow-xl hover:border-orange-300 dark:hover:border-orange-500 transition-all">
-                <div className="nexo-category-bounce relative aspect-[4/3] overflow-hidden rounded-xl bg-orange-50 dark:bg-gray-700" style={{ animationDelay: `${(index % 6) * 0.18}s` }}>
-                  <img src={category.images[categoryImageIndices[index] % category.images.length]} alt={category.alt} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" loading="lazy" />
+              <button key={category.name} type="button" onClick={() => openMainCategory(category)} className="nexo-category-card group min-w-0 text-left rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-2.5 sm:p-3 shadow-sm hover:shadow-xl hover:border-orange-300 dark:hover:border-orange-500 transition-all">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-orange-50 dark:bg-gray-700">
+                  <img src={category.images[categoryImageIndices[index] % category.images.length]} alt={category.alt} className="nexo-category-image-swim h-full w-full object-cover transition duration-500 group-hover:scale-110" style={{ animationDelay: `${(index % 6) * 0.32}s` }} loading="lazy" />
                   <span className="absolute bottom-2 right-2 rounded-full bg-white/95 p-1.5 text-brand-orange shadow"><ChevronRight className="h-4 w-4" /></span>
                 </div>
-                <p className="mt-2 sm:mt-3 text-xs sm:text-sm font-bold text-gray-800 dark:text-white leading-tight">{category.name}</p>
+                <p className="mt-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-white">{category.name}</p>
                 <p className="mt-1 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">{category.categories.length} collections</p>
               </button>
             ))}
