@@ -45,31 +45,12 @@
     <meta name="apple-mobile-web-app-title" content="NexoLeolite" />
 
     <!-- NexoLeolite logo -->
-    <link
-      rel="icon"
-      type="image/png"
-      href="/images/log.png?v=3"
-    />
-    <link
-      rel="apple-touch-icon"
-      href="/images/log.png"
-    />
+    <link rel="icon" type="image/png" href="/images/log.png?v=3" />
+    <link rel="apple-touch-icon" href="/images/log.png" />
   </head>
 
   <body>
     <div id="root"></div>
-
-    <!-- Vite React refresh preamble -->
-    <script type="module">
-      import RefreshRuntime from "/@react-refresh"
-
-      RefreshRuntime.injectIntoGlobalHook(window)
-
-      window.$RefreshReg$ = () => {}
-      window.$RefreshSig$ = () => (type) => type
-
-      window.__vite_plugin_react_preamble_installed__ = true
-    </script>
 
     <script type="module" src="/src/main.jsx"></script>
   </body>
