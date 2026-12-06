@@ -39,25 +39,17 @@
     <!-- PWA settings -->
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#f97316" />
-
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta
-      name="apple-mobile-web-app-status-bar-style"
-      content="default"
-    />
-    <meta
-      name="apple-mobile-web-app-title"
-      content="NexoLeolite"
-    />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="NexoLeolite" />
 
-    <!-- NexoLeolite browser and app icons -->
+    <!-- NexoLeolite logo -->
     <link
       rel="icon"
       type="image/png"
-      href="/images/log.png?v=2"
+      href="/images/log.png?v=3"
     />
-
     <link
       rel="apple-touch-icon"
       href="/images/log.png"
@@ -66,14 +58,6 @@
 
   <body>
     <div id="root"></div>
-
-    <script type="module">
-      import RefreshRuntime from "/@react-refresh"
-      RefreshRuntime.injectIntoGlobalHook(window)
-      window.$RefreshReg$ = () => {}
-      window.$RefreshSig$ = () => (type) => type
-      window.__vite_plugin_react_preamble_installed__ = true
-    </script>
 
     <script type="module" src="/src/main.jsx"></script>
   </body>
