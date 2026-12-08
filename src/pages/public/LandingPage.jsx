@@ -2,7 +2,6 @@
 
 
 
-
 // import React, { useState, useEffect, useRef } from 'react';
 // import { Link, useNavigate } from 'react-router-dom';
 // import {
@@ -1125,6 +1124,47 @@
 //             .premium-product-showroom-track { animation: none !important; }
 //           }
 
+//           /* PREMIUM PRODUCTS FLOATING INSIDE THE HERO */
+//           @keyframes nexoHeroProductFloat {
+//             0%, 100% {
+//               opacity: .20;
+//               transform: translate3d(0, 14px, 0) scale(.88) rotate(-7deg);
+//             }
+//             45% {
+//               opacity: .58;
+//               transform: translate3d(0, -20px, 0) scale(1.06) rotate(6deg);
+//             }
+//             72% {
+//               opacity: .34;
+//               transform: translate3d(0, 5px, 0) scale(.96) rotate(-3deg);
+//             }
+//           }
+//           .nexo-hero-floating-product {
+//             position: absolute;
+//             width: clamp(42px, 6.2vw, 88px);
+//             height: clamp(42px, 6.2vw, 88px);
+//             object-fit: cover;
+//             border: 2px solid rgba(255,255,255,.88);
+//             border-radius: 16px;
+//             box-shadow: 0 10px 28px rgba(0,0,0,.30);
+//             animation: nexoHeroProductFloat var(--hero-float-duration, 7s) ease-in-out infinite;
+//             animation-delay: var(--hero-float-delay, 0s);
+//           }
+//           @media (max-width: 639px) {
+//             .nexo-hero-floating-product {
+//               width: clamp(34px, 10vw, 54px);
+//               height: clamp(34px, 10vw, 54px);
+//               border-radius: 11px;
+//               opacity: .30;
+//             }
+//           }
+//           @media (prefers-reduced-motion: reduce) {
+//             .nexo-hero-floating-product {
+//               animation: none !important;
+//               opacity: .24;
+//             }
+//           }
+
 //           /* PREMIUM SELLER STYLES */
 //           .premium-gold-banner {
 //             background: var(--premium-banner);
@@ -1351,6 +1391,30 @@
 //             />
 //           ))}
 //           <div className="absolute inset-0 bg-gradient-to-br from-brand-orange/40 via-black/40 to-black/60 dark:from-brand-orange/50 dark:via-black/60 dark:to-black/80" />
+//         </div>
+
+//         {/* FLOATING PREMIUM SELLER PRODUCTS — SAME PRODUCTS AS SELLER SEARCH */}
+//         <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
+//           {sellerSearchShowcaseProducts.slice(0, 28).map((item, index) => {
+//             const left = (index * 23 + item.sellerIndex * 9 + item.productIndex * 13) % 94;
+//             const top = (index * 31 + item.sellerIndex * 17 + item.productIndex * 19) % 84;
+
+//             return (
+//               <img
+//                 key={`hero-premium-product-${item.sellerIndex}-${item.product?.id || item.productIndex}`}
+//                 src={item.image}
+//                 alt=""
+//                 loading="lazy"
+//                 className="nexo-hero-floating-product"
+//                 style={{
+//                   left: `${left}%`,
+//                   top: `${top}%`,
+//                   '--hero-float-delay': `${-((index % 16) * 0.48)}s`,
+//                   '--hero-float-duration': `${6 + (index % 5)}s`,
+//                 }}
+//               />
+//             );
+//           })}
 //         </div>
 
 //         {/* HERO SLIDESHOW INDICATORS */}
@@ -1584,61 +1648,24 @@
 //       {/* SHOP BY CATEGORY */}
 //       <section className="py-16">
 //         <style>{`
-//           @keyframes nexoCategoryBounce {
-//             0%, 100% { transform: translateY(0); }
-//             50% { transform: translateY(-9px); }
-//           }
 //           @keyframes nexoCategoryEnter {
-//             from { opacity: 0; transform: translateX(22px) scale(.98); }
-//             to { opacity: 1; transform: translateX(0) scale(1); }
+//             from { opacity: 0; transform: translateY(14px) scale(.98); }
+//             to { opacity: 1; transform: translateY(0) scale(1); }
 //           }
-//           .nexo-category-bounce {
-//             animation: nexoCategoryBounce 1.8s ease-in-out infinite;
-//             will-change: transform;
+//           /* Each category image gently swims independently; the grid itself never slides. */
+//           @keyframes nexoCategorySwim {
+//             0%, 100% { transform: translateY(0) scale(.96); opacity: .88; }
+//             50% { transform: translateY(-8px) scale(1.04); opacity: 1; }
 //           }
-//           .nexo-category-bounce:hover {
+//           .nexo-category-image-swim {
+//             animation: nexoCategorySwim 3.4s ease-in-out infinite;
+//             will-change: transform, opacity;
+//           }
+//           .nexo-category-card:hover .nexo-category-image-swim {
 //             animation-play-state: paused;
-//           }
-//           @keyframes nexoCategorySlideLeft {
-//             from { transform: translateX(0); }
-//             to { transform: translateX(-50%); }
-//           }
-//           .nexo-category-marquee {
-//             display: flex;
-//             width: max-content;
-//             animation: nexoCategorySlideLeft 48s linear infinite;
-//             will-change: transform;
-//           }
-//           .nexo-category-marquee:hover,
-//           .nexo-category-marquee:focus-within {
-//             animation-play-state: paused;
-//           }
-//           .nexo-category-marquee-group {
-//             display: flex;
-//             flex: 0 0 auto;
-//             gap: 1rem;
-//             padding-right: 1rem;
-//           }
-//           .nexo-category-marquee-card {
-//             width: 190px;
-//             flex: 0 0 190px;
-//           }
-//           @media (max-width: 640px) {
-//             .nexo-category-marquee-card {
-//               width: 165px;
-//               flex-basis: 165px;
-//             }
 //           }
 //           @media (prefers-reduced-motion: reduce) {
-//             .nexo-category-bounce {
-//               animation: none;
-//               will-change: auto;
-//             }
-//             .nexo-category-marquee {
-//               animation: none;
-//               width: 100%;
-//               overflow-x: auto;
-//             }
+//             .nexo-category-image-swim { animation: none; will-change: auto; }
 //           }
 //         `}</style>
 //         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1661,25 +1688,17 @@
 //             {activeCategory && <><ChevronRight className="h-4 w-4 text-gray-400" /><span className="font-semibold text-brand-orange">{activeCategory.name}</span></>}
 //           </div>
 
-//           <div key={`${categoryLevel}-${activeMainCategory?.name || 'all'}-${activeCategory?.name || ''}`} className={categoryLevel === 'main' ? 'overflow-hidden' : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 animate-[nexoCategoryEnter_.35s_ease-out]'}>
-//             {categoryLevel === 'main' && (
-//               <div className="nexo-category-marquee">
-//                 {[0, 1].map((groupIndex) => (
-//                   <div key={`category-group-${groupIndex}`} className="nexo-category-marquee-group" aria-hidden={groupIndex === 1}>
-//                     {categoryTaxonomy.map((category, index) => (
-//                       <button key={`${groupIndex}-${category.name}`} type="button" tabIndex={groupIndex === 1 ? -1 : 0} onClick={() => openMainCategory(category)} className="group text-left nexo-category-bounce nexo-category-marquee-card rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-3 shadow-sm hover:shadow-xl hover:border-orange-300 dark:hover:border-orange-500 transition-all">
-//                         <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-orange-50 dark:bg-gray-700">
-//                           <img src={category.images[categoryImageIndices[index] % category.images.length]} alt={category.alt} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" loading="lazy" />
-//                           <span className="absolute bottom-2 right-2 rounded-full bg-white/95 p-1.5 text-brand-orange shadow"><ChevronRight className="h-4 w-4" /></span>
-//                         </div>
-//                         <p className="mt-3 text-sm font-bold text-gray-800 dark:text-white">{category.name}</p>
-//                         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{category.categories.length} collections</p>
-//                       </button>
-//                     ))}
-//                   </div>
-//                 ))}
-//               </div>
-//             )}
+//           <div key={`${categoryLevel}-${activeMainCategory?.name || 'all'}-${activeCategory?.name || ''}`} className={categoryLevel === 'main' ? 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4' : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 animate-[nexoCategoryEnter_.35s_ease-out]'}>
+//             {categoryLevel === 'main' && categoryTaxonomy.map((category, index) => (
+//               <button key={category.name} type="button" onClick={() => openMainCategory(category)} className="nexo-category-card group min-w-0 text-left rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-2.5 sm:p-3 shadow-sm hover:shadow-xl hover:border-orange-300 dark:hover:border-orange-500 transition-all">
+//                 <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-orange-50 dark:bg-gray-700">
+//                   <img src={category.images[categoryImageIndices[index] % category.images.length]} alt={category.alt} className="nexo-category-image-swim h-full w-full object-cover transition duration-500 group-hover:scale-110" style={{ animationDelay: `${(index % 6) * 0.32}s` }} loading="lazy" />
+//                   <span className="absolute bottom-2 right-2 rounded-full bg-white/95 p-1.5 text-brand-orange shadow"><ChevronRight className="h-4 w-4" /></span>
+//                 </div>
+//                 <p className="mt-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-white">{category.name}</p>
+//                 <p className="mt-1 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">{category.categories.length} collections</p>
+//               </button>
+//             ))}
 
 //             {categoryLevel === 'category' && activeMainCategory?.categories.map((category, index) => (
 //               <button key={category.name} type="button" onClick={() => openCategory(category)} className="group text-left rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm hover:shadow-xl hover:border-orange-300 dark:hover:border-orange-500 transition-all animate-[nexoCategoryEnter_.35s_ease-out]" style={{ animationDelay: `${index * 0.05}s` }}>
@@ -2505,7 +2524,6 @@
 
 
 
-
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -2571,24 +2589,6 @@ const LandingPage = () => {
   const [loading, setLoading] = useState(true);
   const [heroImageIndex, setHeroImageIndex] = useState(0);
   const [searchPlaceholder, setSearchPlaceholder] = useState('');
-
-  // HERO BACKGROUND SLIDESHOW
-  const heroBackgroundImages = [
-    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1920&h=1080&fit=crop',
-    'https://images.unsplash.com/photo-1523206489230-c012c64b2b48?w=1920&h=1080&fit=crop',
-    'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=1920&h=1080&fit=crop',
-    'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1920&h=1080&fit=crop',
-    'https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=1920&h=1080&fit=crop',
-    'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1920&h=1080&fit=crop',
-  ];
-
-  useEffect(() => {
-    const heroInterval = setInterval(() => {
-      setHeroImageIndex((previous) => (previous + 1) % heroBackgroundImages.length);
-    }, 6000);
-
-    return () => clearInterval(heroInterval);
-  }, []);
 
   // ANIMATED SEARCH PLACEHOLDER
   useEffect(() => {
@@ -3421,6 +3421,43 @@ const LandingPage = () => {
     })
     .filter((item) => item.image);
 
+  // Use one real product from each of the first 10 premium sellers as the
+  // hero slideshow. This keeps the hero showcasing actual marketplace stock.
+  const heroPremiumProductSlides = premiumSellers
+    .slice(0, 10)
+    .map((seller, sellerIndex) => {
+      const sellerId = getSellerId(seller);
+      const products = premiumSellerProducts[String(sellerId)] || [];
+      const product = products.find((item) => getSellerProductImage(item));
+      const image = product ? getSellerProductImage(product) : '';
+      return image ? { image, seller, sellerIndex, product } : null;
+    })
+    .filter(Boolean);
+
+  const fallbackHeroBackgroundImages = [
+    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1920&h=1080&fit=crop',
+    'https://images.unsplash.com/photo-1523206489230-c012c64b2b48?w=1920&h=1080&fit=crop',
+    'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=1920&h=1080&fit=crop',
+    'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1920&h=1080&fit=crop',
+    'https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=1920&h=1080&fit=crop',
+    'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1920&h=1080&fit=crop',
+  ];
+
+  const heroBackgroundImages = heroPremiumProductSlides.length
+    ? heroPremiumProductSlides.map((slide) => slide.image)
+    : fallbackHeroBackgroundImages;
+
+  useEffect(() => {
+    setHeroImageIndex(0);
+    if (heroBackgroundImages.length <= 1) return undefined;
+
+    const heroInterval = setInterval(() => {
+      setHeroImageIndex((previous) => (previous + 1) % heroBackgroundImages.length);
+    }, 6000);
+
+    return () => clearInterval(heroInterval);
+  }, [heroBackgroundImages.length]);
+
   const openSellerProfile = (seller) => {
     const id = getSellerId(seller);
     if (id) navigate(`/profile/${id}`);
@@ -3883,43 +3920,36 @@ const LandingPage = () => {
 
         {/* HERO BACKGROUND SLIDESHOW */}
         <div className="absolute inset-0 z-0">
-          {heroBackgroundImages.map((image, index) => (
-            <img
-              key={image}
-              src={image}
-              alt="E-commerce shopping"
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1500ms] ease-in-out ${
-                index === heroImageIndex ? 'opacity-100' : 'opacity-0'
-              }`}
-              loading={index === 0 ? 'eager' : 'lazy'}
-            />
-          ))}
-          <div className="absolute inset-0 bg-gradient-to-br from-brand-orange/40 via-black/40 to-black/60 dark:from-brand-orange/50 dark:via-black/60 dark:to-black/80" />
-        </div>
-
-        {/* FLOATING PREMIUM SELLER PRODUCTS — SAME PRODUCTS AS SELLER SEARCH */}
-        <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
-          {sellerSearchShowcaseProducts.slice(0, 28).map((item, index) => {
-            const left = (index * 23 + item.sellerIndex * 9 + item.productIndex * 13) % 94;
-            const top = (index * 31 + item.sellerIndex * 17 + item.productIndex * 19) % 84;
+          {heroBackgroundImages.map((image, index) => {
+            // Keep the current image in view, move the previous image out left,
+            // and bring the next image in from the right for a continuous slide.
+            const slideOffset = (index - heroImageIndex + heroBackgroundImages.length) % heroBackgroundImages.length;
+            const translateX = slideOffset === 0 ? '0%' : slideOffset === heroBackgroundImages.length - 1 ? '-100%' : '100%';
 
             return (
               <img
-                key={`hero-premium-product-${item.sellerIndex}-${item.product?.id || item.productIndex}`}
-                src={item.image}
-                alt=""
-                loading="lazy"
-                className="nexo-hero-floating-product"
+                key={image}
+                src={image}
+                alt={heroPremiumProductSlides[index]?.product?.name || heroPremiumProductSlides[index]?.product?.title || 'Premium marketplace product'}
+                className="absolute inset-0 w-full h-full object-cover"
                 style={{
-                  left: `${left}%`,
-                  top: `${top}%`,
-                  '--hero-float-delay': `${-((index % 16) * 0.48)}s`,
-                  '--hero-float-duration': `${6 + (index % 5)}s`,
+                  boxSizing: 'border-box',
+                  padding: 0,
+                  transform: `translate3d(${translateX}, 0, 0) scale(1)`,
+                  transition: 'transform 1.5s cubic-bezier(0.22, 0.75, 0.25, 1)',
+                  willChange: 'transform',
+                  objectFit: 'cover',
+                  objectPosition: 'center center',
                 }}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding="async"
               />
             );
           })}
+          <div className="absolute inset-0 bg-gradient-to-br from-black/45 via-black/55 to-black/70 dark:from-black/55 dark:via-black/65 dark:to-black/80" />
         </div>
+
+        {/* A SINGLE PREMIUM PRODUCT IS SHOWN AT A TIME IN THE HERO. */}
 
         {/* HERO SLIDESHOW INDICATORS */}
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex gap-2">
@@ -4104,6 +4134,61 @@ const LandingPage = () => {
 
       {/* FEATURES */}
       <section className="relative overflow-hidden">
+        <style>{`
+          @keyframes nexoEasyShoppingZap {
+            0%, 100% { transform: translateY(0) rotate(0) scale(1); }
+            18% { transform: translateY(-7px) rotate(-10deg) scale(1.12); }
+            36% { transform: translateY(1px) rotate(8deg) scale(.96); }
+            54% { transform: translateY(-4px) rotate(-5deg) scale(1.08); }
+            72% { transform: translateY(0) rotate(0) scale(1); }
+          }
+          @keyframes nexoEasyShoppingSpark {
+            0%, 100% { opacity: 0; transform: translate(0, 5px) scale(.45); }
+            35%, 65% { opacity: 1; transform: translate(7px, -8px) scale(1); }
+          }
+          @keyframes nexoEasyShoppingCardGlow {
+            0%, 100% { box-shadow: 0 8px 22px rgba(249,115,22,.10); }
+            50% { box-shadow: 0 13px 34px rgba(249,115,22,.25); }
+          }
+          .nexoleolite-feature-card {
+            min-width: 0;
+            transition: transform .3s ease, box-shadow .3s ease;
+          }
+          .nexoleolite-feature-card:hover { transform: translateY(-5px); }
+          .nexoleolite-easy-shopping-card {
+            border: 1px solid rgba(249,115,22,.28);
+            animation: nexoEasyShoppingCardGlow 3s ease-in-out infinite;
+          }
+          .nexoleolite-easy-shopping-zap {
+            display: block;
+            animation: nexoEasyShoppingZap 2.2s ease-in-out infinite;
+          }
+          .nexoleolite-easy-shopping-spark {
+            position: absolute;
+            top: 1px;
+            right: 0;
+            color: #f97316;
+            animation: nexoEasyShoppingSpark 1.8s ease-in-out infinite;
+          }
+          .nexoleolite-easy-shopping-orbit {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            right: -1px;
+            bottom: 3px;
+            border-radius: 999px;
+            background: #fdba74;
+            box-shadow: 0 0 0 4px rgba(249,115,22,.12);
+            animation: nexoEasyShoppingSpark 2.1s ease-in-out infinite .35s;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .nexoleolite-feature-card,
+            .nexoleolite-easy-shopping-card,
+            .nexoleolite-easy-shopping-zap,
+            .nexoleolite-easy-shopping-spark,
+            .nexoleolite-easy-shopping-orbit { animation: none !important; transition: none !important; }
+          }
+        `}</style>
         <div className="absolute inset-0 z-0">
           <img
             src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1920&h=600&fit=crop"
@@ -4119,9 +4204,11 @@ const LandingPage = () => {
             {features.map((feature) => (
               <div
                 key={feature.title}
-                className="flex items-center gap-4 p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-md backdrop-blur-sm"
+                className={`nexoleolite-feature-card flex items-center gap-4 p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-md backdrop-blur-sm ${
+                  feature.title === 'Easy Shopping' ? 'nexoleolite-easy-shopping-card' : ''
+                }`}
               >
-                {/* FAST DELIVERY ANIMATED ICON */}
+                {/* FAST DELIVERY AND EASY SHOPPING ANIMATED ICONS */}
                 {feature.title === 'Fast Delivery' ? (
                   <div className="nexoleolite-delivery-scene">
                     <div className="nexoleolite-delivery-truck">
@@ -4129,13 +4216,25 @@ const LandingPage = () => {
                     </div>
                     <div className="nexoleolite-delivery-road" />
                   </div>
+                ) : feature.title === 'Easy Shopping' ? (
+                  <div className="relative shrink-0 rounded-full bg-orange-50 p-3 text-brand-orange">
+                    <span className="nexoleolite-easy-shopping-zap">{feature.icon}</span>
+                    <Star className="nexoleolite-easy-shopping-spark h-3.5 w-3.5 fill-current" />
+                    <span className="nexoleolite-easy-shopping-orbit" />
+                  </div>
                 ) : (
                   <div className="p-3 bg-brand-orange/10 rounded-full text-brand-orange">
                     {feature.icon}
                   </div>
                 )}
 
-                <div className={feature.title === 'Fast Delivery' ? 'nexoleolite-delivery-content' : ''}>
+                <div className={
+                  feature.title === 'Fast Delivery'
+                    ? 'nexoleolite-delivery-content'
+                    : feature.title === 'Easy Shopping'
+                      ? 'min-w-0'
+                      : ''
+                }>
                   <h3 className="font-semibold text-gray-900 dark:text-white">
                     {feature.title}
                   </h3>
@@ -4150,29 +4249,89 @@ const LandingPage = () => {
       </section>
 
       {/* SHOP BY CATEGORY */}
-      <section className="py-16">
+      <section
+        className="nexo-category-section relative isolate overflow-hidden py-16 bg-orange-50"
+      >
+        {/* Use a real image element so the shop photograph reliably paints behind the section on desktop and mobile. */}
+        <img
+          src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2200&q=85"
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          fetchPriority="high"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center"
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = 'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=2200&q=85';
+          }}
+        />
+        <div className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-b from-white/55 via-white/45 to-orange-50/60" />
         <style>{`
           @keyframes nexoCategoryEnter {
             from { opacity: 0; transform: translateY(14px) scale(.98); }
             to { opacity: 1; transform: translateY(0) scale(1); }
           }
-          /* Each category image gently swims independently; the grid itself never slides. */
+          /* Category photos slide in, make a small bounce, then slide out as the next photo arrives. */
           @keyframes nexoCategorySwim {
-            0%, 100% { transform: translateY(0) scale(.96); opacity: .88; }
-            50% { transform: translateY(-8px) scale(1.04); opacity: 1; }
+            0% { opacity: 0; transform: translate3d(42%, 5px, 0) scale(.88); }
+            9% { opacity: 1; transform: translate3d(-5%, -3px, 0) scale(1.04); }
+            17% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            34% { opacity: 1; transform: translate3d(0, -8px, 0) scale(1.035); }
+            48% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            78% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            100% { opacity: 0; transform: translate3d(-42%, -4px, 0) scale(.9); }
+          }
+          /* The 10 priority category cards visibly bounce to the right and return. */
+          @keyframes nexoCategoryRightBounce {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            18% { transform: translate3d(9px, -5px, 0) scale(1.015); }
+            38% { transform: translate3d(22px, 0, 0) scale(1.025); }
+            54% { transform: translate3d(15px, -7px, 0) scale(1.015); }
+            70% { transform: translate3d(5px, 0, 0) scale(1.005); }
           }
           .nexo-category-image-swim {
-            animation: nexoCategorySwim 3.4s ease-in-out infinite;
+            animation: nexoCategorySwim 5s ease-in-out infinite;
             will-change: transform, opacity;
+          }
+          .nexo-category-card.nexo-category-featured {
+            position: relative;
+            z-index: 1;
+            animation: nexoCategoryRightBounce 3.8s ease-in-out infinite;
+            animation-delay: var(--category-bounce-delay, 0s);
+            will-change: transform;
+          }
+          .nexo-category-card.nexo-category-featured:hover {
+            z-index: 3;
+            animation-play-state: paused;
           }
           .nexo-category-card:hover .nexo-category-image-swim {
             animation-play-state: paused;
           }
+          @media (max-width: 639px) {
+            .nexo-category-section {
+              background-position: center center;
+              background-attachment: scroll;
+            }
+            .nexo-category-card.nexo-category-featured {
+              animation-duration: 3.5s;
+            }
+            @keyframes nexoCategoryRightBounce {
+              0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+              20% { transform: translate3d(5px, -4px, 0) scale(1.015); }
+              42% { transform: translate3d(12px, 0, 0) scale(1.02); }
+              58% { transform: translate3d(8px, -5px, 0) scale(1.01); }
+              74% { transform: translate3d(3px, 0, 0) scale(1.005); }
+            }
+          }
           @media (prefers-reduced-motion: reduce) {
-            .nexo-category-image-swim { animation: none; will-change: auto; }
+            .nexo-category-image-swim,
+            .nexo-category-card.nexo-category-featured {
+              animation: none !important;
+              will-change: auto;
+            }
           }
         `}</style>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-orange mb-2">Explore the marketplace</p>
@@ -4194,7 +4353,24 @@ const LandingPage = () => {
 
           <div key={`${categoryLevel}-${activeMainCategory?.name || 'all'}-${activeCategory?.name || ''}`} className={categoryLevel === 'main' ? 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4' : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 animate-[nexoCategoryEnter_.35s_ease-out]'}>
             {categoryLevel === 'main' && categoryTaxonomy.map((category, index) => (
-              <button key={category.name} type="button" onClick={() => openMainCategory(category)} className="nexo-category-card group min-w-0 text-left rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-2.5 sm:p-3 shadow-sm hover:shadow-xl hover:border-orange-300 dark:hover:border-orange-500 transition-all">
+              <button
+                key={category.name}
+                type="button"
+                onClick={() => openMainCategory(category)}
+                className={`nexo-category-card group min-w-0 text-left rounded-2xl border border-gray-100 dark:border-gray-700 bg-white/95 dark:bg-gray-800/95 p-2.5 sm:p-3 shadow-sm hover:shadow-xl hover:border-orange-300 dark:hover:border-orange-500 transition-all ${[
+                  'Electronics',
+                  'Phones & Tablets',
+                  'Computers & Accessories',
+                  'Fashion',
+                  'Home & Furniture',
+                  'Home Appliances',
+                  'Beauty & Personal Care',
+                  'Health & Wellness',
+                  'Sports & Outdoors',
+                  'Automotive',
+                ].includes(category.name) ? 'nexo-category-featured' : ''}`}
+                style={{ '--category-bounce-delay': `${(index % 10) * 0.22}s` }}
+              >
                 <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-orange-50 dark:bg-gray-700">
                   <img src={category.images[categoryImageIndices[index] % category.images.length]} alt={category.alt} className="nexo-category-image-swim h-full w-full object-cover transition duration-500 group-hover:scale-110" style={{ animationDelay: `${(index % 6) * 0.32}s` }} loading="lazy" />
                   <span className="absolute bottom-2 right-2 rounded-full bg-white/95 p-1.5 text-brand-orange shadow"><ChevronRight className="h-4 w-4" /></span>
