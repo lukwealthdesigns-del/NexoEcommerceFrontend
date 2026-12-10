@@ -1309,7 +1309,6 @@
 // export default UserUploadProduct;
 
 
-
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { productsService } from '../../services/products';
@@ -1978,12 +1977,12 @@ const UserUploadProduct = () => {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="bg-gray-900 rounded-2xl p-6">
-        <h1 className="text-2xl font-bold text-white mb-2">
+      <div className="bg-white dark:bg-gray-900 rounded-2xl p-6">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
           Create New Product
         </h1>
 
-        <p className="text-gray-400 mb-6">
+        <p className="text-gray-600 dark:text-gray-400 mb-6">
           Share your product with the community
         </p>
 
@@ -1993,14 +1992,14 @@ const UserUploadProduct = () => {
           noValidate
         >
           {/* Upload Type Selection */}
-          <div className="flex gap-3 p-1 bg-gray-800 rounded-xl">
+          <div className="flex gap-3 p-1 bg-gray-50 dark:bg-gray-800 rounded-xl">
             <button
               type="button"
               onClick={() => setUploadType('photo')}
               className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg transition ${
                 uploadType === 'photo'
                   ? 'bg-brand-orange text-white'
-                  : 'text-gray-400 hover:text-white'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white'
               }`}
             >
               <Image className="h-5 w-5" />
@@ -2013,7 +2012,7 @@ const UserUploadProduct = () => {
               className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg transition ${
                 uploadType === 'video'
                   ? 'bg-brand-orange text-white'
-                  : 'text-gray-400 hover:text-white'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white'
               }`}
             >
               <Video className="h-5 w-5" />
@@ -2025,7 +2024,7 @@ const UserUploadProduct = () => {
           <div>
             <label
               htmlFor="product-title"
-              className="block text-sm text-gray-400 mb-2"
+              className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
             >
               Product title <span className="text-rose-400">*</span>
             </label>
@@ -2036,7 +2035,7 @@ const UserUploadProduct = () => {
               placeholder="Product title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange"
               maxLength={100}
               required
             />
@@ -2046,7 +2045,7 @@ const UserUploadProduct = () => {
           <div>
             <label
               htmlFor="product-description"
-              className="block text-sm text-gray-400 mb-2"
+              className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
             >
               Description <span className="text-rose-400">*</span>
             </label>
@@ -2060,10 +2059,10 @@ const UserUploadProduct = () => {
               rows={4}
               aria-invalid={Boolean(descriptionError)}
               aria-describedby="product-description-help"
-              className={`w-full px-4 py-3 bg-gray-800 border rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange ${
+              className={`w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange ${
                 descriptionError
                   ? 'border-rose-500'
-                  : 'border-gray-700'
+                  : 'border-gray-300 dark:border-gray-700'
               }`}
             />
 
@@ -2097,7 +2096,7 @@ const UserUploadProduct = () => {
           <div>
             <label
               htmlFor="product-price"
-              className="block text-sm text-gray-400 mb-2"
+              className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
             >
               Price (₦) <span className="text-rose-400">*</span>
             </label>
@@ -2110,20 +2109,20 @@ const UserUploadProduct = () => {
               placeholder="Price (₦)"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange"
               required
             />
           </div>
 
           {/* Three-Level Category Selection */}
-          <div className="p-4 bg-gray-800 border border-gray-700 rounded-2xl space-y-4">
+          <div className="p-4 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-2xl space-y-4">
             <div>
-              <h2 className="text-white font-semibold">
+              <h2 className="text-gray-900 dark:text-white font-semibold">
                 Product Category
                 <span className="text-rose-400"> *</span>
               </h2>
 
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
                 Choose the correct category to help customers find your product.
               </p>
             </div>
@@ -2132,7 +2131,7 @@ const UserUploadProduct = () => {
             <div>
               <label
                 htmlFor="main-category"
-                className="block text-sm text-gray-400 mb-2"
+                className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
               >
                 1. Main Category
               </label>
@@ -2143,10 +2142,10 @@ const UserUploadProduct = () => {
                 value={mainCategory}
                 onChange={(e) => handleMainCategoryChange(e.target.value)}
                 aria-invalid={Boolean(categoryError && !mainCategory)}
-                className={`w-full px-4 py-3 bg-gray-900 border rounded-xl text-white focus:outline-none focus:border-brand-orange ${
+                className={`w-full px-4 py-3 bg-white dark:bg-gray-900 border rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-brand-orange ${
                   categoryError && !mainCategory
                     ? 'border-rose-500'
-                    : 'border-gray-700'
+                    : 'border-gray-300 dark:border-gray-700'
                 }`}
                 required
               >
@@ -2164,7 +2163,7 @@ const UserUploadProduct = () => {
             <div>
               <label
                 htmlFor="product-category"
-                className="block text-sm text-gray-400 mb-2"
+                className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
               >
                 2. Category
               </label>
@@ -2176,10 +2175,10 @@ const UserUploadProduct = () => {
                 onChange={(e) => handleCategoryChange(e.target.value)}
                 disabled={!mainCategory}
                 aria-invalid={Boolean(categoryError && mainCategory && !category)}
-                className={`w-full px-4 py-3 bg-gray-900 border rounded-xl text-white focus:outline-none focus:border-brand-orange disabled:opacity-50 disabled:cursor-not-allowed ${
+                className={`w-full px-4 py-3 bg-white dark:bg-gray-900 border rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-brand-orange disabled:opacity-50 disabled:cursor-not-allowed ${
                   categoryError && mainCategory && !category
                     ? 'border-rose-500'
-                    : 'border-gray-700'
+                    : 'border-gray-300 dark:border-gray-700'
                 }`}
                 required
               >
@@ -2201,7 +2200,7 @@ const UserUploadProduct = () => {
             <div>
               <label
                 htmlFor="product-subcategory"
-                className="block text-sm text-gray-400 mb-2"
+                className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
               >
                 3. Subcategory
               </label>
@@ -2216,10 +2215,10 @@ const UserUploadProduct = () => {
                 }}
                 disabled={!category}
                 aria-invalid={Boolean(categoryError && category && !subcategory)}
-                className={`w-full px-4 py-3 bg-gray-900 border rounded-xl text-white focus:outline-none focus:border-brand-orange disabled:opacity-50 disabled:cursor-not-allowed ${
+                className={`w-full px-4 py-3 bg-white dark:bg-gray-900 border rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-brand-orange disabled:opacity-50 disabled:cursor-not-allowed ${
                   categoryError && category && !subcategory
                     ? 'border-rose-500'
-                    : 'border-gray-700'
+                    : 'border-gray-300 dark:border-gray-700'
                 }`}
                 required
               >
@@ -2246,11 +2245,11 @@ const UserUploadProduct = () => {
             {/* Selected category preview */}
             {mainCategory && category && subcategory && (
               <div className="p-3 rounded-xl bg-brand-orange/10 border border-brand-orange/30">
-                <p className="text-xs text-gray-400 mb-1">
+                <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">
                   Selected product classification
                 </p>
 
-                <p className="text-sm text-white font-medium">
+                <p className="text-sm text-gray-900 dark:text-white font-medium">
                   {mainCategory}
                   <span className="text-brand-orange mx-2">›</span>
                   {category}
@@ -2264,7 +2263,7 @@ const UserUploadProduct = () => {
           {/* Condition and Stock */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm text-gray-400 mb-2">
+              <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">
                 Condition
               </label>
 
@@ -2278,7 +2277,7 @@ const UserUploadProduct = () => {
                     className={`py-2 rounded-lg text-sm transition ${
                       condition === cond.value
                         ? 'bg-brand-orange text-white'
-                        : 'bg-gray-800 text-gray-400 hover:text-white'
+                        : 'bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white'
                     }`}
                   >
                     {cond.label}
@@ -2290,7 +2289,7 @@ const UserUploadProduct = () => {
             <div>
               <label
                 htmlFor="product-stock"
-                className="block text-sm text-gray-400 mb-2"
+                className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
               >
                 Stock quantity <span className="text-rose-400">*</span>
               </label>
@@ -2303,7 +2302,7 @@ const UserUploadProduct = () => {
                 placeholder="Stock Quantity"
                 value={stockQty}
                 onChange={(e) => setStockQty(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+                className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange"
                 required
               />
             </div>
@@ -2313,7 +2312,7 @@ const UserUploadProduct = () => {
           <div>
             <label
               htmlFor="product-brand"
-              className="block text-sm text-gray-400 mb-2"
+              className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
             >
               Brand (Optional)
             </label>
@@ -2324,12 +2323,12 @@ const UserUploadProduct = () => {
               placeholder="Brand (Optional)"
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange"
             />
           </div>
 
           {/* Promotion */}
-          <div className="p-4 bg-gray-800 border border-gray-700 rounded-2xl space-y-4">
+          <div className="p-4 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-2xl space-y-4">
             <div className="flex items-start justify-between gap-4">
               <div className="flex gap-3">
                 <div className="p-2 rounded-xl bg-brand-orange/15">
@@ -2337,17 +2336,17 @@ const UserUploadProduct = () => {
                 </div>
 
                 <div>
-                  <h2 className="text-white font-semibold">
+                  <h2 className="text-gray-900 dark:text-white font-semibold">
                     Product Promotion
                   </h2>
 
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
                     Offer customers a discount on this product.
                   </p>
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-white cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
                 <input
                   type="checkbox"
                   checked={promotionEnabled}
@@ -2363,7 +2362,7 @@ const UserUploadProduct = () => {
                 <div>
                   <label
                     htmlFor="promotion-name"
-                    className="block text-sm text-gray-400 mb-2"
+                    className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
                   >
                     Promotion name (Optional)
                   </label>
@@ -2375,14 +2374,14 @@ const UserUploadProduct = () => {
                     placeholder="e.g. Black Friday Sale"
                     value={promotionName}
                     onChange={(e) => setPromotionName(e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+                    className="w-full px-4 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="promotion-discount"
-                    className="block text-sm text-gray-400 mb-2"
+                    className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
                   >
                     Discount percentage (%)
                     <span className="text-rose-400"> *</span>
@@ -2398,7 +2397,7 @@ const UserUploadProduct = () => {
                       placeholder="e.g. 20"
                       value={discountPercent}
                       onChange={(e) => setDiscountPercent(e.target.value)}
-                      className="w-full px-4 py-3 pr-12 bg-gray-900 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+                      className="w-full px-4 py-3 pr-12 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange"
                       required
                     />
 
@@ -2414,7 +2413,7 @@ const UserUploadProduct = () => {
                   <div>
                     <label
                       htmlFor="promotion-start"
-                      className="block text-sm text-gray-400 mb-2"
+                      className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
                     >
                       <span className="inline-flex items-center gap-2">
                         <Calendar className="h-4 w-4" />
@@ -2427,14 +2426,14 @@ const UserUploadProduct = () => {
                       type="datetime-local"
                       value={promotionStartAt}
                       onChange={(e) => setPromotionStartAt(e.target.value)}
-                      className="w-full px-3 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-brand-orange"
+                      className="w-full px-3 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-brand-orange"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="promotion-end"
-                      className="block text-sm text-gray-400 mb-2"
+                      className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
                     >
                       <span className="inline-flex items-center gap-2">
                         <Calendar className="h-4 w-4" />
@@ -2448,14 +2447,14 @@ const UserUploadProduct = () => {
                       value={promotionEndAt}
                       min={promotionStartAt || undefined}
                       onChange={(e) => setPromotionEndAt(e.target.value)}
-                      className="w-full px-3 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-brand-orange"
+                      className="w-full px-3 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-brand-orange"
                     />
                   </div>
                 </div>
 
                 {estimatedDiscountedPrice !== null && (
                   <div className="p-3 rounded-xl bg-brand-orange/10 border border-brand-orange/30">
-                    <p className="text-xs text-gray-400 mb-1">
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">
                       Estimated promotional price
                     </p>
 
@@ -2464,7 +2463,7 @@ const UserUploadProduct = () => {
                         ₦{estimatedDiscountedPrice.toLocaleString()}
                       </span>
 
-                      <span className="text-sm text-gray-400 line-through">
+                      <span className="text-sm text-gray-600 dark:text-gray-400 line-through">
                         ₦{numericPrice.toLocaleString()}
                       </span>
 
@@ -2487,7 +2486,7 @@ const UserUploadProduct = () => {
           {/* Photo Upload */}
           {uploadType === 'photo' && (
             <div>
-              <label className="block text-sm text-gray-400 mb-2">
+              <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">
                 Photos (Max 5)
               </label>
 
@@ -2518,7 +2517,7 @@ const UserUploadProduct = () => {
                   <button
                     type="button"
                     onClick={() => imageInputRef.current?.click()}
-                    className="aspect-square border-2 border-dashed border-gray-700 rounded-xl flex flex-col items-center justify-center hover:border-brand-orange transition"
+                    className="aspect-square border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl flex flex-col items-center justify-center hover:border-brand-orange transition"
                   >
                     <Plus className="h-8 w-8 text-gray-500" />
 
@@ -2547,7 +2546,7 @@ const UserUploadProduct = () => {
           {/* Video Upload */}
           {uploadType === 'video' && (
             <div>
-              <label className="block text-sm text-gray-400 mb-2">
+              <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">
                 Product Video
               </label>
 
@@ -2555,7 +2554,7 @@ const UserUploadProduct = () => {
                 <button
                   type="button"
                   onClick={() => videoInputRef.current?.click()}
-                  className="w-full aspect-video border-2 border-dashed border-gray-700 rounded-xl flex flex-col items-center justify-center hover:border-brand-orange transition"
+                  className="w-full aspect-video border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl flex flex-col items-center justify-center hover:border-brand-orange transition"
                 >
                   <Video className="h-12 w-12 text-gray-500" />
 
