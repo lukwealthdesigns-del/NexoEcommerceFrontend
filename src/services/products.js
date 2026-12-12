@@ -725,7 +725,7 @@ export const productsService = {
     return response.data;
   },
 
-  async createProduct(productData) {
+  async createProduct(productData, requestOptions = {}) {
     let formData;
 
     if (productData instanceof FormData) {
@@ -737,9 +737,7 @@ export const productsService = {
         if (key === 'images') {
           if (Array.isArray(productData.images)) {
             productData.images.forEach((image) => {
-              if (image) {
-                formData.append('images', image);
-              }
+              formData.append('images', image);
             });
           }
         } else if (key === 'video' && productData.video) {
@@ -753,29 +751,19 @@ export const productsService = {
       });
     }
 
-    // Do not manually set Content-Type.
-    // Axios/browser must add the multipart boundary automatically.
-    const response = await api.post(
-      '/products/',
-      formData
-    );
+    const response = await api.post('/products/', formData, {
+      // Product media uploads can take longer than ordinary API requests.
+      timeout: requestOptions.timeout ?? 180000,
+      onUploadProgress: requestOptions.onUploadProgress,
+    });
 
     return response.data;
   },
 
   async updateProduct(id, productData) {
-    let updateData = productData;
-
-    // Support both:
-    // 1. FormData for updates containing images/videos.
-    // 2. JSON objects for ordinary product information updates.
-    if (productData instanceof FormData) {
-      updateData = productData;
-    }
-
     const response = await api.put(
       '/products/' + id,
-      updateData
+      productData
     );
 
     return response.data;
@@ -941,10 +929,10 @@ export const productsService = {
     const formData = new FormData();
     formData.append('file', file);
 
-    // Allow Axios/browser to set the multipart boundary.
     const response = await api.post(
       '/products/upload-image',
-      formData
+      formData,
+      {}
     );
 
     return response.data;
@@ -954,10 +942,10 @@ export const productsService = {
     const formData = new FormData();
     formData.append('file', file);
 
-    // Allow Axios/browser to set the multipart boundary.
     const response = await api.post(
       '/products/upload-video',
-      formData
+      formData,
+      {}
     );
 
     return response.data;
@@ -1230,4 +1218,3 @@ export const productsService = {
     return response.data;
   },
 };
-
