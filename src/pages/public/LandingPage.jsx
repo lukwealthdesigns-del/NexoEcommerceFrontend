@@ -1,5 +1,6 @@
 
 
+
 // import React, { useState, useEffect, useRef } from 'react';
 // import { Link, useNavigate } from 'react-router-dom';
 // import {
@@ -161,192 +162,414 @@
 //   // Keep these labels consistent with product upload and the Shop page.
 //   const categoryImages = {
 //     'Electronics': [
-//       'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=500&h=500&fit=crop',
+//       'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
 //     'Phones & Tablets': [
-//       'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&h=500&fit=crop',
+//       'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
 //     'Computers & Accessories': [
-//       'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=500&h=500&fit=crop',
+//       'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
-//     'Fashion': [
-//       'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=500&h=500&fit=crop',
+//     'Fashion & Clothing': [
+//       'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
-//     'Home & Furniture': [
-//       'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&h=500&fit=crop',
+//     'Shoes & Footwear': [
+//       'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Bags, Luggage & Accessories': [
+//       'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Home, Furniture & Decor': [
+//       'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
 //     'Home Appliances': [
-//       'https://www.ballou976.com/web/image/33116-a874567d/big-min.webp',
-//       'https://thetrendyideas.com/wp-content/uploads/2026/01/Top-Appliances-and-American-Brands_.webp',
+//       'https://images.unsplash.com/photo-1585659722983-3a675dabf23d?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
 //     'Beauty & Personal Care': [
-//       'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=500&h=500&fit=crop',
+//       'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
 //     'Health & Wellness': [
-//       'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=500&h=500&fit=crop',
+//       'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
-//     'Sports & Outdoors': [
-//       'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=500&h=500&fit=crop',
-//     ],
-//     'Automotive': [
-//       'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=500&h=500&fit=crop',
-//     ],
-//     'Food & Groceries': [
-//       'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&h=500&fit=crop',
-//     ],
-//     'Baby & Kids': [
-//       'https://www.bumblesandboo.com/cdn/shop/files/reach-for-the-stars-clothing-set.jpg?v=1769607378',
-//       'https://tjsallstyles.com/cdn/shop/collections/Screenshot_2026-01-02_080132.jpg?v=1771457122&width=1500',
+//     'Baby, Kids & Maternity': [
+//       'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
 //     'Toys, Games & Gaming': [
-//       'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?w=500&h=500&fit=crop',
+//       'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Sports & Outdoors': [
+//       'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Food & Groceries': [
+//       'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Agriculture & Farming': [
+//       'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1592982537447-6f2a6a0b6f7b?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Automobiles & Vehicles': [
+//       'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Property & Real Estate': [
+//       'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Industrial & Commercial Equipment': [
+//       'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Building, Construction & Plumbing': [
+//       'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
 //     'Books, Education & Stationery': [
-//       'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=500&h=500&fit=crop',
+//       'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
 //     'Arts, Crafts & Musical Instruments': [
-//       'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=500&h=500&fit=crop',
+//       'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
-//     'Garden, Tools & Industrial': [
-//       'https://stream-market.com.ua/imgcache/640x640/G0722.png',
-//       'https://images.thdstatic.com/productImages/96b57ab1-06da-4aa6-b86f-9e3cf4d7ed8c/svn/light-green-garden-tool-sets-b09nrkjyr8-64_600.jpg',
+//     'Pets & Animals': [
+//       'https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
 //     'Services': [
-//       'https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=500&h=500&fit=crop',
-//       'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=500&h=500&fit=crop',
+//       'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Travel, Tourism & Hospitality': [
+//       'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Office & Business Supplies': [
+//       'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Security & Safety': [
+//       'https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Renewable Energy & Solar': [
+//       'https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Garden, Outdoor & Pet Supplies': [
+//       'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=700&h=500&q=85',
+//     ],
+//     'Other Products': [
+//       'https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?auto=format&fit=crop&w=700&h=500&q=85',
+//       'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&h=500&q=85',
 //     ],
 //   };
 
-//   const categoryTaxonomy = [
-//     { name: 'Electronics', categories: [
-//       { name: 'Audio & Headphones', subcategories: ['Headphones', 'Earbuds', 'Speakers', 'Home Theatre', 'Microphones'] },
-//       { name: 'Cameras & Photography', subcategories: ['Digital Cameras', 'Video Cameras', 'Lenses', 'Camera Accessories', 'Drones'] },
-//       { name: 'TV & Entertainment', subcategories: ['Televisions', 'Projectors', 'Streaming Devices', 'DVD & Media Players'] },
-//       { name: 'Video Games & Consoles', subcategories: ['Game Consoles', 'Gaming Accessories', 'VR Headsets', 'Gaming Software'] },
-//       { name: 'Electronic Accessories', subcategories: ['Chargers', 'Cables', 'Power Banks', 'Adapters', 'Batteries'] },
-//     ]},
-//     { name: 'Phones & Tablets', categories: [
-//       { name: 'Mobile Phones', subcategories: ['Android Phones', 'iPhones', 'Feature Phones', 'Refurbished Phones'] },
-//       { name: 'Tablets & iPads', subcategories: ['Android Tablets', 'iPads', 'Kids Tablets', 'E-readers'] },
-//       { name: 'Phone Accessories', subcategories: ['Phone Cases', 'Screen Protectors', 'Chargers', 'Power Banks', 'Headsets'] },
-//       { name: 'Wearable Technology', subcategories: ['Smart Watches', 'Fitness Trackers', 'Smart Bands'] },
-//     ]},
-//     { name: 'Computers & Accessories', categories: [
-//       { name: 'Laptops & Desktops', subcategories: ['Windows Laptops', 'MacBooks', 'Desktop Computers', 'All-in-One PCs', 'Workstations'] },
-//       { name: 'Computer Components', subcategories: ['Processors', 'Graphics Cards', 'Motherboards', 'RAM', 'Storage Drives'] },
-//       { name: 'Computer Accessories', subcategories: ['Keyboards', 'Mice', 'Monitors', 'Webcams', 'Laptop Bags'] },
-//       { name: 'Printers & Scanners', subcategories: ['Printers', 'Scanners', 'Ink & Toner', '3D Printers'] },
-//       { name: 'Networking', subcategories: ['Routers', 'Modems', 'Switches', 'Network Cables', 'Wi-Fi Extenders'] },
-//     ]},
-//     { name: 'Fashion', categories: [
-//       { name: 'Men’s Clothing', subcategories: ['Shirts', 'T-Shirts & Polos', 'Trousers', 'Jeans', 'Suits & Traditional Wear', 'Jackets'] },
-//       { name: 'Women’s Clothing', subcategories: ['Dresses', 'Tops & Blouses', 'Skirts', 'Trousers', 'Jeans', 'Traditional Wear'] },
-//       { name: 'Shoes', subcategories: ['Men’s Shoes', 'Women’s Shoes', 'Sneakers', 'Sandals', 'Formal Shoes', 'Kids’ Shoes'] },
-//       { name: 'Bags & Luggage', subcategories: ['Handbags', 'Backpacks', 'Travel Bags', 'Wallets', 'Purses'] },
-//       { name: 'Watches & Jewellery', subcategories: ['Wrist Watches', 'Fashion Jewellery', 'Fine Jewellery', 'Sunglasses'] },
-//       { name: 'Fashion Accessories', subcategories: ['Belts', 'Hats & Caps', 'Scarves', 'Ties', 'Hair Accessories'] },
-//     ]},
-//     { name: 'Home & Furniture', categories: [
-//       { name: 'Living Room', subcategories: ['Sofas', 'TV Stands', 'Coffee Tables', 'Shelves', 'Living Room Sets'] },
-//       { name: 'Bedroom', subcategories: ['Beds', 'Mattresses', 'Wardrobes', 'Bedside Tables', 'Dressers'] },
-//       { name: 'Dining & Kitchen Furniture', subcategories: ['Dining Sets', 'Dining Chairs', 'Kitchen Cabinets', 'Bar Stools'] },
-//       { name: 'Office Furniture', subcategories: ['Office Chairs', 'Office Desks', 'Filing Cabinets', 'Workstations'] },
-//       { name: 'Home Decor', subcategories: ['Lighting', 'Rugs & Carpets', 'Curtains', 'Wall Art', 'Mirrors'] },
-//     ]},
-//     { name: 'Home Appliances', categories: [
-//       { name: 'Kitchen Appliances', subcategories: ['Refrigerators', 'Freezers', 'Microwaves', 'Blenders', 'Cookers & Ovens', 'Air Fryers'] },
-//       { name: 'Laundry Appliances', subcategories: ['Washing Machines', 'Dryers', 'Irons', 'Steamers'] },
-//       { name: 'Cooling & Heating', subcategories: ['Air Conditioners', 'Fans', 'Heaters', 'Air Coolers'] },
-//       { name: 'Cleaning Appliances', subcategories: ['Vacuum Cleaners', 'Pressure Washers', 'Steam Cleaners'] },
-//       { name: 'Small Appliances', subcategories: ['Kettles', 'Toasters', 'Coffee Makers', 'Food Processors'] },
-//     ]},
-//     { name: 'Beauty & Personal Care', categories: [
-//       { name: 'Skincare', subcategories: ['Cleansers', 'Moisturisers', 'Serums', 'Sunscreen', 'Body Care'] },
-//       { name: 'Makeup', subcategories: ['Face Makeup', 'Eye Makeup', 'Lip Makeup', 'Makeup Tools'] },
-//       { name: 'Hair Care', subcategories: ['Shampoo & Conditioner', 'Hair Treatments', 'Wigs & Extensions', 'Hair Styling Tools'] },
-//       { name: 'Fragrances', subcategories: ['Perfumes', 'Body Sprays', 'Deodorants'] },
-//       { name: 'Personal Care Tools', subcategories: ['Shavers', 'Trimmers', 'Hair Dryers', 'Electric Toothbrushes'] },
-//     ]},
-//     { name: 'Health & Wellness', categories: [
-//       { name: 'Health Care', subcategories: ['First Aid', 'Health Monitors', 'Thermometers', 'Mobility Aids'] },
-//       { name: 'Fitness & Recovery', subcategories: ['Massage Devices', 'Recovery Tools', 'Fitness Trackers'] },
-//       { name: 'Wellness & Lifestyle', subcategories: ['Sleep Accessories', 'Relaxation Products', 'Personal Wellness'] },
-//       { name: 'Medical Equipment', subcategories: ['Diagnostic Equipment', 'Medical Supplies', 'Clinic Equipment'] },
-//     ]},
-//     { name: 'Sports & Outdoors', categories: [
-//       { name: 'Fitness Equipment', subcategories: ['Weights', 'Treadmills', 'Exercise Bikes', 'Yoga Mats', 'Resistance Bands'] },
-//       { name: 'Team Sports', subcategories: ['Football', 'Basketball', 'Volleyball', 'Tennis', 'Table Tennis'] },
-//       { name: 'Outdoor Recreation', subcategories: ['Camping', 'Hiking', 'Cycling', 'Fishing', 'Water Sports'] },
-//       { name: 'Sportswear', subcategories: ['Jerseys', 'Sports Shoes', 'Training Wear', 'Sports Bags'] },
-//     ]},
-//     { name: 'Automotive', categories: [
-//       { name: 'Cars & Vehicles', subcategories: ['Cars', 'SUVs', 'Trucks', 'Buses', 'Motorcycles'] },
-//       { name: 'Vehicle Parts', subcategories: ['Engine Parts', 'Body Parts', 'Brakes', 'Suspension', 'Electrical Parts'] },
-//       { name: 'Tyres & Rims', subcategories: ['Car Tyres', 'Motorcycle Tyres', 'Rims & Wheels'] },
-//       { name: 'Car Electronics', subcategories: ['Car Audio', 'Dash Cameras', 'GPS & Navigation', 'Car Alarms'] },
-//       { name: 'Automotive Accessories', subcategories: ['Car Care', 'Seat Covers', 'Floor Mats', 'Tools & Equipment'] },
-//     ]},
-//     { name: 'Food & Groceries', categories: [
-//       { name: 'Fresh Food', subcategories: ['Fruits', 'Vegetables', 'Meat', 'Fish & Seafood', 'Dairy & Eggs'] },
-//       { name: 'Pantry & Packaged Food', subcategories: ['Rice & Grains', 'Pasta', 'Canned Food', 'Cooking Ingredients', 'Snacks'] },
-//       { name: 'Beverages', subcategories: ['Water', 'Juices', 'Soft Drinks', 'Tea & Coffee'] },
-//       { name: 'Food Staples', subcategories: ['Garri & Cassava Products', 'Beans', 'Yam & Potatoes', 'Flour', 'Oils'] },
-//     ]},
-//     { name: 'Baby & Kids', categories: [
-//       { name: 'Baby Clothing', subcategories: ['Baby Wear', 'Kids Clothing', 'Shoes', 'Accessories'] },
-//       { name: 'Baby Care', subcategories: ['Diapers', 'Wipes', 'Bath & Skin Care', 'Feeding Accessories'] },
-//       { name: 'Nursery & Furniture', subcategories: ['Cots & Cribs', 'Prams & Strollers', 'Car Seats', 'High Chairs'] },
-//       { name: 'Kids Learning', subcategories: ['School Bags', 'Learning Materials', 'Kids Books'] },
-//     ]},
-//     { name: 'Toys, Games & Gaming', categories: [
-//       { name: 'Toys', subcategories: ['Action Figures', 'Dolls', 'Building Toys', 'Educational Toys', 'Outdoor Toys'] },
-//       { name: 'Board & Card Games', subcategories: ['Board Games', 'Playing Cards', 'Puzzles'] },
-//       { name: 'Gaming', subcategories: ['Consoles', 'Video Games', 'Gaming Chairs', 'Controllers', 'Gaming Accessories'] },
-//     ]},
-//     { name: 'Books, Education & Stationery', categories: [
-//       { name: 'Books', subcategories: ['Fiction', 'Non-Fiction', 'Children’s Books', 'Textbooks', 'Religious & Inspirational'] },
-//       { name: 'School & Office Supplies', subcategories: ['Notebooks', 'Pens & Pencils', 'Art Supplies', 'Office Supplies'] },
-//       { name: 'Educational Materials', subcategories: ['Study Guides', 'Exam Preparation', 'Learning Kits', 'Online Learning Materials'] },
-//     ]},
-//     { name: 'Arts, Crafts & Musical Instruments', categories: [
-//       { name: 'Arts & Crafts', subcategories: ['Paintings', 'Drawing Supplies', 'Craft Materials', 'Handmade Items'] },
-//       { name: 'Musical Instruments', subcategories: ['Keyboards & Pianos', 'Guitars', 'Drums', 'Wind Instruments', 'Traditional Instruments'] },
-//       { name: 'Music Equipment', subcategories: ['Mixers', 'Amplifiers', 'Studio Equipment', 'DJ Equipment'] },
-//     ]},
-//     { name: 'Garden, Tools & Industrial', categories: [
-//       { name: 'Garden & Outdoor', subcategories: ['Plants & Seeds', 'Garden Tools', 'Pots & Planters', 'Outdoor Furniture'] },
-//       { name: 'Power & Hand Tools', subcategories: ['Drills', 'Saws', 'Wrenches', 'Tool Sets', 'Generators'] },
-//       { name: 'Building Materials', subcategories: ['Plumbing', 'Electrical Materials', 'Paints', 'Tiles', 'Roofing'] },
-//       { name: 'Industrial Equipment', subcategories: ['Workshop Equipment', 'Safety Equipment', 'Pumps', 'Compressors'] },
-//     ]},
-//     { name: 'Services', categories: [
-//       { name: 'Professional Services', subcategories: ['Business Consulting', 'Accounting', 'Legal Services', 'Marketing'] },
-//       { name: 'Home Services', subcategories: ['Cleaning', 'Plumbing', 'Electrical Repairs', 'Painting', 'Moving'] },
-//       { name: 'Technology Services', subcategories: ['Web Development', 'Graphic Design', 'IT Support', 'Software Services'] },
-//       { name: 'Events & Lifestyle', subcategories: ['Photography', 'Catering', 'Event Planning', 'Beauty Services'] },
-//       { name: 'Education & Training', subcategories: ['Tutoring', 'Professional Training', 'Music Lessons', 'Vocational Training'] },
-//     ]},
-//   ].map((category) => ({
-//     ...category,
-//     images: categoryImages[category.name] || categoryImages['Electronics'],
-//     alt: category.name,
+//   // Shared three-level taxonomy: keep LandingPage aligned with product uploads.
+//   const PRODUCT_CATEGORIES = {
+//     'Electronics': {
+//       'Televisions': ['LED TVs', 'OLED TVs', 'QLED TVs', 'Smart TVs', 'Android TVs', 'Projectors', 'TV Accessories'],
+//       'Audio & Sound': ['Speakers', 'Home Theatres', 'Soundbars', 'Headphones', 'Earphones', 'Microphones', 'Amplifiers', 'Radios'],
+//       'Cameras & Photography': ['Digital Cameras', 'DSLR Cameras', 'Mirrorless Cameras', 'Action Cameras', 'Security Cameras', 'Camera Lenses', 'Camera Accessories'],
+//       'Video Equipment': ['Projectors', 'Video Recorders', 'Streaming Devices', 'Video Accessories'],
+//       'Accessories': ['Chargers', 'Power Banks', 'Cables', 'Adapters', 'Remote Controls', 'Batteries', 'Memory Cards'],
+//       'Smart Home': ['Smart Lights', 'Smart Plugs', 'Smart Speakers', 'Smart Sensors', 'Smart Doorbells', 'Home Automation'],
+//       'Gaming Electronics': ['Gaming Consoles', 'Gaming Controllers', 'VR Headsets', 'Gaming Accessories'],
+//       'Other Electronics': ['Other Electronic Devices', 'Electronic Parts', 'Other Accessories'],
+//     },
+  
+//     'Phones & Tablets': {
+//       'Mobile Phones': ['Android Phones', 'iPhones', 'Basic Phones', 'Feature Phones', 'Refurbished Phones'],
+//       'Tablets': ['Android Tablets', 'iPads', 'Windows Tablets', 'Kids Tablets', 'Drawing Tablets'],
+//       'Phone Accessories': ['Phone Cases', 'Screen Protectors', 'Chargers', 'Power Banks', 'Phone Holders', 'Cables', 'Phone Batteries'],
+//       'Smart Watches': ['Apple Watches', 'Samsung Watches', 'Fitness Watches', 'Other Smart Watches'],
+//       'Phone Parts': ['Screens', 'Batteries', 'Charging Ports', 'Cameras', 'Phone Boards', 'Other Phone Parts'],
+//       'Other Mobile Devices': ['Mobile Hotspots', 'Feature Devices', 'Other Mobile Accessories'],
+//     },
+  
+//     'Computers & Accessories': {
+//       'Laptops': ['Windows Laptops', 'MacBooks', 'Chromebooks', 'Gaming Laptops', 'Business Laptops', 'Laptop Parts'],
+//       'Desktop Computers': ['Desktop PCs', 'All-in-One Computers', 'Gaming Desktops', 'Workstations', 'Mini PCs'],
+//       'Computer Accessories': ['Keyboards', 'Mice', 'Monitors', 'Webcams', 'Laptop Bags', 'Laptop Stands', 'Cooling Pads'],
+//       'Computer Components': ['Processors', 'Motherboards', 'RAM', 'Graphics Cards', 'Hard Drives', 'SSDs', 'Power Supplies', 'Computer Cases'],
+//       'Networking': ['Routers', 'Modems', 'Switches', 'Network Cables', 'Wi-Fi Adapters', 'Range Extenders'],
+//       'Printers & Scanners': ['Inkjet Printers', 'Laser Printers', 'Photocopiers', 'Scanners', 'Printer Ink', 'Toners'],
+//       'Storage Devices': ['Flash Drives', 'External Hard Drives', 'Memory Cards', 'External SSDs'],
+//       'Software': ['Operating Systems', 'Business Software', 'Security Software', 'Productivity Software', 'Other Software'],
+//     },
+  
+//     'Fashion & Clothing': {
+//       'Men Clothing': ['Shirts', 'T-Shirts', 'Trousers', 'Jeans', 'Shorts', 'Suits', 'Traditional Wear', 'Jackets', 'Underwear', 'Sportswear'],
+//       'Women Clothing': ['Dresses', 'Tops', 'Blouses', 'Skirts', 'Trousers', 'Jeans', 'Jumpsuits', 'Traditional Wear', 'Jackets', 'Lingerie'],
+//       'Unisex Clothing': ['T-Shirts', 'Hoodies', 'Sweatshirts', 'Jeans', 'Jackets', 'Tracksuits'],
+//       'Children Clothing': ['Baby Clothes', 'Boys Clothing', 'Girls Clothing', 'School Uniforms', 'Children Traditional Wear'],
+//       'Traditional & Cultural Wear': ['Ankara', 'Agbada', 'Kaftans', 'Senator Wear', 'Boubou', 'Native Blouses', 'Traditional Accessories'],
+//       'Wedding & Occasion Wear': ['Wedding Dresses', 'Bridesmaid Dresses', 'Evening Gowns', 'Party Wear', 'Ceremonial Wear'],
+//       'Fabric & Textiles': ['Ankara Fabrics', 'Lace Fabrics', 'Aso Oke', 'Cotton Fabrics', 'Silk Fabrics', 'Chiffon', 'Other Fabrics'],
+//     },
+  
+//     'Shoes & Footwear': {
+//       'Men Shoes': ['Sneakers', 'Formal Shoes', 'Loafers', 'Sandals', 'Slippers', 'Boots', 'Sports Shoes'],
+//       'Women Shoes': ['Heels', 'Flats', 'Sneakers', 'Sandals', 'Slippers', 'Boots', 'Wedges'],
+//       'Children Shoes': ['Baby Shoes', 'School Shoes', 'Children Sneakers', 'Sandals', 'Slippers'],
+//       'Sports Footwear': ['Running Shoes', 'Football Boots', 'Basketball Shoes', 'Training Shoes', 'Hiking Boots'],
+//       'Shoe Accessories': ['Shoe Care', 'Insoles', 'Laces', 'Shoe Racks', 'Shoe Storage'],
+//     },
+  
+//     'Bags, Luggage & Accessories': {
+//       'Bags': ['Handbags', 'Backpacks', 'School Bags', 'Laptop Bags', 'Travel Bags', 'Crossbody Bags', 'Tote Bags', 'Wallets'],
+//       'Luggage': ['Suitcases', 'Travel Boxes', 'Travel Backpacks', 'Luggage Sets'],
+//       'Fashion Accessories': ['Belts', 'Caps', 'Hats', 'Scarves', 'Sunglasses', 'Gloves', 'Ties'],
+//       'Jewellery': ['Necklaces', 'Bracelets', 'Rings', 'Earrings', 'Anklets', 'Watches', 'Jewellery Sets'],
+//       'Watches': ['Men Watches', 'Women Watches', 'Luxury Watches', 'Digital Watches', 'Smart Watches'],
+//     },
+  
+//     'Home, Furniture & Decor': {
+//       'Living Room Furniture': ['Sofas', 'Chairs', 'Coffee Tables', 'TV Stands', 'Shelves', 'Side Tables'],
+//       'Bedroom Furniture': ['Beds', 'Wardrobes', 'Dressers', 'Bedside Tables', 'Mattresses', 'Bedroom Sets'],
+//       'Dining Furniture': ['Dining Tables', 'Dining Chairs', 'Dining Sets', 'Bar Stools'],
+//       'Office Furniture': ['Office Chairs', 'Office Desks', 'Filing Cabinets', 'Bookshelves', 'Reception Furniture'],
+//       'Kitchen Furniture': ['Kitchen Cabinets', 'Kitchen Shelves', 'Kitchen Tables', 'Pantry Storage'],
+//       'Home Decor': ['Wall Art', 'Mirrors', 'Rugs', 'Curtains', 'Cushions', 'Vases', 'Clocks', 'Decorative Items'],
+//       'Lighting': ['Ceiling Lights', 'Chandeliers', 'Table Lamps', 'Floor Lamps', 'Wall Lights', 'Outdoor Lighting'],
+//       'Home Storage': ['Storage Boxes', 'Shelves', 'Cabinets', 'Organizers', 'Laundry Baskets'],
+//       'Bathroom Accessories': ['Bathroom Cabinets', 'Shower Accessories', 'Bathroom Mirrors', 'Towel Racks', 'Bath Mats'],
+//     },
+  
+//     'Home Appliances': {
+//       'Kitchen Appliances': ['Refrigerators', 'Freezers', 'Microwaves', 'Blenders', 'Mixers', 'Air Fryers', 'Toasters', 'Rice Cookers', 'Electric Kettles', 'Cookers'],
+//       'Laundry Appliances': ['Washing Machines', 'Dryers', 'Irons', 'Steamers'],
+//       'Cooling Appliances': ['Air Conditioners', 'Fans', 'Air Coolers', 'Air Purifiers'],
+//       'Cleaning Appliances': ['Vacuum Cleaners', 'Pressure Washers', 'Steam Cleaners', 'Floor Cleaners'],
+//       'Water Appliances': ['Water Dispensers', 'Water Purifiers', 'Water Heaters', 'Pumps'],
+//       'Home Appliance Accessories': ['Appliance Parts', 'Remote Controls', 'Replacement Filters', 'Other Accessories'],
+//     },
+  
+//     'Beauty & Personal Care': {
+//       'Skincare': ['Face Creams', 'Moisturizers', 'Cleansers', 'Serums', 'Sunscreens', 'Face Masks', 'Body Lotions'],
+//       'Makeup': ['Foundation', 'Powder', 'Lipsticks', 'Lip Gloss', 'Eyeshadow', 'Mascara', 'Makeup Brushes'],
+//       'Hair Care': ['Shampoos', 'Conditioners', 'Hair Oils', 'Hair Creams', 'Wigs', 'Hair Extensions', 'Hair Accessories'],
+//       'Hair Styling Tools': ['Hair Dryers', 'Straighteners', 'Curling Irons', 'Clippers', 'Trimmers'],
+//       'Fragrances': ['Perfumes', 'Body Sprays', 'Deodorants', 'Essential Oils'],
+//       'Nail Care': ['Nail Polish', 'Artificial Nails', 'Nail Kits', 'Nail Tools'],
+//       'Bath & Body': ['Bath Soaps', 'Body Wash', 'Body Scrubs', 'Bath Sets', 'Personal Hygiene'],
+//       'Beauty Equipment': ['Facial Machines', 'Makeup Mirrors', 'Beauty Chairs', 'Salon Equipment'],
+//     },
+  
+//     'Health & Wellness': {
+//       'Health Equipment': ['Blood Pressure Monitors', 'Thermometers', 'Glucometers', 'Nebulizers', 'Medical Scales'],
+//       'Mobility & Support': ['Wheelchairs', 'Walking Sticks', 'Crutches', 'Support Braces', 'Mobility Aids'],
+//       'First Aid': ['First Aid Kits', 'Bandages', 'Medical Dressings', 'Safety Supplies'],
+//       'Fitness & Wellness': ['Massage Equipment', 'Yoga Accessories', 'Wellness Devices', 'Recovery Equipment'],
+//       'Medical Supplies': ['Medical Consumables', 'Protective Equipment', 'Clinical Supplies', 'Other Medical Supplies'],
+//     },
+  
+//     'Baby, Kids & Maternity': {
+//       'Baby Clothing': ['Baby Bodysuits', 'Baby Dresses', 'Baby Sets', 'Baby Sleepwear', 'Baby Shoes'],
+//       'Baby Feeding': ['Baby Bottles', 'Feeding Sets', 'Breast Pumps', 'Sterilizers', 'High Chairs'],
+//       'Baby Nursery': ['Baby Cots', 'Cribs', 'Bassinets', 'Baby Mattresses', 'Changing Tables'],
+//       'Baby Transport': ['Baby Strollers', 'Car Seats', 'Baby Carriers', 'Travel Systems'],
+//       'Baby Care': ['Diapers', 'Wipes', 'Baby Bath Products', 'Baby Monitors', 'Baby Grooming'],
+//       'Maternity': ['Maternity Dresses', 'Maternity Tops', 'Maternity Trousers', 'Nursing Wear', 'Maternity Accessories'],
+//       'Kids Accessories': ['School Bags', 'Kids Watches', 'Hair Accessories', 'Kids Sunglasses'],
+//     },
+  
+//     'Toys, Games & Gaming': {
+//       'Toys': ['Educational Toys', 'Building Blocks', 'Dolls', 'Action Figures', 'Soft Toys', 'Remote Control Toys'],
+//       'Outdoor Toys': ['Bicycles', 'Scooters', 'Ride-on Toys', 'Outdoor Play Sets', 'Slides'],
+//       'Board Games': ['Board Games', 'Card Games', 'Puzzles', 'Family Games'],
+//       'Video Games': ['PlayStation Games', 'Xbox Games', 'Nintendo Games', 'PC Games'],
+//       'Gaming Consoles': ['PlayStation', 'Xbox', 'Nintendo Switch', 'Other Consoles'],
+//       'Gaming Accessories': ['Controllers', 'Gaming Headsets', 'Gaming Chairs', 'Gaming Keyboards', 'Gaming Mice'],
+//       'Musical & Learning Toys': ['Musical Toys', 'Science Kits', 'Learning Tablets', 'STEM Toys'],
+//     },
+  
+//     'Sports & Outdoors': {
+//       'Fitness Equipment': ['Treadmills', 'Exercise Bikes', 'Dumbbells', 'Weight Plates', 'Resistance Bands', 'Gym Benches'],
+//       'Team Sports': ['Football Equipment', 'Basketball Equipment', 'Volleyball Equipment', 'Rugby Equipment'],
+//       'Outdoor Recreation': ['Camping Gear', 'Hiking Gear', 'Tents', 'Sleeping Bags', 'Outdoor Backpacks'],
+//       'Cycling': ['Bicycles', 'Mountain Bikes', 'Road Bikes', 'Bike Accessories', 'Helmets'],
+//       'Swimming': ['Swimming Goggles', 'Swimwear', 'Swimming Accessories', 'Training Equipment'],
+//       'Racket Sports': ['Tennis Equipment', 'Badminton Equipment', 'Table Tennis Equipment'],
+//       'Sportswear': ['Sports Jerseys', 'Tracksuits', 'Sports Shorts', 'Sports Bras', 'Sports Socks'],
+//       'Sports Accessories': ['Water Bottles', 'Sports Bags', 'Protective Gear', 'Fitness Trackers'],
+//     },
+  
+//     'Food & Groceries': {
+//       'Food Staples': ['Rice', 'Beans', 'Garri', 'Yam', 'Flour', 'Semolina', 'Pasta', 'Noodles'],
+//       'Fresh Produce': ['Fruits', 'Vegetables', 'Tubers', 'Fresh Herbs'],
+//       'Meat & Poultry': ['Beef', 'Chicken', 'Turkey', 'Goat Meat', 'Pork'],
+//       'Fish & Seafood': ['Fresh Fish', 'Frozen Fish', 'Dried Fish', 'Seafood'],
+//       'Dairy & Eggs': ['Milk', 'Cheese', 'Yoghurt', 'Butter', 'Eggs'],
+//       'Drinks & Beverages': ['Water', 'Juices', 'Soft Drinks', 'Tea', 'Coffee', 'Malt Drinks'],
+//       'Snacks & Confectionery': ['Biscuits', 'Chocolates', 'Sweets', 'Chips', 'Nuts'],
+//       'Cooking Ingredients': ['Spices', 'Seasonings', 'Cooking Oil', 'Sauces', 'Condiments'],
+//       'Bakery': ['Bread', 'Cakes', 'Pastries', 'Doughnuts', 'Baking Supplies'],
+//       'Packaged & Canned Foods': ['Canned Foods', 'Packaged Meals', 'Breakfast Foods', 'Instant Foods'],
+//     },
+  
+//     'Agriculture & Farming': {
+//       'Farm Produce': ['Grains', 'Tubers', 'Vegetables', 'Fruits', 'Cash Crops'],
+//       'Livestock': ['Poultry', 'Cattle', 'Goats', 'Sheep', 'Pigs', 'Fish'],
+//       'Farm Equipment': ['Tractors', 'Ploughs', 'Harvesters', 'Irrigation Equipment', 'Sprayers'],
+//       'Farm Tools': ['Cutlasses', 'Hoes', 'Shovels', 'Rakes', 'Pruning Tools'],
+//       'Seeds & Seedlings': ['Crop Seeds', 'Vegetable Seeds', 'Fruit Seedlings', 'Tree Seedlings'],
+//       'Animal Feed & Supplies': ['Poultry Feed', 'Fish Feed', 'Livestock Feed', 'Animal Housing'],
+//       'Fertilizers & Soil Care': ['Organic Fertilizers', 'Chemical Fertilizers', 'Soil Enhancers', 'Compost'],
+//       'Agricultural Processing': ['Grinding Machines', 'Threshers', 'Dryers', 'Processing Equipment'],
+//     },
+  
+//     'Automobiles & Vehicles': {
+//       'Cars': ['Sedan', 'SUV', 'Hatchback', 'Coupe', 'Wagon', 'Pickup', 'Luxury Cars'],
+//       'Motorcycles': ['Motorbikes', 'Scooters', 'Tricycles', 'Electric Motorcycles'],
+//       'Commercial Vehicles': ['Buses', 'Trucks', 'Vans', 'Buses & Coasters'],
+//       'Vehicle Parts': ['Engine Parts', 'Body Parts', 'Suspension Parts', 'Brakes', 'Transmission Parts', 'Electrical Parts'],
+//       'Car Accessories': ['Car Mats', 'Seat Covers', 'Car Cameras', 'Car Chargers', 'Car Audio', 'Car Organizers'],
+//       'Tyres & Wheels': ['Car Tyres', 'Motorcycle Tyres', 'Rims', 'Alloy Wheels', 'Wheel Accessories'],
+//       'Vehicle Care': ['Car Cleaning', 'Polishes', 'Car Wash Equipment', 'Vehicle Maintenance Tools'],
+//       'Automotive Electronics': ['Car Stereos', 'GPS Devices', 'Dash Cameras', 'Parking Sensors', 'Car Alarms'],
+//       'Vehicle Rentals': ['Car Hire', 'Bus Hire', 'Truck Hire', 'Motorcycle Hire'],
+//     },
+  
+//     'Property & Real Estate': {
+//       'Residential Properties': ['Houses for Sale', 'Houses for Rent', 'Apartments for Sale', 'Apartments for Rent', 'Duplexes', 'Bungalows'],
+//       'Commercial Properties': ['Office Spaces', 'Shops', 'Warehouses', 'Commercial Buildings', 'Hotels'],
+//       'Land & Plots': ['Residential Land', 'Commercial Land', 'Agricultural Land', 'Industrial Land'],
+//       'Short Let & Vacation': ['Short Let Apartments', 'Holiday Homes', 'Serviced Apartments', 'Guest Houses'],
+//       'Property Development': ['New Developments', 'Estate Projects', 'Building Projects'],
+//       'Property Services': ['Property Management', 'Real Estate Consultancy', 'Property Valuation', 'Property Inspection'],
+//     },
+  
+//     'Industrial & Commercial Equipment': {
+//       'Industrial Machinery': ['Generators', 'Compressors', 'Welding Machines', 'CNC Machines', 'Production Machines'],
+//       'Construction Equipment': ['Excavators', 'Bulldozers', 'Cranes', 'Concrete Mixers', 'Scaffolding'],
+//       'Power & Electrical Equipment': ['Generators', 'Transformers', 'Inverters', 'Solar Equipment', 'Electrical Panels'],
+//       'Safety Equipment': ['Safety Boots', 'Hard Hats', 'Protective Clothing', 'Safety Goggles', 'Fire Extinguishers'],
+//       'Tools & Hardware': ['Power Tools', 'Hand Tools', 'Drills', 'Grinders', 'Wrenches', 'Tool Sets'],
+//       'Office & Commercial Equipment': ['POS Machines', 'Cash Registers', 'Barcode Scanners', 'Office Machines'],
+//       'Packaging Equipment': ['Packaging Machines', 'Sealing Machines', 'Label Printers', 'Packaging Materials'],
+//       'Restaurant & Catering Equipment': ['Commercial Ovens', 'Freezers', 'Industrial Mixers', 'Kitchen Equipment'],
+//     },
+  
+//     'Building, Construction & Plumbing': {
+//       'Building Materials': ['Cement', 'Blocks', 'Bricks', 'Roofing Sheets', 'Tiles', 'Glass'],
+//       'Plumbing': ['Pipes', 'Fittings', 'Taps', 'Water Tanks', 'Water Pumps', 'Bathroom Fixtures'],
+//       'Electrical Materials': ['Cables', 'Sockets', 'Switches', 'Circuit Breakers', 'Lighting Materials'],
+//       'Doors & Windows': ['Security Doors', 'Wooden Doors', 'Aluminium Windows', 'Glass Doors', 'Window Accessories'],
+//       'Paints & Finishes': ['Wall Paints', 'Wood Paints', 'Primers', 'Varnishes', 'Wallpapers'],
+//       'Flooring & Tiles': ['Ceramic Tiles', 'Porcelain Tiles', 'Marble', 'Vinyl Flooring', 'Wood Flooring'],
+//       'Roofing & Ceiling': ['Roofing Sheets', 'Ceiling Boards', 'Roof Accessories', 'Insulation'],
+//     },
+  
+//     'Books, Education & Stationery': {
+//       'Books': ['Fiction', 'Non-Fiction', 'Textbooks', 'Children Books', 'Religious Books', 'Business Books'],
+//       'School Supplies': ['Notebooks', 'Pens', 'Pencils', 'School Bags', 'Geometry Sets', 'Art Supplies'],
+//       'Office Stationery': ['Paper', 'Files', 'Folders', 'Staplers', 'Office Organizers'],
+//       'Educational Materials': ['Learning Charts', 'Teaching Aids', 'Educational Kits', 'Study Materials'],
+//       'Musical Education': ['Music Books', 'Music Learning Kits', 'Sheet Music'],
+//       'Professional & Exam Materials': ['Exam Preparation', 'Professional Study Guides', 'Past Questions'],
+//     },
+  
+//     'Arts, Crafts & Musical Instruments': {
+//       'Musical Instruments': ['Keyboards', 'Pianos', 'Guitars', 'Drums', 'Violins', 'Wind Instruments'],
+//       'Studio & Music Equipment': ['Mixers', 'Audio Interfaces', 'Studio Monitors', 'Microphones', 'DJ Equipment'],
+//       'Art Supplies': ['Paints', 'Brushes', 'Canvases', 'Drawing Pencils', 'Easels'],
+//       'Handmade Crafts': ['Handmade Jewellery', 'Decorative Crafts', 'Wood Crafts', 'Textile Crafts'],
+//       'Photography & Art': ['Art Prints', 'Photographs', 'Paintings', 'Sculptures'],
+//       'Craft Materials': ['Beads', 'Threads', 'Yarns', 'Fabrics', 'Craft Tools'],
+//     },
+  
+//     'Pets & Animals': {
+//       'Dogs': ['Puppies', 'Adult Dogs', 'Dog Food', 'Dog Accessories', 'Dog Grooming'],
+//       'Cats': ['Kittens', 'Adult Cats', 'Cat Food', 'Cat Accessories', 'Cat Litter'],
+//       'Birds': ['Parrots', 'Pet Birds', 'Bird Cages', 'Bird Food'],
+//       'Fish & Aquatics': ['Aquarium Fish', 'Fish Tanks', 'Aquarium Equipment', 'Fish Food'],
+//       'Other Pets': ['Rabbits', 'Hamsters', 'Turtles', 'Other Small Pets'],
+//       'Pet Accessories': ['Pet Beds', 'Pet Carriers', 'Leashes', 'Collars', 'Feeding Bowls'],
+//       'Pet Services': ['Pet Grooming', 'Pet Boarding', 'Pet Training', 'Veterinary Services'],
+//     },
+  
+//     'Services': {
+//       'Home Services': ['Cleaning', 'Plumbing', 'Electrical Repairs', 'Painting', 'Carpentry', 'Gardening'],
+//       'Professional Services': ['Legal Services', 'Accounting', 'Consulting', 'Business Registration', 'Tax Services'],
+//       'Technology Services': ['Web Development', 'Software Development', 'IT Support', 'Cybersecurity', 'Data Services'],
+//       'Design & Creative Services': ['Graphic Design', 'UI/UX Design', 'Photography', 'Video Editing', 'Animation'],
+//       'Marketing & Advertising': ['Digital Marketing', 'Social Media Management', 'SEO', 'Advertising', 'Branding'],
+//       'Education & Training': ['Tutoring', 'Online Courses', 'Vocational Training', 'Corporate Training'],
+//       'Transport & Logistics': ['Moving Services', 'Delivery', 'Haulage', 'Courier Services'],
+//       'Events & Entertainment': ['Event Planning', 'Catering', 'DJ Services', 'MC Services', 'Live Entertainment'],
+//       'Beauty Services': ['Hair Styling', 'Barbing', 'Makeup', 'Nail Services', 'Spa Services'],
+//       'Automotive Services': ['Car Repairs', 'Car Wash', 'Auto Electrical', 'Vehicle Inspection'],
+//       'Other Services': ['General Services', 'Repairs', 'Maintenance', 'Other Professional Services'],
+//     },
+  
+//     'Travel, Tourism & Hospitality': {
+//       'Travel Services': ['Flight Booking', 'Travel Packages', 'Visa Assistance', 'Travel Consultancy'],
+//       'Accommodation': ['Hotels', 'Guest Houses', 'Resorts', 'Lodges'],
+//       'Tours & Experiences': ['City Tours', 'Adventure Tours', 'Cultural Tours', 'Excursions'],
+//       'Hospitality Equipment': ['Hotel Furniture', 'Restaurant Equipment', 'Hotel Supplies'],
+//     },
+  
+//     'Office & Business Supplies': {
+//       'Office Furniture': ['Office Chairs', 'Office Desks', 'Cabinets', 'Conference Tables'],
+//       'Office Machines': ['Printers', 'Scanners', 'Photocopiers', 'Shredders'],
+//       'Business Equipment': ['POS Systems', 'Cash Registers', 'Barcode Scanners', 'Queue Systems'],
+//       'Office Supplies': ['Paper', 'Files', 'Writing Materials', 'Desk Accessories'],
+//       'Packaging & Shipping': ['Cartons', 'Envelopes', 'Packaging Tape', 'Shipping Bags'],
+//     },
+  
+//     'Security & Safety': {
+//       'Security Systems': ['CCTV Cameras', 'Alarm Systems', 'Access Control', 'Intercom Systems'],
+//       'Security Accessories': ['Locks', 'Safes', 'Door Locks', 'Security Sensors'],
+//       'Fire Safety': ['Fire Extinguishers', 'Smoke Detectors', 'Fire Alarms', 'Fire Blankets'],
+//       'Personal Safety': ['Safety Helmets', 'Protective Clothing', 'Safety Boots', 'Safety Gloves'],
+//     },
+  
+//     'Renewable Energy & Solar': {
+//       'Solar Panels': ['Monocrystalline Panels', 'Polycrystalline Panels', 'Flexible Solar Panels'],
+//       'Solar Inverters': ['Hybrid Inverters', 'Off-grid Inverters', 'Grid-tied Inverters'],
+//       'Batteries & Storage': ['Lithium Batteries', 'Gel Batteries', 'Tubular Batteries', 'Battery Accessories'],
+//       'Solar Accessories': ['Charge Controllers', 'Solar Cables', 'Mounting Structures', 'Solar Lights'],
+//       'Power Backup': ['UPS Systems', 'Inverter Systems', 'Portable Power Stations'],
+//     },
+  
+//     'Garden, Outdoor & Pet Supplies': {
+//       'Garden Equipment': ['Lawn Mowers', 'Trimmers', 'Hoses', 'Sprinklers', 'Garden Tools'],
+//       'Plants & Gardening': ['Indoor Plants', 'Outdoor Plants', 'Seeds', 'Pots', 'Planters'],
+//       'Outdoor Furniture': ['Garden Chairs', 'Patio Sets', 'Outdoor Tables', 'Hammocks'],
+//       'Outdoor Living': ['Barbecue Equipment', 'Outdoor Tents', 'Umbrellas', 'Outdoor Decor'],
+//     },
+  
+//     'Other Products': {
+//       'Collectibles': ['Antiques', 'Coins', 'Stamps', 'Memorabilia', 'Collectible Figures'],
+//       'Gifts & Occasions': ['Gift Sets', 'Party Supplies', 'Greeting Cards', 'Gift Wrapping'],
+//       'Religious Items': ['Religious Books', 'Decorative Items', 'Accessories', 'Other Religious Items'],
+//       'Miscellaneous': ['General Items', 'Uncategorized Products', 'Other Products'],
+//     },
+//   };
+
+//   const categoryTaxonomy = Object.entries(PRODUCT_CATEGORIES).map(([name, categories]) => ({
+//     name,
+//     categories: Object.entries(categories).map(([categoryName, subcategories]) => ({
+//       name: categoryName,
+//       subcategories,
+//     })),
+//     images: categoryImages[name] || categoryImages['Other Products'],
+//     alt: name,
 //   }));
 
 //   const [categoryImageIndices, setCategoryImageIndices] = useState(() =>
@@ -1848,7 +2071,23 @@
 //                 style={{ '--category-bounce-delay': `${(index % 10) * 0.22}s` }}
 //               >
 //                 <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-orange-50 dark:bg-gray-700">
-//                   <img src={category.images[categoryImageIndices[index] % category.images.length]} alt={category.alt} className="nexo-category-image-swim h-full w-full object-cover transition duration-500 group-hover:scale-110" style={{ animationDelay: `${(index % 6) * 0.32}s` }} loading="lazy" />
+//                   <img
+//                     src={category.images[categoryImageIndices[index] % category.images.length]}
+//                     alt={category.alt}
+//                     className="nexo-category-image-swim h-full w-full object-cover transition duration-500 group-hover:scale-110"
+//                     style={{ animationDelay: `${(index % 6) * 0.32}s` }}
+//                     loading="lazy"
+//                     onError={(event) => {
+//                       const image = event.currentTarget;
+//                       if (image.dataset.fallbackUsed === 'true') {
+//                         image.style.visibility = 'hidden';
+//                         return;
+//                       }
+//                       image.dataset.fallbackUsed = 'true';
+//                       const currentIndex = categoryImageIndices[index] % category.images.length;
+//                       image.src = category.images[(currentIndex + 1) % category.images.length];
+//                     }}
+//                   />
 //                   <span className="absolute bottom-2 right-2 rounded-full bg-white/95 p-1.5 text-brand-orange shadow"><ChevronRight className="h-4 w-4" /></span>
 //                 </div>
 //                 <p className="mt-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-white">{category.name}</p>
@@ -2678,6 +2917,8 @@
 // export default LandingPage;
 
 
+
+
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -2712,6 +2953,10 @@ const LandingPage = () => {
 
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [promotedProducts, setPromotedProducts] = useState([]);
+  const [promotedBackgroundIndex, setPromotedBackgroundIndex] = useState(0);
+  const [trendingBackgroundIndex, setTrendingBackgroundIndex] = useState(0);
+  const promotedWheelRef = useRef(null);
+  const promotedDragRef = useRef({ active: false, startX: 0, startTime: 0, duration: 34000, animation: null });
   const [discountProducts, setDiscountProducts] = useState([]);
   const [trendingProducts, setTrendingProducts] = useState([]);
   const [newArrivals, setNewArrivals] = useState([]);
@@ -2743,6 +2988,32 @@ const LandingPage = () => {
   const [loading, setLoading] = useState(true);
   const [heroImageIndex, setHeroImageIndex] = useState(0);
   const [searchPlaceholder, setSearchPlaceholder] = useState('');
+
+  // Rotate through real promoted-product photos in the section background.
+  useEffect(() => {
+    const imageCount = promotedProducts
+      .map((product) => getSellerProductImage(product))
+      .filter(Boolean).length;
+    if (imageCount < 2) return undefined;
+    const timer = window.setInterval(() => {
+      setPromotedBackgroundIndex((current) => (current + 1) % imageCount);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [promotedProducts]);
+
+  // Give Trending Now its own automatic background slideshow, independent of
+  // the product cards and the Promoted Products background.
+  useEffect(() => {
+    const imageCount = trendingProducts
+      .map((product) => getSellerProductImage(product))
+      .filter(Boolean)
+      .filter((image, index, images) => images.indexOf(image) === index).length;
+    if (imageCount < 2) return undefined;
+    const timer = window.setInterval(() => {
+      setTrendingBackgroundIndex((current) => (current + 1) % imageCount);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [trendingProducts]);
 
   // ANIMATED SEARCH PLACEHOLDER
   useEffect(() => {
@@ -2895,8 +3166,8 @@ const LandingPage = () => {
       'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=700&h=500&q=85',
     ],
     'Agriculture & Farming': [
-      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&h=500&q=85',
-      'https://images.unsplash.com/photo-1592982537447-6f2a6a0b6f7b?auto=format&fit=crop&w=700&h=500&q=85',
+      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&h=650&q=85',
+      'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&h=650&q=85',
     ],
     'Automobiles & Vehicles': [
       'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=700&h=500&q=85',
@@ -3644,10 +3915,66 @@ const LandingPage = () => {
           products.findIndex((item) => item.id === product.id) === index
         );
 
+      // Build a genuinely mixed Trending Now shelf. The trending endpoint can
+      // sometimes return several products from the same narrow product type
+      // (for example, shoes only), so supplement it with the wider newest
+      // marketplace catalogue and choose different product types first.
+      const trendingPool = [
+        ...trending,
+        ...discountCandidates,
+        ...newest,
+      ].filter((product, index, products) =>
+        product?.id && products.findIndex((item) => item?.id === product.id) === index
+      );
+
+      const getTrendingGroup = (product) => {
+        const details = [
+          product?.title,
+          product?.name,
+          product?.category,
+          product?.main_category,
+          product?.subcategory,
+        ].filter(Boolean).join(' ').toLowerCase();
+
+        if (/shoe|sneaker|sandal|slipper|boot|heel|footwear/.test(details)) return 'footwear';
+        if (/phone|iphone|smartphone|samsung galaxy/.test(details)) return 'phones';
+        if (/laptop|computer|tablet|monitor|keyboard|printer|camera|headphone|earphone|speaker|electronics/.test(details)) return 'electronics';
+        if (/bag|handbag|backpack|purse|wallet|luggage/.test(details)) return 'bags';
+        if (/dress|shirt|trouser|jeans|jacket|cloth|fashion|wear|gown|skirt/.test(details)) return 'clothing';
+        if (/watch|jewell?ery|necklace|bracelet|ring|sunglasses|accessor/.test(details)) return 'accessories';
+        if (/beauty|make.?up|cosmetic|skin.?care|hair|perfume/.test(details)) return 'beauty';
+        if (/sofa|chair|table|bed|furniture|kitchen|home|garden|decor|appliance/.test(details)) return 'home';
+        if (/car|vehicle|motorcycle|bike|auto|tyre|tire/.test(details)) return 'automotive';
+        if (/food|drink|grocery|snack/.test(details)) return 'food';
+
+        return String(
+          product?.subcategory || product?.category || product?.main_category || 'other'
+        ).trim().toLowerCase();
+      };
+
+      const mixedTrending = [];
+      const usedTrendingGroups = new Set();
+
+      trendingPool.forEach((product) => {
+        const group = getTrendingGroup(product);
+        if (mixedTrending.length < 8 && !usedTrendingGroups.has(group)) {
+          mixedTrending.push(product);
+          usedTrendingGroups.add(group);
+        }
+      });
+
+      // If fewer than eight distinct product types are available, fill the
+      // remaining spaces with the next most relevant unique marketplace items.
+      trendingPool.forEach((product) => {
+        if (mixedTrending.length < 8 && !mixedTrending.some((item) => item.id === product.id)) {
+          mixedTrending.push(product);
+        }
+      });
+
       setFeaturedProducts(featured.length ? featured : mockProducts);
       setPromotedProducts(promoted);
       setDiscountProducts(activeDiscounts);
-      setTrendingProducts(trending.length ? trending : [...mockProducts].reverse());
+      setTrendingProducts(mixedTrending.length ? mixedTrending : [...mockProducts].reverse());
       setNewArrivals(newest.length ? newest : mockProducts);
       setLoading(false);
     };
@@ -3983,6 +4310,64 @@ const LandingPage = () => {
       </div>
     );
   }
+
+  // Reuse a real promoted marketplace listing photo as this section's background.
+  const promotedBackgroundImages = promotedProducts
+    .map((product) => getSellerProductImage(product))
+    .filter(Boolean);
+  const promotedBackgroundImage = promotedBackgroundImages.length
+    ? promotedBackgroundImages[promotedBackgroundIndex % promotedBackgroundImages.length]
+    : '';
+
+  const handlePromotedPointerDown = (event) => {
+    if (!promotedWheelRef.current) return;
+    const wheel = promotedWheelRef.current;
+    const animation = wheel.getAnimations().find((item) => item.playState !== 'finished');
+    if (!animation) return;
+
+    // Freeze the wheel at its current position so dragging continues from
+    // the exact product currently facing the visitor.
+    animation.pause();
+    const timing = animation.effect?.getTiming?.() || {};
+    promotedDragRef.current = {
+      active: true,
+      startX: event.clientX,
+      startTime: Number(animation.currentTime) || 0,
+      duration: Number(timing.duration) || 34000,
+      animation,
+    };
+    try { event.currentTarget.setPointerCapture(event.pointerId); } catch (_) {}
+  };
+
+  const handlePromotedPointerMove = (event) => {
+    const drag = promotedDragRef.current;
+    if (!drag.active || !drag.animation) return;
+
+    // A horizontal hand/finger movement directly turns the 3D product wheel.
+    // The animation timeline is adjusted instead of applying a temporary CSS
+    // transform, so the selected position is retained after release.
+    const delta = event.clientX - drag.startX;
+    const millisecondsPerDegree = drag.duration / 360;
+    drag.animation.currentTime = drag.startTime - (delta * 0.55 * millisecondsPerDegree);
+  };
+
+  const handlePromotedPointerEnd = () => {
+    const drag = promotedDragRef.current;
+    if (!drag.active) return;
+    drag.active = false;
+    // Resume automatic rotation from the manually selected position.
+    if (drag.animation) drag.animation.play();
+    drag.animation = null;
+  };
+
+  // Rotate through real marketplace product photos behind the Trending Now section.
+  const trendingBackgroundImages = trendingProducts
+    .map((product) => getSellerProductImage(product))
+    .filter(Boolean)
+    .filter((image, index, images) => images.indexOf(image) === index);
+  const trendingBackgroundImage = trendingBackgroundImages.length
+    ? trendingBackgroundImages[trendingBackgroundIndex % trendingBackgroundImages.length]
+    : '';
 
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900">
@@ -4749,20 +5134,33 @@ const LandingPage = () => {
               >
                 <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-orange-50 dark:bg-gray-700">
                   <img
+                    key={`${category.name}-${categoryImageIndices[index]}`}
                     src={category.images[categoryImageIndices[index] % category.images.length]}
                     alt={category.alt}
                     className="nexo-category-image-swim h-full w-full object-cover transition duration-500 group-hover:scale-110"
                     style={{ animationDelay: `${(index % 6) * 0.32}s` }}
                     loading="lazy"
+                    decoding="async"
                     onError={(event) => {
                       const image = event.currentTarget;
-                      if (image.dataset.fallbackUsed === 'true') {
-                        image.style.visibility = 'hidden';
+                      const failed = Number(image.dataset.failedCount || 0);
+                      const nextIndex = failed + 1;
+
+                      // Try the other image assigned to this category first.
+                      if (nextIndex < category.images.length) {
+                        image.dataset.failedCount = String(nextIndex);
+                        image.src = category.images[nextIndex];
                         return;
                       }
-                      image.dataset.fallbackUsed = 'true';
-                      const currentIndex = categoryImageIndices[index] % category.images.length;
-                      image.src = category.images[(currentIndex + 1) % category.images.length];
+
+                      // Final image fallback keeps a failed category from rendering blank.
+                      if (image.dataset.sharedFallback !== 'true') {
+                        image.dataset.sharedFallback = 'true';
+                        image.src = 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&h=650&q=85';
+                        return;
+                      }
+
+                      image.style.display = 'none';
                     }}
                   />
                   <span className="absolute bottom-2 right-2 rounded-full bg-white/95 p-1.5 text-brand-orange shadow"><ChevronRight className="h-4 w-4" /></span>
@@ -5346,17 +5744,176 @@ const LandingPage = () => {
       {/* ADVERTISEMENTS */}
       <AdsCarousel />
 
-      {/* PROMOTED PRODUCTS */}
+      {/* PROMOTED PRODUCTS — CIRCULAR ROLLING CAROUSEL */}
       {promotedProducts.length > 0 && (
-        <section className="py-16 bg-orange-50/70 dark:bg-gray-800/50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section
+          className="nexo-promoted-section relative isolate overflow-hidden py-16"
+          style={{ backgroundColor: '#7c2d12' }}
+        >
+          {promotedBackgroundImage && (
+            <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+              <img
+                key={promotedBackgroundImage}
+                src={promotedBackgroundImage}
+                alt=""
+                className="nexo-promoted-background-slide h-full w-full object-cover"
+              />
+            </div>
+          )}
+          <div className="absolute inset-0 z-0 pointer-events-none bg-[linear-gradient(115deg,rgba(20,12,8,.84),rgba(35,20,10,.68)_52%,rgba(124,45,18,.66))]" />
+          <style>{`
+            @keyframes nexoPromotedWheelRoll {
+              from { transform: translate(-50%, -50%) rotateY(0deg); }
+              to { transform: translate(-50%, -50%) rotateY(360deg); }
+            }
+
+            @keyframes nexoPromotedBackgroundSlide {
+              from { opacity: 0; transform: scale(1.06) translateX(3%); }
+              to { opacity: 1; transform: scale(1) translateX(0); }
+            }
+
+            .nexo-promoted-background-slide {
+              animation: nexoPromotedBackgroundSlide 1.15s ease both;
+            }
+
+            .nexo-promoted-wheel-stage {
+              cursor: grab;
+              touch-action: pan-y;
+              user-select: none;
+              -webkit-user-select: none;
+            }
+            .nexo-promoted-wheel-stage:active { cursor: grabbing; }
+
+            .nexo-promoted-wheel-stage {
+              --promoted-radius: 430px;
+              position: relative;
+              width: 100%;
+              height: 590px;
+              overflow: hidden;
+              perspective: 1500px;
+              perspective-origin: 50% 45%;
+              isolation: isolate;
+            }
+
+            .nexo-promoted-wheel-stage::before {
+              content: "";
+              position: absolute;
+              z-index: 0;
+              left: 50%;
+              top: 52%;
+              width: min(88%, 1080px);
+              height: 72%;
+              border: 1px dashed rgba(249, 115, 22, .22);
+              border-radius: 50%;
+              transform: translate(-50%, -50%) rotateX(67deg);
+              pointer-events: none;
+            }
+
+            .nexo-promoted-wheel {
+              position: absolute;
+              z-index: 1;
+              top: 48%;
+              left: 50%;
+              width: 1px;
+              height: 1px;
+              transform-style: preserve-3d;
+              animation: nexoPromotedWheelRoll 34s linear infinite;
+              will-change: transform;
+            }
+
+            .nexo-promoted-wheel-stage:hover .nexo-promoted-wheel {
+              animation-play-state: paused;
+            }
+
+            .nexo-promoted-wheel-card {
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: clamp(260px, 26vw, 350px);
+              transform-style: preserve-3d;
+              backface-visibility: hidden;
+              -webkit-backface-visibility: hidden;
+            }
+
+            .nexo-promoted-wheel-card > div {
+              width: 100%;
+            }
+
+            @media (max-width: 767px) {
+              .nexo-promoted-wheel-stage {
+                --promoted-radius: 255px;
+                height: 490px;
+                perspective: 1000px;
+              }
+
+              .nexo-promoted-wheel {
+                top: 46%;
+                animation-duration: 28s;
+              }
+
+              .nexo-promoted-wheel-card {
+                width: min(68vw, 270px);
+              }
+
+              .nexo-promoted-wheel-stage::before {
+                width: 96%;
+                height: 65%;
+              }
+            }
+
+            @media (max-width: 380px) {
+              .nexo-promoted-wheel-stage {
+                --promoted-radius: 225px;
+                height: 455px;
+              }
+
+              .nexo-promoted-wheel-card {
+                width: 245px;
+              }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+              .nexo-promoted-wheel {
+                animation: none !important;
+                transform: translate(-50%, -50%) rotateY(0deg);
+                position: relative;
+                top: auto;
+                left: auto;
+                width: 100%;
+                height: auto;
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+                gap: 1.5rem;
+              }
+
+              .nexo-promoted-wheel-card {
+                position: relative;
+                top: auto;
+                left: auto;
+                width: 100%;
+                transform: none !important;
+              }
+
+              .nexo-promoted-wheel-stage {
+                height: auto;
+                overflow: visible;
+                perspective: none;
+              }
+
+              .nexo-promoted-wheel-stage::before {
+                display: none;
+              }
+            }
+          `}</style>
+
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center gap-4 mb-8">
               <div>
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <h2 className="text-2xl font-bold text-white flex items-center gap-2">
                   <Zap className="h-6 w-6 text-brand-orange" />
                   Promoted Products
                 </h2>
-                <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                <p className="mt-2 text-sm text-white/85">
                   Products sellers are promoting on Nexoleolite.
                 </p>
               </div>
@@ -5368,16 +5925,41 @@ const LandingPage = () => {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {promotedProducts.slice(0, 8).map((product) => (
-                <div key={product.id} className="relative min-w-0">
-                  <span className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 rounded-full bg-brand-orange px-3 py-1 text-xs font-semibold text-white shadow">
-                    <Zap className="h-3 w-3" />
-                    Promoted
-                  </span>
-                  <ProductCard product={product} />
-                </div>
-              ))}
+            <div
+              className="nexo-promoted-wheel-stage"
+              aria-label="Promoted products. Drag or swipe horizontally to rotate."
+              onPointerDown={handlePromotedPointerDown}
+              onPointerMove={handlePromotedPointerMove}
+              onPointerUp={handlePromotedPointerEnd}
+              onPointerCancel={handlePromotedPointerEnd}
+              onLostPointerCapture={handlePromotedPointerEnd}
+            >
+              <div className="nexo-promoted-wheel" ref={promotedWheelRef}>
+                {promotedProducts.slice(0, 8).map((product, index, products) => {
+                  const angle = (360 / products.length) * index;
+
+                  return (
+                    <div
+                      key={product.id}
+                      className="nexo-promoted-wheel-card"
+                      style={{
+                        /* Let each card face outward with the wheel.
+                           Counter-rotating the card made its back face point
+                           toward the viewer halfway through the rotation. */
+                        transform: `translate(-50%, -50%) rotateY(${angle}deg) translateZ(var(--promoted-radius))`,
+                      }}
+                    >
+                      <div className="relative min-w-0">
+                        <span className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 rounded-full bg-brand-orange px-3 py-1 text-xs font-semibold text-white shadow">
+                          <Zap className="h-3 w-3" />
+                          Promoted
+                        </span>
+                        <ProductCard product={product} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
@@ -5498,24 +6080,44 @@ const LandingPage = () => {
       </section>
 
       {/* TRENDING PRODUCTS */}
-      <section className="py-16 bg-gray-50 dark:bg-gray-800/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section
+        className="relative isolate overflow-hidden py-16"
+        style={{ backgroundColor: '#7c2d12' }}
+      >
+        {trendingBackgroundImage && (
+          <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+            <img
+              key={trendingBackgroundImage}
+              src={trendingBackgroundImage}
+              alt=""
+              className="nexo-trending-background-slide h-full w-full object-cover"
+            />
+          </div>
+        )}
+        <div className="absolute inset-0 z-0 pointer-events-none bg-[linear-gradient(115deg,rgba(20,12,8,.84),rgba(35,20,10,.68)_52%,rgba(124,45,18,.66))]" />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <TrendingUp className="h-6 w-6 text-brand-orange" />
+            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+              <TrendingUp className="h-6 w-6 text-orange-300" />
               Trending Now
             </h2>
             <Link
               to="/shop?sort=popular"
-              className="text-brand-orange flex items-center gap-1 hover:gap-2 transition"
+              className="text-orange-200 flex items-center gap-1 hover:gap-2 transition"
             >
               View All <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {trendingProducts.slice(0, 8).map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {trendingProducts.slice(0, 8).map((product, index) => (
+              <div
+                key={product.id}
+                className="nexo-trending-flip-card"
+                style={{ animationDelay: `${(index % 4) * 0.65}s` }}
+              >
+                <ProductCard product={product} />
+              </div>
             ))}
           </div>
         </div>
@@ -5539,6 +6141,40 @@ const LandingPage = () => {
           </button>
         </div>
       </section>
+
+      {/* TRENDING PRODUCT 3D FLIP */}
+      <style>{`
+        @keyframes nexoTrendingBackgroundSlide {
+          from { opacity: 0; transform: scale(1.07) translateX(4%); }
+          to { opacity: 1; transform: scale(1) translateX(0); }
+        }
+        .nexo-trending-background-slide {
+          animation: nexoTrendingBackgroundSlide 1.2s ease both;
+        }
+        @keyframes nexoTrendingProductFlip {
+          0%, 12% { transform: perspective(1200px) rotateY(0deg); }
+          22% { transform: perspective(1200px) rotateY(-12deg) translateY(-3px); }
+          38% { transform: perspective(1200px) rotateY(180deg); }
+          52% { transform: perspective(1200px) rotateY(360deg); }
+          64%, 100% { transform: perspective(1200px) rotateY(360deg); }
+        }
+        .nexo-trending-flip-card {
+          min-width: 0;
+          transform-style: preserve-3d;
+          backface-visibility: hidden;
+          animation: nexoTrendingProductFlip 8.5s cubic-bezier(.45, .05, .25, 1) infinite;
+          will-change: transform;
+        }
+        .nexo-trending-flip-card:hover {
+          animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .nexo-trending-flip-card {
+            animation: none !important;
+            will-change: auto;
+          }
+        }
+      `}</style>
 
       {/* MARKETPLACE SAFETY REMINDER */}
       <style>{`

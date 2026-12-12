@@ -1,5 +1,6 @@
 
 
+
 // import React, { useState, useRef } from 'react';
 // import { useNavigate } from 'react-router-dom';
 // import { productsService } from '../../services/products';
@@ -668,12 +669,12 @@
 
 //   return (
 //     <div className="max-w-2xl mx-auto">
-//       <div className="bg-gray-900 rounded-2xl p-6">
-//         <h1 className="text-2xl font-bold text-white mb-2">
+//       <div className="bg-white dark:bg-gray-900 rounded-2xl p-6">
+//         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
 //           Create New Product
 //         </h1>
 
-//         <p className="text-gray-400 mb-6">
+//         <p className="text-gray-600 dark:text-gray-400 mb-6">
 //           Share your product with the community
 //         </p>
 
@@ -683,14 +684,14 @@
 //           noValidate
 //         >
 //           {/* Upload Type Selection */}
-//           <div className="flex gap-3 p-1 bg-gray-800 rounded-xl">
+//           <div className="flex gap-3 p-1 bg-gray-50 dark:bg-gray-800 rounded-xl">
 //             <button
 //               type="button"
 //               onClick={() => setUploadType('photo')}
 //               className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg transition ${
 //                 uploadType === 'photo'
 //                   ? 'bg-brand-orange text-white'
-//                   : 'text-gray-400 hover:text-white'
+//                   : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white'
 //               }`}
 //             >
 //               <Image className="h-5 w-5" />
@@ -703,7 +704,7 @@
 //               className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg transition ${
 //                 uploadType === 'video'
 //                   ? 'bg-brand-orange text-white'
-//                   : 'text-gray-400 hover:text-white'
+//                   : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white'
 //               }`}
 //             >
 //               <Video className="h-5 w-5" />
@@ -715,7 +716,7 @@
 //           <div>
 //             <label
 //               htmlFor="product-title"
-//               className="block text-sm text-gray-400 mb-2"
+//               className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
 //             >
 //               Product title <span className="text-rose-400">*</span>
 //             </label>
@@ -726,7 +727,7 @@
 //               placeholder="Product title"
 //               value={title}
 //               onChange={(e) => setTitle(e.target.value)}
-//               className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+//               className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange"
 //               maxLength={100}
 //               required
 //             />
@@ -736,7 +737,7 @@
 //           <div>
 //             <label
 //               htmlFor="product-description"
-//               className="block text-sm text-gray-400 mb-2"
+//               className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
 //             >
 //               Description <span className="text-rose-400">*</span>
 //             </label>
@@ -750,10 +751,10 @@
 //               rows={4}
 //               aria-invalid={Boolean(descriptionError)}
 //               aria-describedby="product-description-help"
-//               className={`w-full px-4 py-3 bg-gray-800 border rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange ${
+//               className={`w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange ${
 //                 descriptionError
 //                   ? 'border-rose-500'
-//                   : 'border-gray-700'
+//                   : 'border-gray-300 dark:border-gray-700'
 //               }`}
 //             />
 
@@ -787,7 +788,7 @@
 //           <div>
 //             <label
 //               htmlFor="product-price"
-//               className="block text-sm text-gray-400 mb-2"
+//               className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
 //             >
 //               Price (₦) <span className="text-rose-400">*</span>
 //             </label>
@@ -800,20 +801,20 @@
 //               placeholder="Price (₦)"
 //               value={price}
 //               onChange={(e) => setPrice(e.target.value)}
-//               className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+//               className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange"
 //               required
 //             />
 //           </div>
 
 //           {/* Three-Level Category Selection */}
-//           <div className="p-4 bg-gray-800 border border-gray-700 rounded-2xl space-y-4">
+//           <div className="p-4 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-2xl space-y-4">
 //             <div>
-//               <h2 className="text-white font-semibold">
+//               <h2 className="text-gray-900 dark:text-white font-semibold">
 //                 Product Category
 //                 <span className="text-rose-400"> *</span>
 //               </h2>
 
-//               <p className="text-xs text-gray-400 mt-1">
+//               <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
 //                 Choose the correct category to help customers find your product.
 //               </p>
 //             </div>
@@ -822,7 +823,7 @@
 //             <div>
 //               <label
 //                 htmlFor="main-category"
-//                 className="block text-sm text-gray-400 mb-2"
+//                 className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
 //               >
 //                 1. Main Category
 //               </label>
@@ -833,10 +834,10 @@
 //                 value={mainCategory}
 //                 onChange={(e) => handleMainCategoryChange(e.target.value)}
 //                 aria-invalid={Boolean(categoryError && !mainCategory)}
-//                 className={`w-full px-4 py-3 bg-gray-900 border rounded-xl text-white focus:outline-none focus:border-brand-orange ${
+//                 className={`w-full px-4 py-3 bg-white dark:bg-gray-900 border rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-brand-orange ${
 //                   categoryError && !mainCategory
 //                     ? 'border-rose-500'
-//                     : 'border-gray-700'
+//                     : 'border-gray-300 dark:border-gray-700'
 //                 }`}
 //                 required
 //               >
@@ -854,7 +855,7 @@
 //             <div>
 //               <label
 //                 htmlFor="product-category"
-//                 className="block text-sm text-gray-400 mb-2"
+//                 className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
 //               >
 //                 2. Category
 //               </label>
@@ -866,10 +867,10 @@
 //                 onChange={(e) => handleCategoryChange(e.target.value)}
 //                 disabled={!mainCategory}
 //                 aria-invalid={Boolean(categoryError && mainCategory && !category)}
-//                 className={`w-full px-4 py-3 bg-gray-900 border rounded-xl text-white focus:outline-none focus:border-brand-orange disabled:opacity-50 disabled:cursor-not-allowed ${
+//                 className={`w-full px-4 py-3 bg-white dark:bg-gray-900 border rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-brand-orange disabled:opacity-50 disabled:cursor-not-allowed ${
 //                   categoryError && mainCategory && !category
 //                     ? 'border-rose-500'
-//                     : 'border-gray-700'
+//                     : 'border-gray-300 dark:border-gray-700'
 //                 }`}
 //                 required
 //               >
@@ -891,7 +892,7 @@
 //             <div>
 //               <label
 //                 htmlFor="product-subcategory"
-//                 className="block text-sm text-gray-400 mb-2"
+//                 className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
 //               >
 //                 3. Subcategory
 //               </label>
@@ -906,10 +907,10 @@
 //                 }}
 //                 disabled={!category}
 //                 aria-invalid={Boolean(categoryError && category && !subcategory)}
-//                 className={`w-full px-4 py-3 bg-gray-900 border rounded-xl text-white focus:outline-none focus:border-brand-orange disabled:opacity-50 disabled:cursor-not-allowed ${
+//                 className={`w-full px-4 py-3 bg-white dark:bg-gray-900 border rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-brand-orange disabled:opacity-50 disabled:cursor-not-allowed ${
 //                   categoryError && category && !subcategory
 //                     ? 'border-rose-500'
-//                     : 'border-gray-700'
+//                     : 'border-gray-300 dark:border-gray-700'
 //                 }`}
 //                 required
 //               >
@@ -936,11 +937,11 @@
 //             {/* Selected category preview */}
 //             {mainCategory && category && subcategory && (
 //               <div className="p-3 rounded-xl bg-brand-orange/10 border border-brand-orange/30">
-//                 <p className="text-xs text-gray-400 mb-1">
+//                 <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">
 //                   Selected product classification
 //                 </p>
 
-//                 <p className="text-sm text-white font-medium">
+//                 <p className="text-sm text-gray-900 dark:text-white font-medium">
 //                   {mainCategory}
 //                   <span className="text-brand-orange mx-2">›</span>
 //                   {category}
@@ -954,7 +955,7 @@
 //           {/* Condition and Stock */}
 //           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 //             <div>
-//               <label className="block text-sm text-gray-400 mb-2">
+//               <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">
 //                 Condition
 //               </label>
 
@@ -968,7 +969,7 @@
 //                     className={`py-2 rounded-lg text-sm transition ${
 //                       condition === cond.value
 //                         ? 'bg-brand-orange text-white'
-//                         : 'bg-gray-800 text-gray-400 hover:text-white'
+//                         : 'bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-900 dark:text-white'
 //                     }`}
 //                   >
 //                     {cond.label}
@@ -980,7 +981,7 @@
 //             <div>
 //               <label
 //                 htmlFor="product-stock"
-//                 className="block text-sm text-gray-400 mb-2"
+//                 className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
 //               >
 //                 Stock quantity <span className="text-rose-400">*</span>
 //               </label>
@@ -993,7 +994,7 @@
 //                 placeholder="Stock Quantity"
 //                 value={stockQty}
 //                 onChange={(e) => setStockQty(e.target.value)}
-//                 className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+//                 className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange"
 //                 required
 //               />
 //             </div>
@@ -1003,7 +1004,7 @@
 //           <div>
 //             <label
 //               htmlFor="product-brand"
-//               className="block text-sm text-gray-400 mb-2"
+//               className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
 //             >
 //               Brand (Optional)
 //             </label>
@@ -1014,12 +1015,12 @@
 //               placeholder="Brand (Optional)"
 //               value={brand}
 //               onChange={(e) => setBrand(e.target.value)}
-//               className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+//               className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange"
 //             />
 //           </div>
 
 //           {/* Promotion */}
-//           <div className="p-4 bg-gray-800 border border-gray-700 rounded-2xl space-y-4">
+//           <div className="p-4 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-2xl space-y-4">
 //             <div className="flex items-start justify-between gap-4">
 //               <div className="flex gap-3">
 //                 <div className="p-2 rounded-xl bg-brand-orange/15">
@@ -1027,17 +1028,17 @@
 //                 </div>
 
 //                 <div>
-//                   <h2 className="text-white font-semibold">
+//                   <h2 className="text-gray-900 dark:text-white font-semibold">
 //                     Product Promotion
 //                   </h2>
 
-//                   <p className="text-xs text-gray-400 mt-1">
+//                   <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
 //                     Offer customers a discount on this product.
 //                   </p>
 //                 </div>
 //               </div>
 
-//               <label className="flex items-center gap-2 text-sm text-white cursor-pointer">
+//               <label className="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
 //                 <input
 //                   type="checkbox"
 //                   checked={promotionEnabled}
@@ -1053,7 +1054,7 @@
 //                 <div>
 //                   <label
 //                     htmlFor="promotion-name"
-//                     className="block text-sm text-gray-400 mb-2"
+//                     className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
 //                   >
 //                     Promotion name (Optional)
 //                   </label>
@@ -1065,14 +1066,14 @@
 //                     placeholder="e.g. Black Friday Sale"
 //                     value={promotionName}
 //                     onChange={(e) => setPromotionName(e.target.value)}
-//                     className="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+//                     className="w-full px-4 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange"
 //                   />
 //                 </div>
 
 //                 <div>
 //                   <label
 //                     htmlFor="promotion-discount"
-//                     className="block text-sm text-gray-400 mb-2"
+//                     className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
 //                   >
 //                     Discount percentage (%)
 //                     <span className="text-rose-400"> *</span>
@@ -1088,7 +1089,7 @@
 //                       placeholder="e.g. 20"
 //                       value={discountPercent}
 //                       onChange={(e) => setDiscountPercent(e.target.value)}
-//                       className="w-full px-4 py-3 pr-12 bg-gray-900 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-orange"
+//                       className="w-full px-4 py-3 pr-12 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange"
 //                       required
 //                     />
 
@@ -1104,7 +1105,7 @@
 //                   <div>
 //                     <label
 //                       htmlFor="promotion-start"
-//                       className="block text-sm text-gray-400 mb-2"
+//                       className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
 //                     >
 //                       <span className="inline-flex items-center gap-2">
 //                         <Calendar className="h-4 w-4" />
@@ -1117,14 +1118,14 @@
 //                       type="datetime-local"
 //                       value={promotionStartAt}
 //                       onChange={(e) => setPromotionStartAt(e.target.value)}
-//                       className="w-full px-3 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-brand-orange"
+//                       className="w-full px-3 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-brand-orange"
 //                     />
 //                   </div>
 
 //                   <div>
 //                     <label
 //                       htmlFor="promotion-end"
-//                       className="block text-sm text-gray-400 mb-2"
+//                       className="block text-sm text-gray-600 dark:text-gray-400 mb-2"
 //                     >
 //                       <span className="inline-flex items-center gap-2">
 //                         <Calendar className="h-4 w-4" />
@@ -1138,14 +1139,14 @@
 //                       value={promotionEndAt}
 //                       min={promotionStartAt || undefined}
 //                       onChange={(e) => setPromotionEndAt(e.target.value)}
-//                       className="w-full px-3 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-brand-orange"
+//                       className="w-full px-3 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-brand-orange"
 //                     />
 //                   </div>
 //                 </div>
 
 //                 {estimatedDiscountedPrice !== null && (
 //                   <div className="p-3 rounded-xl bg-brand-orange/10 border border-brand-orange/30">
-//                     <p className="text-xs text-gray-400 mb-1">
+//                     <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">
 //                       Estimated promotional price
 //                     </p>
 
@@ -1154,7 +1155,7 @@
 //                         ₦{estimatedDiscountedPrice.toLocaleString()}
 //                       </span>
 
-//                       <span className="text-sm text-gray-400 line-through">
+//                       <span className="text-sm text-gray-600 dark:text-gray-400 line-through">
 //                         ₦{numericPrice.toLocaleString()}
 //                       </span>
 
@@ -1177,7 +1178,7 @@
 //           {/* Photo Upload */}
 //           {uploadType === 'photo' && (
 //             <div>
-//               <label className="block text-sm text-gray-400 mb-2">
+//               <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">
 //                 Photos (Max 5)
 //               </label>
 
@@ -1208,7 +1209,7 @@
 //                   <button
 //                     type="button"
 //                     onClick={() => imageInputRef.current?.click()}
-//                     className="aspect-square border-2 border-dashed border-gray-700 rounded-xl flex flex-col items-center justify-center hover:border-brand-orange transition"
+//                     className="aspect-square border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl flex flex-col items-center justify-center hover:border-brand-orange transition"
 //                   >
 //                     <Plus className="h-8 w-8 text-gray-500" />
 
@@ -1237,7 +1238,7 @@
 //           {/* Video Upload */}
 //           {uploadType === 'video' && (
 //             <div>
-//               <label className="block text-sm text-gray-400 mb-2">
+//               <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">
 //                 Product Video
 //               </label>
 
@@ -1245,7 +1246,7 @@
 //                 <button
 //                   type="button"
 //                   onClick={() => videoInputRef.current?.click()}
-//                   className="w-full aspect-video border-2 border-dashed border-gray-700 rounded-xl flex flex-col items-center justify-center hover:border-brand-orange transition"
+//                   className="w-full aspect-video border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl flex flex-col items-center justify-center hover:border-brand-orange transition"
 //                 >
 //                   <Video className="h-12 w-12 text-gray-500" />
 
@@ -1309,8 +1310,10 @@
 // export default UserUploadProduct;
 
 
-import React, { useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+
+
+import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { productsService } from '../../services/products';
 import {
   Upload,
@@ -1623,6 +1626,11 @@ const conditions = [
 
 const UserUploadProduct = () => {
   const navigate = useNavigate();
+  const { id: productId } = useParams();
+  const isEditMode = Boolean(productId);
+  const [loadingProduct, setLoadingProduct] = useState(Boolean(productId));
+  const [existingImages, setExistingImages] = useState([]);
+  const [removeExistingVideo, setRemoveExistingVideo] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [title, setTitle] = useState('');
@@ -1657,6 +1665,76 @@ const UserUploadProduct = () => {
   const categoryInputRef = useRef(null);
   const subcategoryInputRef = useRef(null);
   const descriptionInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!productId) return undefined;
+
+    let cancelled = false;
+
+    const toDateTimeLocal = (value) => {
+      if (!value) return '';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return '';
+      const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 16);
+    };
+
+    const loadProduct = async () => {
+      setLoadingProduct(true);
+      try {
+        const response = await productsService.getProduct(productId);
+        const product = response?.product || response?.data || response;
+        if (!product || !product.id) throw new Error('Product details could not be loaded.');
+        if (cancelled) return;
+
+        setTitle(product.title || '');
+        setDescription(product.description || '');
+        setPrice(String(product.price ?? ''));
+        setMainCategory(product.main_category || '');
+        setCategory(product.category || '');
+        setSubcategory(product.subcategory || '');
+        setCondition(product.condition || 'new');
+        setStockQty(product.stock_qty ?? 1);
+        setBrand(product.brand || '');
+
+        const savedImages = Array.isArray(product.images)
+          ? product.images.filter((url) => typeof url === 'string' && url.trim())
+          : [];
+        setExistingImages(savedImages);
+
+        const savedVideos = Array.isArray(product.videos) ? product.videos : [];
+        const savedVideo = savedVideos.find((item) => typeof item === 'string' && item.trim());
+        if (savedVideo) {
+          setVideoPreview(savedVideo);
+          setUploadType('video');
+        } else {
+          setVideoPreview(null);
+          setUploadType('photo');
+        }
+
+        const promotionActive = Boolean(product.promotion_is_active);
+        setPromotionEnabled(promotionActive);
+        setPromotionName(product.promotion_name || '');
+        setDiscountPercent(product.discount_percent != null ? String(product.discount_percent) : '');
+        setPromotionStartAt(toDateTimeLocal(product.promotion_start_at));
+        setPromotionEndAt(toDateTimeLocal(product.promotion_end_at));
+      } catch (error) {
+        console.error('Load product error:', error);
+        toast.error(error?.response?.data?.detail || error.message || 'Unable to load this product.');
+        navigate('/dashboard/listings');
+      } finally {
+        if (!cancelled) setLoadingProduct(false);
+      }
+    };
+
+    loadProduct();
+    return () => { cancelled = true; };
+  }, [productId, navigate]);
+
+  useEffect(() => () => {
+    imagePreviews.forEach((preview) => URL.revokeObjectURL(preview));
+    if (videoPreview && videoPreview.startsWith('blob:')) URL.revokeObjectURL(videoPreview);
+  }, []);
 
   const availableCategories = mainCategory
     ? Object.keys(PRODUCT_CATEGORIES[mainCategory] || {})
@@ -1701,7 +1779,7 @@ const UserUploadProduct = () => {
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files || []);
 
-    if (images.length + files.length > 5) {
+    if (existingImages.length + images.length + files.length > 5) {
       toast.error('Maximum 5 images allowed');
       e.target.value = '';
       return;
@@ -1751,11 +1829,17 @@ const UserUploadProduct = () => {
     }
 
     setVideo(file);
+    setRemoveExistingVideo(false);
     setVideoPreview(URL.createObjectURL(file));
     e.target.value = '';
   };
 
-  const removeImage = (index) => {
+  const removeImage = (index, isExisting = false) => {
+    if (isExisting) {
+      setExistingImages((previous) => previous.filter((_, i) => i !== index));
+      return;
+    }
+
     const previewToRemove = imagePreviews[index];
 
     if (previewToRemove) {
@@ -1778,6 +1862,7 @@ const UserUploadProduct = () => {
 
     setVideo(null);
     setVideoPreview(null);
+    if (isEditMode) setRemoveExistingVideo(true);
 
     if (videoInputRef.current) {
       videoInputRef.current.value = '';
@@ -1879,7 +1964,7 @@ const UserUploadProduct = () => {
       return;
     }
 
-    if (images.length === 0 && !video) {
+    if (existingImages.length + images.length === 0 && !video && !(isEditMode && videoPreview && !removeExistingVideo)) {
       toast.error('Please add at least one photo or a video');
       return;
     }
@@ -1902,8 +1987,10 @@ const UserUploadProduct = () => {
     formData.append('condition', condition);
     formData.append('stock_qty', String(Number(stockQty)));
 
-    if (brand.trim()) {
-      formData.append('brand', brand.trim());
+    formData.append('brand', brand.trim());
+
+    if (isEditMode) {
+      formData.append('existing_images', JSON.stringify(existingImages));
     }
 
     images.forEach((image) => {
@@ -1914,41 +2001,38 @@ const UserUploadProduct = () => {
       formData.append('video', video);
     }
 
+    if (isEditMode) {
+      formData.append('remove_video', removeExistingVideo ? 'true' : 'false');
+    }
+
     formData.append(
       'promotion_is_active',
       promotionEnabled ? 'true' : 'false'
     );
 
-    if (promotionName.trim()) {
-      formData.append('promotion_name', promotionName.trim());
-    }
-
+    formData.append('promotion_name', promotionName.trim());
     if (promotionEnabled) {
       formData.append('discount_percent', String(numericDiscount));
-
-      if (promotionStartAt) {
-        formData.append(
-          'promotion_start_at',
-          new Date(promotionStartAt).toISOString()
-        );
-      }
-
-      if (promotionEndAt) {
-        formData.append(
-          'promotion_end_at',
-          new Date(promotionEndAt).toISOString()
-        );
-      }
     }
 
-    const toastId = toast.loading('Uploading product...');
+    formData.append(
+      'promotion_start_at',
+      promotionEnabled && promotionStartAt ? new Date(promotionStartAt).toISOString() : ''
+    );
+    formData.append(
+      'promotion_end_at',
+      promotionEnabled && promotionEndAt ? new Date(promotionEndAt).toISOString() : ''
+    );
+
+    const toastId = toast.loading(isEditMode ? 'Saving product changes...' : 'Uploading product...');
 
     try {
-      const response = await productsService.createProduct(formData);
+      const response = isEditMode
+        ? await productsService.updateProduct(productId, formData)
+        : await productsService.createProduct(formData);
 
       toast.success(
-        response?.message ||
-          'Product uploaded! Pending admin approval',
+        response?.message || (isEditMode ? 'Product updated successfully' : 'Product uploaded! Pending admin approval'),
         { id: toastId }
       );
 
@@ -1961,13 +2045,10 @@ const UserUploadProduct = () => {
       const detail = error?.response?.data?.detail;
 
       const message = Array.isArray(detail)
-        ? detail
-            .map((item) => item.msg)
-            .filter(Boolean)
-            .join(', ')
+        ? detail.map((item) => item.msg).filter(Boolean).join(', ')
         : typeof detail === 'string'
           ? detail
-          : 'Upload failed. Please check your information and try again.';
+          : (isEditMode ? 'Update failed. Please check your information and try again.' : 'Upload failed. Please check your information and try again.');
 
       toast.error(message, { id: toastId });
     } finally {
@@ -1975,15 +2056,23 @@ const UserUploadProduct = () => {
     }
   };
 
+  if (loadingProduct) {
+    return (
+      <div className="max-w-2xl mx-auto flex items-center justify-center py-16 text-gray-600 dark:text-gray-300">
+        <Loader2 className="h-6 w-6 animate-spin mr-3" /> Loading product details...
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-2xl mx-auto">
       <div className="bg-white dark:bg-gray-900 rounded-2xl p-6">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-          Create New Product
+          {isEditMode ? 'Edit Product' : 'Create New Product'}
         </h1>
 
         <p className="text-gray-600 dark:text-gray-400 mb-6">
-          Share your product with the community
+          {isEditMode ? 'Update your product details, photos and video' : 'Share your product with the community'}
         </p>
 
         <form
@@ -2491,6 +2580,15 @@ const UserUploadProduct = () => {
               </label>
 
               <div className="grid grid-cols-3 gap-3">
+                {existingImages.map((preview, index) => (
+                  <div key={`existing-${preview}`} className="relative aspect-square">
+                    <img src={preview} alt={`Existing product image ${index + 1}`} className="w-full h-full object-cover rounded-xl" />
+                    <button type="button" onClick={() => removeImage(index, true)} aria-label={`Remove existing image ${index + 1}`} className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1 hover:bg-red-600">
+                      <X className="h-3 w-3 text-white" />
+                    </button>
+                  </div>
+                ))}
+
                 {imagePreviews.map((preview, index) => (
                   <div
                     key={preview}
@@ -2504,7 +2602,7 @@ const UserUploadProduct = () => {
 
                     <button
                       type="button"
-                      onClick={() => removeImage(index)}
+                      onClick={() => removeImage(index, false)}
                       aria-label={`Remove image ${index + 1}`}
                       className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1 hover:bg-red-600"
                     >
@@ -2513,7 +2611,7 @@ const UserUploadProduct = () => {
                   </div>
                 ))}
 
-                {imagePreviews.length < 5 && (
+                {existingImages.length + imagePreviews.length < 5 && (
                   <button
                     type="button"
                     onClick={() => imageInputRef.current?.click()}
@@ -2538,7 +2636,7 @@ const UserUploadProduct = () => {
               </div>
 
               <p className="text-xs text-gray-500 mt-2">
-                JPEG, PNG, WebP, GIF (Max 5MB each)
+                JPEG, PNG, WebP, GIF (Max 5MB each). {existingImages.length + imagePreviews.length}/5 selected
               </p>
             </div>
           )}
@@ -2607,7 +2705,7 @@ const UserUploadProduct = () => {
               <Upload className="h-5 w-5" />
             )}
 
-            {loading ? 'Uploading...' : 'Post Product'}
+            {loading ? (isEditMode ? 'Saving Changes...' : 'Uploading...') : (isEditMode ? 'Save Changes' : 'Post Product')}
           </button>
         </form>
       </div>
