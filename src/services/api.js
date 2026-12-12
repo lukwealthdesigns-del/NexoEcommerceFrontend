@@ -326,7 +326,9 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
 const api = axios.create({
   baseURL: API_URL,
   timeout: 60000,
-  withCredentials: true,
+  // Bearer authentication is used instead of depending on
+  // cross-site cookies on mobile browsers.
+  withCredentials: false,
 });
 
 // --------------------------------------------------
@@ -341,11 +343,11 @@ api.interceptors.request.use(
       delete config.headers['content-type'];
     }
 
-    // Use the stored access token when available.
-    // The backend can also authenticate through HTTP-only cookies.
+    // Attach the stored access token.
     const token = localStorage.getItem('access_token');
 
     if (token) {
+      config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${token}`;
     }
 
@@ -398,12 +400,15 @@ api.interceptors.response.use(
       data: error.response?.data,
     });
 
+    if (!originalRequest) {
+      return Promise.reject(error);
+    }
+
     // --------------------------------------------------
     // RETRY RENDER COLD STARTS
     // --------------------------------------------------
 
     if (
-      originalRequest &&
       ['get', 'head', 'options'].includes(
         originalRequest.method?.toLowerCase()
       )
@@ -440,47 +445,68 @@ api.interceptors.response.use(
     // --------------------------------------------------
 
     const isAuthEndpoint =
-      originalRequest?.url?.includes('/auth/login') ||
-      originalRequest?.url?.includes('/auth/refresh') ||
-      originalRequest?.url?.includes('/auth/logout');
+      originalRequest.url?.includes('/auth/login') ||
+      originalRequest.url?.includes('/auth/refresh') ||
+      originalRequest.url?.includes('/auth/logout');
 
     if (
       error.response?.status === 401 &&
-      originalRequest &&
       !originalRequest._retry &&
       !isAuthEndpoint
     ) {
       originalRequest._retry = true;
 
       try {
-        // The backend reads the refresh token from its HTTP-only cookie.
+        const refreshToken =
+          localStorage.getItem('refresh_token');
+
+        if (!refreshToken) {
+          throw new Error('Refresh token not found. Please sign in again.');
+        }
+
+        // Send the refresh token in the request body.
+        // This does not depend on cross-site cookies.
         const response = await axios.post(
           `${API_URL}/auth/refresh`,
-          {},
           {
-            withCredentials: true,
+            refresh_token: refreshToken,
+          },
+          {
+            withCredentials: false,
             timeout: 60000,
           }
         );
 
-        if (response.data?.access_token) {
-          const newAccessToken = response.data.access_token;
-
-          localStorage.setItem(
-            'access_token',
-            newAccessToken
-          );
-
-          originalRequest.headers =
-            originalRequest.headers || {};
-
-          originalRequest.headers.Authorization =
-            `Bearer ${newAccessToken}`;
-
-          return api(originalRequest);
+        if (!response.data?.access_token) {
+          throw new Error('Access token refresh failed.');
         }
 
-        throw new Error('Access token refresh failed');
+        const newAccessToken = response.data.access_token;
+
+        localStorage.setItem(
+          'access_token',
+          newAccessToken
+        );
+
+        // Keep the refresh token if the backend does not rotate it.
+        if (response.data.refresh_token) {
+          localStorage.setItem(
+            'refresh_token',
+            response.data.refresh_token
+          );
+        }
+
+        // Update the original request with the new access token.
+        originalRequest.headers =
+          originalRequest.headers || {};
+
+        originalRequest.headers.Authorization =
+          `Bearer ${newAccessToken}`;
+
+        console.log('Authentication refreshed successfully.');
+
+        return api(originalRequest);
+
       } catch (refreshError) {
         console.error(
           'Authentication refresh failed:',

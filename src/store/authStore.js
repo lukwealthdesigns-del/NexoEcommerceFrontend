@@ -89,6 +89,7 @@
 
 // export { useAuthStore };
 
+
 import { create } from 'zustand';
 import api from '../services/api';
 
@@ -104,19 +105,26 @@ const useAuthStore = create((set, get) => ({
   user: getStoredUser(),
   isLoading: true,
   isAuthenticated: !!(
-    localStorage.getItem('access_token') || getStoredUser()
+    localStorage.getItem('access_token') ||
+    localStorage.getItem('refresh_token') ||
+    getStoredUser()
   ),
+
+  // --------------------------------------------------
+  // FETCH CURRENT USER / RESTORE SESSION
+  // --------------------------------------------------
 
   fetchCurrentUser: async () => {
     set({ isLoading: true });
 
     try {
-      // Allow the backend to authenticate using either the Bearer token
-      // or the HTTP-only access-token cookie.
       const response = await api.get('/users/me');
 
       if (response.data) {
-        localStorage.setItem('user', JSON.stringify(response.data));
+        localStorage.setItem(
+          'user',
+          JSON.stringify(response.data)
+        );
 
         set({
           user: response.data,
@@ -129,10 +137,13 @@ const useAuthStore = create((set, get) => ({
 
       set({ isLoading: false });
       return null;
+
     } catch (error) {
       console.error('Fetch user error:', error);
 
       if (error.response?.status === 401) {
+        // api.js has already attempted token refresh.
+        // Only clear the session if authentication is still invalid.
         localStorage.removeItem('access_token');
         localStorage.removeItem('refresh_token');
         localStorage.removeItem('user');
@@ -143,11 +154,13 @@ const useAuthStore = create((set, get) => ({
           isAuthenticated: false,
         });
       } else {
-        // Preserve the existing session information during network errors.
+        // Preserve the session during temporary network errors.
         set({
           isLoading: false,
           isAuthenticated: !!(
-            localStorage.getItem('access_token') || get().user
+            localStorage.getItem('access_token') ||
+            localStorage.getItem('refresh_token') ||
+            get().user
           ),
         });
       }
@@ -155,6 +168,10 @@ const useAuthStore = create((set, get) => ({
       return null;
     }
   },
+
+  // --------------------------------------------------
+  // SIGN IN
+  // --------------------------------------------------
 
   signin: async (email, password) => {
     set({ isLoading: true });
@@ -166,16 +183,23 @@ const useAuthStore = create((set, get) => ({
       });
 
       const user = response.data.user;
+      const accessToken = response.data.access_token;
+      const refreshToken = response.data.refresh_token;
 
-      if (response.data.access_token) {
-        localStorage.setItem(
-          'access_token',
-          response.data.access_token
+      if (!accessToken || !refreshToken) {
+        throw new Error(
+          'Login response is missing authentication tokens.'
         );
       }
 
+      localStorage.setItem('access_token', accessToken);
+      localStorage.setItem('refresh_token', refreshToken);
+
       if (user) {
-        localStorage.setItem('user', JSON.stringify(user));
+        localStorage.setItem(
+          'user',
+          JSON.stringify(user)
+        );
       }
 
       set({
@@ -184,7 +208,11 @@ const useAuthStore = create((set, get) => ({
         isAuthenticated: true,
       });
 
-      return { success: true, user };
+      return {
+        success: true,
+        user,
+      };
+
     } catch (error) {
       console.error('Login error:', error);
 
@@ -194,19 +222,31 @@ const useAuthStore = create((set, get) => ({
         success: false,
         error:
           error.response?.data?.detail ||
+          error.message ||
           'Login failed. Please try again.',
       };
     }
   },
 
+  // --------------------------------------------------
+  // SET USER
+  // --------------------------------------------------
+
   setUser: (userData) => {
-    localStorage.setItem('user', JSON.stringify(userData));
+    localStorage.setItem(
+      'user',
+      JSON.stringify(userData)
+    );
 
     set({
       user: userData,
       isAuthenticated: true,
     });
   },
+
+  // --------------------------------------------------
+  // UPDATE USER
+  // --------------------------------------------------
 
   updateUser: (updates) => {
     const currentUser = get().user;
@@ -217,11 +257,18 @@ const useAuthStore = create((set, get) => ({
         ...updates,
       };
 
-      localStorage.setItem('user', JSON.stringify(updatedUser));
+      localStorage.setItem(
+        'user',
+        JSON.stringify(updatedUser)
+      );
 
       set({ user: updatedUser });
     }
   },
+
+  // --------------------------------------------------
+  // REFRESH USER DETAILS
+  // --------------------------------------------------
 
   refreshUser: async () => {
     try {
@@ -240,6 +287,7 @@ const useAuthStore = create((set, get) => ({
 
         return response.data;
       }
+
     } catch (error) {
       console.error('Refresh user error:', error);
     }
@@ -247,9 +295,12 @@ const useAuthStore = create((set, get) => ({
     return null;
   },
 
+  // --------------------------------------------------
+  // LOGOUT
+  // --------------------------------------------------
+
   logout: async () => {
     try {
-      // Ask the backend to clear its HTTP-only authentication cookies.
       await api.post('/auth/logout');
     } catch (error) {
       console.error('Logout request error:', error);
