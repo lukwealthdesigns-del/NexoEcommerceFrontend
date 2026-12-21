@@ -1,176 +1,223 @@
 
 
-
 // import axios from 'axios';
 
 // const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
 
-// // Create axios instance
 // const api = axios.create({
 //   baseURL: API_URL,
-
-//   // IMPORTANT:
-//   // Do not force Content-Type globally.
-//   // Axios automatically handles JSON and FormData.
-//   // For FormData, the browser must generate the multipart boundary.
-
 //   timeout: 60000,
+//   // Bearer authentication is used instead of depending on
+//   // cross-site cookies on mobile browsers.
+//   withCredentials: false,
 // });
 
-// // ============================================================
-// // DEBUG INTERCEPTORS
-// // ============================================================
+// // --------------------------------------------------
+// // REQUEST INTERCEPTOR
+// // --------------------------------------------------
 
-// // Request interceptor for debugging
 // api.interceptors.request.use(
 //   (config) => {
-//     // Ensure multipart requests are sent correctly.
-//     if (
-//       typeof FormData !== 'undefined' &&
-//       config.data instanceof FormData
-//     ) {
-//       if (config.headers?.delete) {
-//         config.headers.delete('Content-Type');
-//       } else if (config.headers) {
-//         delete config.headers['Content-Type'];
-//         delete config.headers['content-type'];
-//       }
-
-//       console.log('📤 Multipart FormData request detected:', config.url);
-
-//       // Display submitted FormData fields for debugging.
-//       for (const [key, value] of config.data.entries()) {
-//         console.log(
-//           `📦 FormData: ${key}`,
-//           value instanceof File
-//             ? `${value.name} (${value.type}, ${value.size} bytes)`
-//             : value
-//         );
-//       }
+//     // Let the browser generate the correct multipart boundary.
+//     if (config.data instanceof FormData) {
+//       delete config.headers['Content-Type'];
+//       delete config.headers['content-type'];
 //     }
 
-//     console.log(
-//       '🚀 Request:',
-//       config.method?.toUpperCase(),
-//       config.url
-//     );
+//     // Attach the stored access token.
+//     const token = localStorage.getItem('access_token');
 
-//     console.log('📦 Request data:', config.data);
+//     if (token) {
+//       config.headers = config.headers || {};
+//       config.headers.Authorization = `Bearer ${token}`;
+//     }
 
-//     console.log(
-//       '🔑 Token:',
-//       localStorage.getItem('access_token') ? 'Present' : 'Missing'
-//     );
+//     console.log('API Request:', {
+//       method: config.method,
+//       url: config.url,
+//       hasToken: !!token,
+//       isFormData: config.data instanceof FormData,
+//     });
+
+//     if (config.data instanceof FormData) {
+//       console.log(
+//         'FormData fields:',
+//         Array.from(config.data.keys())
+//       );
+//     }
 
 //     return config;
 //   },
-//   (error) => {
-//     console.error('❌ Request error:', error);
-//     return Promise.reject(error);
-//   }
+//   (error) => Promise.reject(error)
 // );
 
-// // Response interceptor for debugging
-// api.interceptors.response.use(
-//   (response) => {
-//     console.log('✅ Response:', response.status, response.config.url);
-//     console.log('📦 Response data:', response.data);
-//     return response;
-//   },
-//   (error) => {
-//     console.error(
-//       '❌ Response error:',
-//       error.response?.status,
-//       error.response?.config?.url
-//     );
-
-//     console.error('❌ Error data:', error.response?.data);
-
-//     return Promise.reject(error);
-//   }
-// );
-
-// // ============================================================
-// // RENDER COLD-START RETRY SYSTEM
-// // ============================================================
-
-// // Only retry safe requests (GET, HEAD, OPTIONS).
-// // Never automatically repeat checkout, payments, orders, or POST requests.
+// // --------------------------------------------------
+// // RESPONSE INTERCEPTOR
+// // --------------------------------------------------
 
 // const MAX_RENDER_RETRIES = 2;
 // const RETRY_DELAY = 3000;
 
-// const isSafeRequest = (config) => {
-//   const method = (config?.method || 'get').toLowerCase();
-
-//   return ['get', 'head', 'options'].includes(method);
-// };
-
-// const isTemporaryRenderError = (error) => {
-//   // Network error or timeout (no HTTP response)
-//   if (!error.response) {
-//     return (
-//       error.code === 'ECONNABORTED' ||
-//       error.code === 'ETIMEDOUT' ||
-//       error.code === 'ERR_NETWORK'
-//     );
-//   }
-
-//   // Temporary gateway/service errors
-//   return [502, 503, 504].includes(error.response.status);
-// };
-
 // const wait = (ms) =>
 //   new Promise((resolve) => setTimeout(resolve, ms));
 
-// // Retry temporary failures on safe requests
 // api.interceptors.response.use(
-//   (response) => response,
+//   (response) => {
+//     console.log('API Response:', {
+//       status: response.status,
+//       url: response.config.url,
+//     });
+
+//     return response;
+//   },
+
 //   async (error) => {
 //     const originalRequest = error.config;
 
-//     if (!originalRequest || !isSafeRequest(originalRequest)) {
+//     console.error('API Error:', {
+//       status: error.response?.status,
+//       url: originalRequest?.url,
+//       message: error.message,
+//       data: error.response?.data,
+//     });
+
+//     if (!originalRequest) {
 //       return Promise.reject(error);
 //     }
 
-//     if (!isTemporaryRenderError(error)) {
-//       return Promise.reject(error);
+//     // --------------------------------------------------
+//     // RETRY RENDER COLD STARTS
+//     // --------------------------------------------------
+
+//     if (
+//       ['get', 'head', 'options'].includes(
+//         originalRequest.method?.toLowerCase()
+//       )
+//     ) {
+//       originalRequest._retryCount =
+//         originalRequest._retryCount || 0;
+
+//       const isNetworkError = !error.response;
+
+//       const isServerColdStart = [
+//         502,
+//         503,
+//         504,
+//       ].includes(error.response?.status);
+
+//       if (
+//         (isNetworkError || isServerColdStart) &&
+//         originalRequest._retryCount < MAX_RENDER_RETRIES
+//       ) {
+//         originalRequest._retryCount += 1;
+
+//         console.log(
+//           `Retrying API request (${originalRequest._retryCount}/${MAX_RENDER_RETRIES})...`
+//         );
+
+//         await wait(RETRY_DELAY);
+
+//         return api(originalRequest);
+//       }
 //     }
 
-//     originalRequest._renderRetryCount =
-//       originalRequest._renderRetryCount || 0;
+//     // --------------------------------------------------
+//     // AUTHENTICATION REFRESH
+//     // --------------------------------------------------
 
-//     if (originalRequest._renderRetryCount >= MAX_RENDER_RETRIES) {
-//       console.error(
-//         '❌ Render retry limit reached:',
-//         originalRequest.url
-//       );
+//     const isAuthEndpoint =
+//       originalRequest.url?.includes('/auth/login') ||
+//       originalRequest.url?.includes('/auth/refresh') ||
+//       originalRequest.url?.includes('/auth/logout');
 
-//       return Promise.reject(error);
+//     if (
+//       error.response?.status === 401 &&
+//       !originalRequest._retry &&
+//       !isAuthEndpoint
+//     ) {
+//       originalRequest._retry = true;
+
+//       try {
+//         const refreshToken =
+//           localStorage.getItem('refresh_token');
+
+//         if (!refreshToken) {
+//           throw new Error('Refresh token not found. Please sign in again.');
+//         }
+
+//         // Send the refresh token in the request body.
+//         // This does not depend on cross-site cookies.
+//         const response = await axios.post(
+//           `${API_URL}/auth/refresh`,
+//           {
+//             refresh_token: refreshToken,
+//           },
+//           {
+//             withCredentials: false,
+//             timeout: 60000,
+//           }
+//         );
+
+//         if (!response.data?.access_token) {
+//           throw new Error('Access token refresh failed.');
+//         }
+
+//         const newAccessToken = response.data.access_token;
+
+//         localStorage.setItem(
+//           'access_token',
+//           newAccessToken
+//         );
+
+//         // Keep the refresh token if the backend does not rotate it.
+//         if (response.data.refresh_token) {
+//           localStorage.setItem(
+//             'refresh_token',
+//             response.data.refresh_token
+//           );
+//         }
+
+//         // Update the original request with the new access token.
+//         originalRequest.headers =
+//           originalRequest.headers || {};
+
+//         originalRequest.headers.Authorization =
+//           `Bearer ${newAccessToken}`;
+
+//         console.log('Authentication refreshed successfully.');
+
+//         return api(originalRequest);
+
+//       } catch (refreshError) {
+//         console.error(
+//           'Authentication refresh failed:',
+//           refreshError
+//         );
+
+//         localStorage.removeItem('access_token');
+//         localStorage.removeItem('refresh_token');
+//         localStorage.removeItem('user');
+
+//         if (
+//           !window.location.pathname.includes('/signin') &&
+//           !window.location.pathname.includes('/signup')
+//         ) {
+//           window.location.href = '/signin';
+//         }
+
+//         return Promise.reject(refreshError);
+//       }
 //     }
 
-//     originalRequest._renderRetryCount += 1;
-
-//     const delay =
-//       RETRY_DELAY * originalRequest._renderRetryCount;
-
-//     console.warn(
-//       `⏳ Backend may be waking up. Retry ${originalRequest._renderRetryCount}/${MAX_RENDER_RETRIES} in ${delay / 1000}s:`,
-//       originalRequest.url
-//     );
-
-//     await wait(delay);
-
-//     return api(originalRequest);
+//     return Promise.reject(error);
 //   }
 // );
 
-// // ============================================================
-// // HELPER FUNCTIONS
-// // ============================================================
+// // --------------------------------------------------
+// // ERROR MESSAGE HELPER
+// // --------------------------------------------------
 
-// // Helper function to extract error message
-// const getErrorMessage = (error) => {
+// export const getErrorMessage = (error) => {
 //   if (error.response?.data?.detail) {
 //     const detail = error.response.data.detail;
 
@@ -178,38 +225,17 @@
 //       return detail;
 //     }
 
-//     if (Array.isArray(detail) && detail.length > 0) {
+//     if (Array.isArray(detail)) {
 //       return detail
-//         .map((item) => {
-//           if (typeof item === 'string') return item;
-
-//           const field = Array.isArray(item?.loc)
-//             ? item.loc.slice(1).join('.')
-//             : '';
-
-//           const message = item?.msg || item?.message || 'Invalid value';
-
-//           return field ? `${field}: ${message}` : message;
-//         })
+//         .map((item) => item.msg || JSON.stringify(item))
 //         .join(', ');
 //     }
 
 //     if (typeof detail === 'object') {
-//       const messages = [];
-
-//       for (const key in detail) {
-//         if (Array.isArray(detail[key])) {
-//           messages.push(`${key}: ${detail[key].join(', ')}`);
-//         } else if (typeof detail[key] === 'string') {
-//           messages.push(detail[key]);
-//         }
-//       }
-
-//       if (messages.length > 0) {
-//         return messages.join('; ');
-//       }
-
-//       return JSON.stringify(detail);
+//       return (
+//         detail.message ||
+//         JSON.stringify(detail)
+//       );
 //     }
 //   }
 
@@ -221,113 +247,21 @@
 //     return error.message;
 //   }
 
-//   return 'An error occurred. Please try again.';
+//   return 'Something went wrong. Please try again.';
 // };
 
-// // ============================================================
-// // AUTH INTERCEPTOR
-// // ============================================================
-
-// // Request interceptor to add auth token
-// api.interceptors.request.use(
-//   (config) => {
-//     const token = localStorage.getItem('access_token');
-
-//     if (token) {
-//       config.headers.Authorization = `Bearer ${token}`;
-//     }
-
-//     return config;
-//   },
-//   (error) => {
-//     return Promise.reject(error);
-//   }
-// );
-
-// // ============================================================
-// // RESPONSE INTERCEPTOR FOR ERROR HANDLING
-// // ============================================================
-
-// // Response interceptor for error handling
-// api.interceptors.response.use(
-//   (response) => response,
-//   async (error) => {
-//     const originalRequest = error.config;
-
-//     // Handle 401 Unauthorized - try to refresh token
-//     if (
-//       error.response?.status === 401 &&
-//       originalRequest &&
-//       !originalRequest._retry
-//     ) {
-//       originalRequest._retry = true;
-
-//       try {
-//         const refreshToken = localStorage.getItem('refresh_token');
-
-//         if (refreshToken) {
-//           const response = await axios.post(
-//             `${API_URL}/auth/refresh`,
-//             {
-//               refresh_token: refreshToken,
-//             }
-//           );
-
-//           if (response.data.access_token) {
-//             localStorage.setItem(
-//               'access_token',
-//               response.data.access_token
-//             );
-
-//             originalRequest.headers.Authorization =
-//               `Bearer ${response.data.access_token}`;
-
-//             return api(originalRequest);
-//           }
-//         }
-//       } catch (refreshError) {
-//         // Clear storage and redirect to login
-//         localStorage.removeItem('access_token');
-//         localStorage.removeItem('refresh_token');
-//         localStorage.removeItem('user');
-
-//         // Only redirect if not already on login page
-//         if (
-//           !window.location.pathname.includes('/signin') &&
-//           !window.location.pathname.includes('/signup')
-//         ) {
-//           window.location.href = '/signin';
-//         }
-//       }
-//     }
-
-//     // For 400 errors, just pass through without showing toast
-//     // The components will handle showing specific error messages
-//     if (error.response?.status === 400) {
-//       return Promise.reject(error);
-//     }
-
-//     // For other errors, show toast notification
-//     const errorMessage = getErrorMessage(error);
-
-//     console.error('API Error:', errorMessage);
-
-//     return Promise.reject(error);
-//   }
-// );
-
 // export default api;
-
 
 import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
 
+const NORMAL_TIMEOUT = 60000;
+const UPLOAD_TIMEOUT = 300000; // 5 minutes
+
 const api = axios.create({
   baseURL: API_URL,
-  timeout: 60000,
-  // Bearer authentication is used instead of depending on
-  // cross-site cookies on mobile browsers.
+  timeout: NORMAL_TIMEOUT,
   withCredentials: false,
 });
 
@@ -337,10 +271,17 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    // Let the browser generate the correct multipart boundary.
+    // Give multipart uploads more time.
+    // This applies to product videos and admin videos,
+    // as well as other multipart uploads.
     if (config.data instanceof FormData) {
-      delete config.headers['Content-Type'];
-      delete config.headers['content-type'];
+      config.timeout = UPLOAD_TIMEOUT;
+
+      // Let the browser generate the multipart boundary.
+      if (config.headers) {
+        delete config.headers['Content-Type'];
+        delete config.headers['content-type'];
+      }
     }
 
     // Attach the stored access token.
@@ -356,6 +297,7 @@ api.interceptors.request.use(
       url: config.url,
       hasToken: !!token,
       isFormData: config.data instanceof FormData,
+      timeout: config.timeout,
     });
 
     if (config.data instanceof FormData) {
@@ -405,7 +347,8 @@ api.interceptors.response.use(
     }
 
     // --------------------------------------------------
-    // RETRY RENDER COLD STARTS
+    // RETRY GET REQUESTS AFTER SERVER COLD STARTS
+    // Never automatically retry video upload POST requests.
     // --------------------------------------------------
 
     if (
@@ -461,11 +404,11 @@ api.interceptors.response.use(
           localStorage.getItem('refresh_token');
 
         if (!refreshToken) {
-          throw new Error('Refresh token not found. Please sign in again.');
+          throw new Error(
+            'Refresh token not found. Please sign in again.'
+          );
         }
 
-        // Send the refresh token in the request body.
-        // This does not depend on cross-site cookies.
         const response = await axios.post(
           `${API_URL}/auth/refresh`,
           {
@@ -473,7 +416,7 @@ api.interceptors.response.use(
           },
           {
             withCredentials: false,
-            timeout: 60000,
+            timeout: NORMAL_TIMEOUT,
           }
         );
 
@@ -488,7 +431,6 @@ api.interceptors.response.use(
           newAccessToken
         );
 
-        // Keep the refresh token if the backend does not rotate it.
         if (response.data.refresh_token) {
           localStorage.setItem(
             'refresh_token',
@@ -496,7 +438,6 @@ api.interceptors.response.use(
           );
         }
 
-        // Update the original request with the new access token.
         originalRequest.headers =
           originalRequest.headers || {};
 
@@ -560,6 +501,10 @@ export const getErrorMessage = (error) => {
 
   if (error.response?.data?.message) {
     return error.response.data.message;
+  }
+
+  if (error.code === 'ECONNABORTED') {
+    return 'The upload or request took too long. Please try again with a smaller video or a more stable connection.';
   }
 
   if (error.message) {
