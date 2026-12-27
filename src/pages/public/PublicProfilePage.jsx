@@ -1,4 +1,6 @@
-
+import { optimized } from '../../lib/media';
+import PageSkeleton from '../../components/ui/PageSkeleton';
+import { API_URL } from '../../services/api';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { usersService } from '../../services/users';
@@ -26,7 +28,7 @@ import toast from 'react-hot-toast';
 const PublicProfilePage = () => {
   const { userId } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
 
   const [profile, setProfile] = useState(null);
   const [products, setProducts] = useState([]);
@@ -37,7 +39,6 @@ const PublicProfilePage = () => {
   const [salesCount, setSalesCount] = useState(0);
   const [copied, setCopied] = useState(false);
 
-  // Followers / Following modal state
   const [listType, setListType] = useState(null);
   const [listUsers, setListUsers] = useState([]);
   const [listLoading, setListLoading] = useState(false);
@@ -102,7 +103,6 @@ const PublicProfilePage = () => {
     }
   };
 
-  // Open followers or following list
   const openFollowList = async (type) => {
     setListType(type);
     setListUsers([]);
@@ -133,7 +133,6 @@ const PublicProfilePage = () => {
     }
   };
 
-  // Navigate to selected person's profile
   const openPersonProfile = (person) => {
     setListType(null);
     navigate(`/profile/${person.id}`);
@@ -202,7 +201,6 @@ const PublicProfilePage = () => {
     navigate(`/dashboard/messages?user=${userId}`);
   };
 
-  // Copy profile link
   const handleCopyLink = async () => {
     const url = window.location.href;
 
@@ -242,7 +240,6 @@ const PublicProfilePage = () => {
           url,
         });
       } catch (error) {
-        // User cancelled the share sheet
       }
     } else {
       handleCopyLink();
@@ -252,7 +249,7 @@ const PublicProfilePage = () => {
   const handleWhatsAppShare = () => {
     const url = window.location.href;
     const name = profile?.first_name || profile?.username || 'Seller';
-    const message = `Check out ${name}'s profile on Nexoleolite: ${url}`;
+    const message = `Check out ${name}'s profile on NexoLeolite: ${url}`;
 
     window.open(
       `https://wa.me/?text=${encodeURIComponent(message)}`,
@@ -261,29 +258,18 @@ const PublicProfilePage = () => {
     );
   };
 
-  // Supports Cloudinary and backend-hosted images
   const getImageUrl = (path) => {
     if (!path) return null;
     if (path.startsWith('http')) return path;
 
-    const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+    const backendUrl = API_URL;
     return `${backendUrl}${path}`;
   };
 
-  // ======================================================
-  // LOADING STATE - LIGHT / DARK THEME
-  // ======================================================
   if (loading) {
-    return (
-      <div className="min-h-screen bg-white dark:bg-gray-950 flex justify-center items-center transition-colors">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-200 dark:border-gray-800 border-t-brand-orange" />
-      </div>
-    );
+    return <PageSkeleton />;
   }
 
-  // ======================================================
-  // USER NOT FOUND - LIGHT / DARK THEME
-  // ======================================================
   if (!profile) {
     return (
       <div className="min-h-screen bg-white dark:bg-gray-950 flex items-center justify-center transition-colors">
@@ -316,7 +302,7 @@ const PublicProfilePage = () => {
 
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
-          <Link
+          <Link aria-label="Back"
             to="/shop"
             className="text-gray-500 dark:text-gray-400 hover:text-brand-orange transition"
           >
@@ -329,8 +315,8 @@ const PublicProfilePage = () => {
         ====================================================== */}
         <div className="relative w-full h-40 sm:h-52 md:h-64 rounded-2xl overflow-hidden mb-0 bg-gradient-to-br from-orange-500 via-brand-orange to-amber-400 shadow-sm">
           {profile.cover_url ? (
-            <img
-              src={getImageUrl(profile.cover_url)}
+            <img loading="lazy" decoding="async"
+              src={optimized(getImageUrl(profile.cover_url))}
               alt={`${displayName}'s cover`}
               className="w-full h-full object-cover"
               onError={(e) => {
@@ -346,7 +332,7 @@ const PublicProfilePage = () => {
               <div className="absolute inset-0 flex flex-col items-center justify-center text-white/90">
                 <Crown className="h-8 w-8 mb-2 opacity-60" />
                 <span className="text-xs sm:text-sm font-semibold tracking-widest uppercase opacity-80">
-                  Nexoleolite Marketplace
+                  NexoLeolite Marketplace
                 </span>
               </div>
             </>
@@ -362,8 +348,8 @@ const PublicProfilePage = () => {
           <div className="text-center">
             <div className="relative w-24 h-24 rounded-full bg-gradient-to-r from-brand-orange to-orange-400 p-1 mx-auto -mt-12 mb-3 border-4 border-white dark:border-gray-900 shadow-xl">
               {profile.avatar_url ? (
-                <img
-                  src={getImageUrl(profile.avatar_url)}
+                <img loading="lazy" decoding="async"
+                  src={optimized(getImageUrl(profile.avatar_url))}
                   alt={displayName}
                   className="w-full h-full rounded-full object-cover"
                   onError={(e) => {
@@ -552,7 +538,7 @@ const PublicProfilePage = () => {
 
           {products.length === 0 ? (
             <div className="text-center py-12 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl transition-colors">
-              <Package className="h-12 w-12 text-gray-400 dark:text-gray-600 mx-auto mb-3" />
+              <Package className="h-12 w-12 text-gray-500 dark:text-gray-600 mx-auto mb-3" />
               <p className="text-gray-500 dark:text-gray-400 text-sm">
                 No products yet
               </p>
@@ -566,11 +552,9 @@ const PublicProfilePage = () => {
                   className="group"
                 >
                   <div className="aspect-square rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-800 transition-colors">
-                    <img
-                      src={
-                        getImageUrl(product.images?.[0]) ||
-                        'https://via.placeholder.com/300x300?text=No+Image'
-                      }
+                    <img loading="lazy" decoding="async"
+                      src={optimized(getImageUrl(product.images?.[0]) ||
+                        'https://via.placeholder.com/300x300?text=No+Image')}
                       alt={product.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                       onError={(e) => {
@@ -662,8 +646,8 @@ const PublicProfilePage = () => {
                         {/* Person Avatar */}
                         <div className="w-11 h-11 rounded-full bg-gray-100 dark:bg-gray-800 flex-shrink-0 overflow-hidden border border-gray-200 dark:border-gray-700">
                           {person.avatar_url ? (
-                            <img
-                              src={getImageUrl(person.avatar_url)}
+                            <img loading="lazy" decoding="async"
+                              src={optimized(getImageUrl(person.avatar_url))}
                               alt={personName}
                               className="w-full h-full object-cover"
                               onError={(e) => {
@@ -693,7 +677,7 @@ const PublicProfilePage = () => {
                           </p>
                         </div>
 
-                        <ArrowRight className="h-4 w-4 text-gray-400 dark:text-gray-500 flex-shrink-0" />
+                        <ArrowRight className="h-4 w-4 text-gray-500 dark:text-gray-500 flex-shrink-0" />
                       </button>
                     );
                   })}

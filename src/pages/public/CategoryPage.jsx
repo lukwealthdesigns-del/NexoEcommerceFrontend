@@ -1,3 +1,4 @@
+import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import ProductCard from '../../components/ui/ProductCard';
@@ -25,11 +26,7 @@ const CategoryPage = () => {
   }, [category]);
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-orange"></div>
-      </div>
-    );
+    return <PageSkeleton />;
   }
 
   return (

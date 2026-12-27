@@ -1,9 +1,11 @@
-
+import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, UserCog, RefreshCw, Copy } from 'lucide-react';
 import { adminService } from '../../services/admin';
 import { formatDate } from '../../utils/formatters';
 import toast from 'react-hot-toast';
+
+const ROLE_OPTIONS = [['admin', 'Admin (all areas)'], ['order_admin', 'Order admin'], ['product_admin', 'Product admin'], ['message_admin', 'Message admin'], ['user_admin', 'User admin'], ['finance_admin', 'Finance admin'], ['marketing_admin', 'Marketing and awards admin']];
 
 const AdminAdmins = () => {
   const [admins, setAdmins] = useState([]);
@@ -16,7 +18,6 @@ const AdminAdmins = () => {
     role: 'admin' 
   });
 
-  // Get user from localStorage or auth store
   const getUser = () => {
     try {
       const userStr = localStorage.getItem('user');
@@ -101,11 +102,7 @@ const AdminAdmins = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-orange"></div>
-      </div>
-    );
+    return <PageSkeleton />;
   }
 
   return (
@@ -138,7 +135,7 @@ const AdminAdmins = () => {
 
       {/* Responsive Table Container */}
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow overflow-hidden">
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="w-full min-w-[800px]">
             <thead className="bg-gray-50 dark:bg-gray-700">
               <tr>
@@ -159,9 +156,9 @@ const AdminAdmins = () => {
                         {admin.id ? admin.id.slice(0, 8) : 'N/A'}...
                       </code>
                       {isSuperAdmin && admin.id && (
-                        <button
+                        <button aria-label="Copy"
                           onClick={() => copyToClipboard(admin.id)}
-                          className="text-gray-400 hover:text-brand-orange transition-colors"
+                          className="text-gray-500 dark:text-gray-400 hover:text-brand-orange transition-colors"
                           title="Copy full ID"
                         >
                           <Copy className="h-3 w-3" />
@@ -188,7 +185,7 @@ const AdminAdmins = () => {
                         ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300' 
                         : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
                     }`}>
-                      {admin.role === 'super_admin' ? 'Super Admin' : 'Admin'}
+                      {admin.role === 'super_admin' ? 'Super Admin' : (ROLE_OPTIONS.find(([v]) => v === admin.role)?.[1] || admin.role)}
                     </span>
                   </td>
                   <td className="py-3 px-3 sm:px-4 text-sm hidden sm:table-cell">
@@ -229,7 +226,7 @@ const AdminAdmins = () => {
                 <label className="block text-sm font-medium mb-1">
                   Full Name <span className="text-red-500">*</span>
                 </label>
-                <input
+                <input aria-label="John Doe"
                   type="text"
                   value={newAdmin.full_name}
                   onChange={(e) => setNewAdmin({ ...newAdmin, full_name: e.target.value })}
@@ -242,7 +239,7 @@ const AdminAdmins = () => {
                 <label className="block text-sm font-medium mb-1">
                   Email <span className="text-red-500">*</span>
                 </label>
-                <input
+                <input aria-label="admin@example.com"
                   type="email"
                   value={newAdmin.email}
                   onChange={(e) => setNewAdmin({ ...newAdmin, email: e.target.value })}
@@ -255,7 +252,7 @@ const AdminAdmins = () => {
                 <label className="block text-sm font-medium mb-1">
                   Password <span className="text-red-500">*</span>
                 </label>
-                <input
+                <input aria-label="Minimum 6 characters"
                   type="password"
                   value={newAdmin.password}
                   onChange={(e) => setNewAdmin({ ...newAdmin, password: e.target.value })}
@@ -267,13 +264,12 @@ const AdminAdmins = () => {
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Role</label>
-                <select
+                <select aria-label="Role"
                   value={newAdmin.role}
                   onChange={(e) => setNewAdmin({ ...newAdmin, role: e.target.value })}
                   className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-brand-orange focus:outline-none dark:bg-gray-700 dark:border-gray-600"
                 >
-                  <option value="admin">Admin</option>
-                  <option value="super_admin">Super Admin</option>
+                  {ROLE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </div>
             </div>

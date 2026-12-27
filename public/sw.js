@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'nexoleolite-offline-v1';
+const CACHE_NAME = 'nexoleolite-offline-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -8,7 +8,7 @@ self.addEventListener('install', (event) => {
 
       const response = await fetch('/');
       if (!response.ok) {
-        throw new Error('Could not load Nexoleolite app shell');
+        throw new Error('Could not load NexoLeolite app shell');
       }
 
       const html = await response.clone().text();
@@ -93,7 +93,7 @@ self.addEventListener('fetch', (event) => {
           return (
             (await caches.match('/index.html')) ||
             (await caches.match('/')) ||
-            new Response('Nexoleolite is currently offline.', {
+            new Response('NexoLeolite is currently offline.', {
               headers: {
                 'Content-Type': 'text/plain',
               },

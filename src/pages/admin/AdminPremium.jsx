@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Crown,
@@ -19,80 +18,16 @@ import {
 } from "lucide-react";
 
 import adminService from "../../services/admin";
-
-const BUILT_IN_PLANS = ["basic", "standard", "pro"];
-
-const emptyPlan = {
-  plan_key: "",
-  name: "",
-  price: 0,
-  duration_days: 30,
-  boost_multiplier: 2,
-  features: [],
-  is_active: true,
-};
-
-function normalizePlans(data) {
-  if (Array.isArray(data)) return data;
-
-  if (Array.isArray(data?.plans)) {
-    return data.plans;
-  }
-
-  if (data?.plans && typeof data.plans === "object") {
-    return Object.entries(data.plans).map(([key, value]) => ({
-      plan_key: key,
-      key,
-      ...value,
-    }));
-  }
-
-  if (data && typeof data === "object") {
-    return Object.entries(data)
-      .filter(
-        ([key, value]) =>
-          value &&
-          typeof value === "object" &&
-          !Array.isArray(value)
-      )
-      .map(([key, value]) => ({
-        plan_key: key,
-        key,
-        ...value,
-      }));
-  }
-
-  return [];
-}
-
-function normalizeSubscriptions(data) {
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.subscriptions)) return data.subscriptions;
-  if (Array.isArray(data?.items)) return data.items;
-  return [];
-}
-
-function getPlanKey(plan) {
-  return plan?.plan_key || plan?.key || plan?.plan || "";
-}
-
-function getErrorMessage(error) {
-  return (
-    error?.response?.data?.detail ||
-    error?.response?.data?.message ||
-    error?.message ||
-    "Something went wrong."
-  );
-}
-
-function formatMoney(value) {
-  const amount = Number(value || 0);
-
-  return `₦${amount.toLocaleString("en-NG", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  })}`;
-}
+import {
+  BUILT_IN_PLANS,
+  emptyPlan,
+  normalizePlans,
+  normalizeSubscriptions,
+  getPlanKey,
+  getErrorMessage,
+  formatMoney,
+  StatCard,
+} from './AdminPremium.parts';
 
 export default function AdminPremium() {
   const [plans, setPlans] = useState([]);
@@ -472,7 +407,7 @@ export default function AdminPremium() {
   const renderFeatures = (features) => {
     if (!Array.isArray(features) || features.length === 0) {
       return (
-        <span className="text-sm text-gray-400">
+        <span className="text-sm text-gray-500 dark:text-gray-400">
           No features added
         </span>
       );
@@ -759,7 +694,7 @@ export default function AdminPremium() {
                           </button>
 
                           {!isBuiltIn && (
-                            <button
+                            <button aria-label="Delete"
                               type="button"
                               onClick={() => deletePlan(plan)}
                               className="inline-flex items-center justify-center rounded-lg border border-red-200 px-3 py-2.5 text-red-600 hover:bg-red-50"
@@ -794,7 +729,7 @@ export default function AdminPremium() {
                 No Premium subscriptions found.
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div tabIndex={0} className="overflow-x-auto">
                 <table className="min-w-full">
                   <thead className="bg-gray-50">
                     <tr>
@@ -970,7 +905,7 @@ export default function AdminPremium() {
                   Plan Key
                 </label>
 
-                <input
+                <input aria-label="Plan Key"
                   value={planForm.plan_key}
                   disabled
                   className="w-full rounded-lg border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-gray-500"
@@ -982,7 +917,7 @@ export default function AdminPremium() {
                   Plan Name
                 </label>
 
-                <input
+                <input aria-label="Plan Name"
                   value={planForm.name}
                   onChange={(event) =>
                     handlePlanFormChange(
@@ -1001,7 +936,7 @@ export default function AdminPremium() {
                     Price (₦)
                   </label>
 
-                  <input
+                  <input aria-label="Price (₦)"
                     type="number"
                     min="0"
                     step="0.01"
@@ -1021,7 +956,7 @@ export default function AdminPremium() {
                     Duration
                   </label>
 
-                  <input
+                  <input aria-label="Duration"
                     type="number"
                     min="1"
                     value={planForm.duration_days}
@@ -1033,7 +968,7 @@ export default function AdminPremium() {
                     }
                     className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
                   />
-                  <p className="mt-1 text-xs text-gray-400">
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                     Days
                   </p>
                 </div>
@@ -1043,7 +978,7 @@ export default function AdminPremium() {
                     Boost Multiplier
                   </label>
 
-                  <input
+                  <input aria-label="Boost Multiplier"
                     type="number"
                     min="1"
                     step="0.1"
@@ -1057,7 +992,7 @@ export default function AdminPremium() {
                     className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
                   />
 
-                  <p className="mt-1 text-xs text-gray-400">
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                     Example: 2 = 2x
                   </p>
                 </div>
@@ -1069,7 +1004,7 @@ export default function AdminPremium() {
                 </label>
 
                 <div className="flex gap-2">
-                  <input
+                  <input aria-label="Features"
                     value={featureInput}
                     onChange={(event) =>
                       setFeatureInput(event.target.value)
@@ -1200,7 +1135,7 @@ export default function AdminPremium() {
                   Plan Key
                 </label>
 
-                <input
+                <input aria-label="Plan Key"
                   value={planForm.plan_key}
                   onChange={(event) =>
                     handlePlanFormChange(
@@ -1212,7 +1147,7 @@ export default function AdminPremium() {
                   className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
                 />
 
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   Use lowercase letters, numbers, - or _.
                 </p>
               </div>
@@ -1222,7 +1157,7 @@ export default function AdminPremium() {
                   Plan Name
                 </label>
 
-                <input
+                <input aria-label="Plan Name"
                   value={planForm.name}
                   onChange={(event) =>
                     handlePlanFormChange(
@@ -1241,7 +1176,7 @@ export default function AdminPremium() {
                     Price (₦)
                   </label>
 
-                  <input
+                  <input aria-label="Price (₦)"
                     type="number"
                     min="0"
                     step="0.01"
@@ -1261,7 +1196,7 @@ export default function AdminPremium() {
                     Duration
                   </label>
 
-                  <input
+                  <input aria-label="Duration"
                     type="number"
                     min="1"
                     value={planForm.duration_days}
@@ -1280,7 +1215,7 @@ export default function AdminPremium() {
                     Boost Multiplier
                   </label>
 
-                  <input
+                  <input aria-label="Boost Multiplier"
                     type="number"
                     min="1"
                     step="0.1"
@@ -1302,7 +1237,7 @@ export default function AdminPremium() {
                 </label>
 
                 <div className="flex gap-2">
-                  <input
+                  <input aria-label="Features"
                     value={createFeatureInput}
                     onChange={(event) =>
                       setCreateFeatureInput(event.target.value)
@@ -1409,24 +1344,3 @@ export default function AdminPremium() {
   );
 }
 
-function StatCard({ title, value, icon }) {
-  return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-gray-500">
-            {title}
-          </p>
-
-          <p className="mt-2 text-2xl font-bold text-gray-900">
-            {value}
-          </p>
-        </div>
-
-        <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-orange-50 text-orange-500">
-          {icon}
-        </div>
-      </div>
-    </div>
-  );
-}

@@ -1,5 +1,3 @@
-
-// src/utils/formatters.js
 export const formatCurrency = (amount) => {
   if (!amount && amount !== 0) return '₦0';
   return new Intl.NumberFormat('en-NG', {
@@ -41,7 +39,6 @@ export const truncateText = (text, maxLength = 100) => {
   return text.substring(0, maxLength) + '...';
 };
 
-// ADD THIS FUNCTION - For TikTok-style number formatting (1.2K, 1.2M)
 export const formatNumber = (num) => {
   if (!num && num !== 0) return '0';
   if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';

@@ -1,3 +1,4 @@
+import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useState, useEffect } from 'react';
 import { 
   Settings, 
@@ -45,7 +46,7 @@ const SuperAdminSettings = () => {
     max_upload_size: 5
   });
 
-  const { user } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
     loadAdmins();
@@ -131,11 +132,7 @@ const SuperAdminSettings = () => {
   ];
 
   if (loading && admins.length === 0) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-orange"></div>
-      </div>
-    );
+    return <PageSkeleton />;
   }
 
   return (
@@ -179,7 +176,7 @@ const SuperAdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Site Name
                     </label>
-                    <input
+                    <input aria-label="Site Name"
                       type="text"
                       value={settings.site_name}
                       onChange={(e) => setSettings({ ...settings, site_name: e.target.value })}
@@ -191,7 +188,7 @@ const SuperAdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Site Description
                     </label>
-                    <textarea
+                    <textarea aria-label="Site Description"
                       value={settings.site_description}
                       onChange={(e) => setSettings({ ...settings, site_description: e.target.value })}
                       rows="3"
@@ -204,7 +201,7 @@ const SuperAdminSettings = () => {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Contact Email
                       </label>
-                      <input
+                      <input aria-label="Contact Email"
                         type="email"
                         value={settings.contact_email}
                         onChange={(e) => setSettings({ ...settings, contact_email: e.target.value })}
@@ -215,7 +212,7 @@ const SuperAdminSettings = () => {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Support Phone
                       </label>
-                      <input
+                      <input aria-label="Support Phone"
                         type="tel"
                         value={settings.support_phone}
                         onChange={(e) => setSettings({ ...settings, support_phone: e.target.value })}
@@ -229,7 +226,7 @@ const SuperAdminSettings = () => {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Currency
                       </label>
-                      <select
+                      <select aria-label="Currency"
                         value={settings.currency}
                         onChange={(e) => setSettings({ ...settings, currency: e.target.value })}
                         className="input-field"
@@ -240,43 +237,14 @@ const SuperAdminSettings = () => {
                         <option value="GBP">British Pound (£)</option>
                       </select>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        Tax Rate (%)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.1"
-                        value={settings.tax_rate}
-                        onChange={(e) => setSettings({ ...settings, tax_rate: parseFloat(e.target.value) })}
-                        className="input-field"
-                      />
-                    </div>
+                    <p className="rounded-lg border border-gray-300 dark:border-gray-600 p-3 text-sm dark:text-gray-200">
+                  Delivery fees, VAT and free delivery are set in <a className="underline" href="/admin/operations">Operations → Fees and delivery</a>.
+                </p>
                   </div>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        Standard Shipping Fee (₦)
-                      </label>
-                      <input
-                        type="number"
-                        value={settings.shipping_fee}
-                        onChange={(e) => setSettings({ ...settings, shipping_fee: parseInt(e.target.value) })}
-                        className="input-field"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        Free Shipping Threshold (₦)
-                      </label>
-                      <input
-                        type="number"
-                        value={settings.free_shipping_threshold}
-                        onChange={(e) => setSettings({ ...settings, free_shipping_threshold: parseInt(e.target.value) })}
-                        className="input-field"
-                      />
-                    </div>
+                    
+                    
                   </div>
                   
                   <div className="space-y-3 pt-4 border-t border-gray-200 dark:border-gray-700">
@@ -372,7 +340,7 @@ const SuperAdminSettings = () => {
                           </span>
                         </div>
                         {admin.role !== 'super_admin' && admin.email !== user?.email && (
-                          <button
+                          <button aria-label="Delete"
                             onClick={() => handleDeleteAdmin(admin.id)}
                             className="p-2 text-red-500 hover:text-red-600 rounded-lg hover:bg-red-50 transition"
                           >
@@ -396,7 +364,7 @@ const SuperAdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Default User Role
                     </label>
-                    <select className="input-field">
+                    <select aria-label="Default User Role" className="input-field">
                       <option value="user">User</option>
                       <option value="seller">Seller</option>
                     </select>
@@ -406,7 +374,7 @@ const SuperAdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Max Products per User
                     </label>
-                    <input type="number" className="input-field" defaultValue="100" />
+                    <input aria-label="Max Products per User" type="number" className="input-field" defaultValue="100" />
                   </div>
                 </div>
               </div>
@@ -422,21 +390,21 @@ const SuperAdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Paystack Secret Key
                     </label>
-                    <input type="password" className="input-field" placeholder="Enter Paystack secret key" />
+                    <input aria-label="Paystack Secret Key" type="password" className="input-field" placeholder="Enter Paystack secret key" />
                   </div>
                   
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Paystack Public Key
                     </label>
-                    <input type="text" className="input-field" placeholder="Enter Paystack public key" />
+                    <input aria-label="Paystack Public Key" type="text" className="input-field" placeholder="Enter Paystack public key" />
                   </div>
                   
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Flutterwave Secret Key
                     </label>
-                    <input type="password" className="input-field" placeholder="Enter Flutterwave secret key" />
+                    <input aria-label="Flutterwave Secret Key" type="password" className="input-field" placeholder="Enter Flutterwave secret key" />
                   </div>
                 </div>
               </div>
@@ -452,28 +420,28 @@ const SuperAdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       SMTP Host
                     </label>
-                    <input type="text" className="input-field" defaultValue="smtp.gmail.com" />
+                    <input aria-label="SMTP Host" type="text" className="input-field" defaultValue="smtp.gmail.com" />
                   </div>
                   
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       SMTP Port
                     </label>
-                    <input type="number" className="input-field" defaultValue="587" />
+                    <input aria-label="SMTP Port" type="number" className="input-field" defaultValue="587" />
                   </div>
                   
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       SMTP Username
                     </label>
-                    <input type="email" className="input-field" />
+                    <input aria-label="SMTP Username" type="email" className="input-field" />
                   </div>
                   
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       SMTP Password
                     </label>
-                    <input type="password" className="input-field" />
+                    <input aria-label="SMTP Password" type="password" className="input-field" />
                   </div>
                 </div>
               </div>
@@ -549,7 +517,7 @@ const SuperAdminSettings = () => {
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Full Name *
                 </label>
-                <input
+                <input aria-label="Full Name *"
                   type="text"
                   value={newAdmin.full_name}
                   onChange={(e) => setNewAdmin({ ...newAdmin, full_name: e.target.value })}
@@ -561,7 +529,7 @@ const SuperAdminSettings = () => {
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Email *
                 </label>
-                <input
+                <input aria-label="Email *"
                   type="email"
                   value={newAdmin.email}
                   onChange={(e) => setNewAdmin({ ...newAdmin, email: e.target.value })}
@@ -573,7 +541,7 @@ const SuperAdminSettings = () => {
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Role
                 </label>
-                <select
+                <select aria-label="Role"
                   value={newAdmin.role}
                   onChange={(e) => setNewAdmin({ ...newAdmin, role: e.target.value })}
                   className="input-field"

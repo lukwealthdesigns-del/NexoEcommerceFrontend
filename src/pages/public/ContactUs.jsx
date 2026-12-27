@@ -1,5 +1,3 @@
-
-
 import { useState } from 'react';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -117,7 +115,7 @@ const ContactUs = () => {
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Your Name *
                   </label>
-                  <input
+                  <input aria-label="Your Name *"
                     {...register('name')}
                     type="text"
                     className={`w-full px-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange bg-white dark:bg-gray-700 text-gray-900 dark:text-white ${errors.name ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
@@ -130,7 +128,7 @@ const ContactUs = () => {
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Email Address *
                   </label>
-                  <input
+                  <input aria-label="Email Address *"
                     {...register('email')}
                     type="email"
                     className={`w-full px-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange bg-white dark:bg-gray-700 text-gray-900 dark:text-white ${errors.email ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
@@ -143,7 +141,7 @@ const ContactUs = () => {
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Subject *
                   </label>
-                  <input
+                  <input aria-label="Subject *"
                     {...register('subject')}
                     type="text"
                     className={`w-full px-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange bg-white dark:bg-gray-700 text-gray-900 dark:text-white ${errors.subject ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
@@ -156,7 +154,7 @@ const ContactUs = () => {
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Message *
                   </label>
-                  <textarea
+                  <textarea aria-label="Message *"
                     {...register('message')}
                     rows="6"
                     className={`w-full px-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange bg-white dark:bg-gray-700 text-gray-900 dark:text-white resize-none ${errors.message ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}`}

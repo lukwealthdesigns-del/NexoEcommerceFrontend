@@ -6,8 +6,4 @@ export const contactService = {
     return response.data;
   },
   
-  async getContactInfo() {
-    const response = await api.get('/contact/info');
-    return response.data;
-  },
 };

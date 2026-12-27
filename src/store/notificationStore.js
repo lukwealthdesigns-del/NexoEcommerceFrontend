@@ -1,37 +1,11 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { supabase } from '../services/supabase';
-import { useAuthStore } from './authStore';
 
 export const useNotificationStore = create(
   persist(
-    (set, get) => ({
+    (set) => ({
       notifications: [],
       unreadCount: 0,
-      isConnected: false,
-
-      initializeRealtime: () => {
-        const user = useAuthStore.getState().user;
-        if (!user) return null;
-
-        const subscription = supabase
-          .channel('notifications')
-          .on(
-            'postgres_changes',
-            {
-              event: 'INSERT',
-              schema: 'public',
-              table: 'notifications',
-              filter: `user_id=eq.${user.id}`,
-            },
-            (payload) => {
-              get().addNotification(payload.new);
-            }
-          )
-          .subscribe();
-
-        return subscription;
-      },
 
       addNotification: (notification) => {
         set((state) => ({

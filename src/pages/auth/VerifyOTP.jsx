@@ -1,8 +1,6 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { authService } from '../../services/auth';
-import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
 
 const VerifyOTP = () => {
@@ -13,7 +11,6 @@ const VerifyOTP = () => {
   const [email, setEmail] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
-  const { setUser } = useAuthStore();
 
   useEffect(() => {
     const stateEmail = location.state?.email;
@@ -83,37 +80,12 @@ const VerifyOTP = () => {
 
     setLoading(true);
     try {
-      const response = await authService.verifyOTP(email, otpCode);
+      await authService.verifyOTP(email, otpCode);
       
-      console.log('Verification response:', response);
       
-      // Check if we received tokens for auto-login
-      if (response.access_token) {
-        // Save tokens to localStorage
-        localStorage.setItem('access_token', response.access_token);
-        localStorage.setItem('refresh_token', response.refresh_token);
-        localStorage.setItem('user', JSON.stringify(response.user));
-        
-        // Update auth store
-        setUser(response.user);
-        
-        toast.success('Email verified! Redirecting to dashboard...');
-        localStorage.removeItem('pending_verification_email');
-        
-        // Redirect based on user role
-        if (response.user.role === 'super_admin') {
-          navigate('/super-admin');
-        } else if (response.user.role === 'admin') {
-          navigate('/admin');
-        } else {
-          navigate('/dashboard');
-        }
-      } else {
-        // Fallback: just show success and go to login
-        toast.success('Email verified! Please login.');
-        localStorage.removeItem('pending_verification_email');
-        navigate('/signin');
-      }
+      toast.success('Email verified! Please sign in.');
+      localStorage.removeItem('pending_verification_email');
+      navigate('/signin');
     } catch (error) {
       console.error('Verification error:', error);
       const errorMsg = error.response?.data?.detail || 'Invalid verification code';

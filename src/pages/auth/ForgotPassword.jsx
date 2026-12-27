@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -28,7 +27,6 @@ const ForgotPassword = () => {
       await authService.forgotPassword(data.email);
       setSubmittedEmail(data.email);
       setIsSubmitted(true);
-      // Redirect to OTP verification page instead of showing success message
       navigate('/verify-reset-otp', { state: { email: data.email } });
     } catch (error) {
       console.error('Forgot password error:', error);
@@ -87,8 +85,8 @@ const ForgotPassword = () => {
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 dark:text-gray-400" />
+                <input aria-label="Email Address"
                   {...register('email')}
                   type="email"
                   className={`input-field pl-10 ${errors.email ? 'border-red-500 focus:ring-red-500' : ''}`}

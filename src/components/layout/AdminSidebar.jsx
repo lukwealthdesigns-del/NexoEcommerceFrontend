@@ -1,4 +1,3 @@
-// src/components/layout/AdminSidebar.jsx
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { 
@@ -21,16 +20,16 @@ import {
   DollarSign
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
+import { pagesFor } from '../common/ProtectedRoute';
 import { adminService } from '../../services/admin';
 
 const AdminSidebar = ({ isOpen, toggleSidebar }) => {
   const location = useLocation();
-  const { logout } = useAuthStore();
+  const logout = useAuthStore((state) => state.logout);
   const [pendingCount, setPendingCount] = useState(0);
   const [userRole, setUserRole] = useState(null);
 
   useEffect(() => {
-    // Get user role from localStorage
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     setUserRole(user.role);
     
@@ -42,7 +41,7 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
         console.error('Failed to fetch pending count:', error);
       }
     };
-    fetchPendingCount();
+    if (["admin", "super_admin", "product_admin"].includes(user.role)) fetchPendingCount();
   }, []);
 
   const handleLogout = () => {
@@ -51,31 +50,27 @@ const AdminSidebar = ({ isOpen, toggleSidebar }) => {
     window.location.href = '/signin';
   };
 
-  // Menu items based on role
   const getMenuItems = () => {
     const items = [
       { path: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
       { path: '/admin/users', icon: Users, label: 'Users' },
       { path: '/admin/products', icon: Package, label: 'Products', badge: pendingCount },
       { path: '/admin/orders', icon: ShoppingCart, label: 'Orders' },
+      { path: '/admin/operations', icon: FileText, label: 'Operations' },
+      { path: '/admin/awards', icon: Crown, label: 'Awards' },
       { path: '/admin/reviews', icon: Star, label: 'Reviews' },
       { path: '/admin/premium', icon: Crown, label: 'Premium' },
       { path: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
-    ];
-    
-    // Only show Admins menu for super_admin
-    if (userRole === 'super_admin') {
-      items.push({ path: '/admin/admins', icon: Shield, label: 'Admins' });
-    }
-    
-    items.push(
+      { path: '/admin/admins', icon: Shield, label: 'Admins' },
       { path: '/admin/audit-logs', icon: FileText, label: 'Audit Logs' },
       { path: '/admin/messages', icon: MessageCircle, label: 'Messages' },
       { path: '/admin/notifications', icon: Bell, label: 'Notifications' },
-      { path: '/admin/settings', icon: Settings, label: 'Settings' }
-    );
-    
-    return items;
+      { path: '/admin/settings', icon: Settings, label: 'Settings' },
+    ];
+    if (userRole === 'super_admin') return items;
+    if (userRole === 'admin') return items.filter((item) => item.path !== '/admin/admins');
+    const allowed = pagesFor(userRole);
+    return items.filter((item) => allowed.includes(item.path));
   };
 
   const menuItems = getMenuItems();

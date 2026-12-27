@@ -1,4 +1,4 @@
-
+import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -34,7 +34,8 @@ import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
 
 const UserPremium = () => {
-  const { user, updateUser } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const updateUser = useAuthStore((state) => state.updateUser);
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -47,9 +48,9 @@ const UserPremium = () => {
       duration_days: 30,
       boost_multiplier: 2,
       features: [
-        '2x product view boost',
-        'Priority support',
-        'Featured in category',
+        'Boosted listings appear first in the shop',
+        'Enter Award competitions',
+        'One-off payment, no auto-renewal',
       ],
     },
 
@@ -61,9 +62,9 @@ const UserPremium = () => {
       duration_days: 90,
       boost_multiplier: 5,
       features: [
-        '5x product view boost',
-        'Priority support',
-        'Featured in category & search',
+        'Boosted listings appear first in the shop',
+        'Enter Award competitions',
+        'One-off payment, no auto-renewal',
       ],
     },
 
@@ -75,9 +76,9 @@ const UserPremium = () => {
       duration_days: 365,
       boost_multiplier: 10,
       features: [
-        '10x product view boost',
-        '24/7 priority support',
-        'Featured on homepage',
+        'Boosted listings appear first in the shop',
+        'Enter Award competitions',
+        'One-off payment, no auto-renewal',
       ],
     },
   });
@@ -94,25 +95,9 @@ const UserPremium = () => {
 
   const [paymentVerifying, setPaymentVerifying] = useState(false);
 
-  // ============================================================
-  // LOAD PREMIUM DATA
-  // ============================================================
-
   useEffect(() => {
     loadPremiumData();
   }, []);
-
-  // ============================================================
-  // CHECK PAYSTACK CALLBACK
-  // ============================================================
-  //
-  // Paystack may return the user to this page with:
-  //
-  // ?reference=xxxxx
-  //
-  // We use the reference to activate the Premium subscription.
-  //
-  // ============================================================
 
   useEffect(() => {
     const reference =
@@ -126,10 +111,6 @@ const UserPremium = () => {
     handlePaymentCallback(reference);
   }, [searchParams]);
 
-  // ============================================================
-  // LOAD PREMIUM DATA
-  // ============================================================
-
   const loadPremiumData = async () => {
     setLoading(true);
 
@@ -140,10 +121,6 @@ const UserPremium = () => {
         'Plans data from backend:',
         plansData
       );
-
-      // --------------------------------------------------------
-      // Normalize backend response
-      // --------------------------------------------------------
 
       if (plansData) {
         let normalizedPlans = {};
@@ -175,15 +152,6 @@ const UserPremium = () => {
             };
           });
         }
-
-        // ------------------------------------------------------
-        // Backend also returns:
-        //
-        // basic: {...}
-        // standard: {...}
-        // pro: {...}
-        //
-        // ------------------------------------------------------
 
         ['basic', 'standard', 'pro'].forEach(
           (key) => {
@@ -230,10 +198,6 @@ const UserPremium = () => {
         }
       }
 
-      // --------------------------------------------------------
-      // Load current subscription
-      // --------------------------------------------------------
-
       const subscriptionData =
         await premiumService.getMySubscription();
 
@@ -260,10 +224,6 @@ const UserPremium = () => {
       setLoading(false);
     }
   };
-
-  // ============================================================
-  // PAYMENT CALLBACK
-  // ============================================================
 
   const handlePaymentCallback = async (
     paymentReference
@@ -322,12 +282,6 @@ const UserPremium = () => {
        * only as a fallback based on the payment reference.
        */
 
-      if (!planKey) {
-        throw new Error(
-          'Unable to determine the Premium plan from the payment reference.'
-        );
-      }
-
       const result =
         await premiumService.purchasePremium(
           planKey,
@@ -347,10 +301,6 @@ const UserPremium = () => {
         } Premium!`
       );
 
-      // --------------------------------------------------------
-      // Update local auth state
-      // --------------------------------------------------------
-
       updateUser({
         is_premium: true,
         premium_plan: result?.plan || planKey,
@@ -361,15 +311,7 @@ const UserPremium = () => {
           result?.expires_at || null,
       });
 
-      // --------------------------------------------------------
-      // Reload subscription information
-      // --------------------------------------------------------
-
       await loadPremiumData();
-
-      // --------------------------------------------------------
-      // Remove Paystack query parameters from URL
-      // --------------------------------------------------------
 
       setSearchParams({});
     } catch (error) {
@@ -394,34 +336,6 @@ const UserPremium = () => {
     }
   };
 
-  // ============================================================
-  // SUBSCRIBE
-  // ============================================================
-  //
-  // NEW PAYMENT FLOW:
-  //
-  // User
-  //   ↓
-  // /payments/initialize-premium
-  //   ↓
-  // Backend reads PremiumPlan from database
-  //   ↓
-  // Paystack initializes payment
-  //   ↓
-  // authorization_url
-  //   ↓
-  // User pays on Paystack
-  //   ↓
-  // Paystack returns reference
-  //   ↓
-  // /premium/purchase
-  //   ↓
-  // Paystack verification
-  //   ↓
-  // Premium activated
-  //
-  // ============================================================
-
   const handleSubscribe = async (
     planKey,
     planData
@@ -434,10 +348,6 @@ const UserPremium = () => {
       return;
     }
 
-    // --------------------------------------------------------
-    // Validate user
-    // --------------------------------------------------------
-
     if (!user?.email) {
       toast.error(
         'Your account has no email address'
@@ -446,10 +356,6 @@ const UserPremium = () => {
       return;
     }
 
-    // --------------------------------------------------------
-    // Validate plan
-    // --------------------------------------------------------
-
     if (!planKey || !planData) {
       toast.error(
         'Invalid Premium plan selected'
@@ -457,12 +363,6 @@ const UserPremium = () => {
 
       return;
     }
-
-    // --------------------------------------------------------
-    // IMPORTANT:
-    // Use the price currently returned by the database.
-    // Admin changes therefore automatically apply.
-    // --------------------------------------------------------
 
     const amount = Number(
       planData?.price || 0
@@ -492,10 +392,6 @@ const UserPremium = () => {
         }
       );
 
-      // ------------------------------------------------------
-      // CALL OUR BACKEND
-      // ------------------------------------------------------
-
       const payment =
         await premiumService.initializePayment(
           planKey,
@@ -507,10 +403,6 @@ const UserPremium = () => {
         'Premium payment initialization response:',
         payment
       );
-
-      // ------------------------------------------------------
-      // Validate backend response
-      // ------------------------------------------------------
 
       if (!payment?.status) {
         throw new Error(
@@ -561,10 +453,6 @@ const UserPremium = () => {
         );
       }
 
-      // ------------------------------------------------------
-      // Redirect to Paystack hosted checkout
-      // ------------------------------------------------------
-
       window.location.href = authorizationUrl;
     } catch (error) {
       console.error(
@@ -584,10 +472,6 @@ const UserPremium = () => {
       setSelectedPlan(null);
     }
   };
-
-  // ============================================================
-  // CANCEL SUBSCRIPTION
-  // ============================================================
 
   const handleCancelSubscription =
     async () => {
@@ -631,10 +515,6 @@ const UserPremium = () => {
       }
     };
 
-  // ============================================================
-  // FORMAT PRICE
-  // ============================================================
-
   const formatPrice = (price) => {
     return new Intl.NumberFormat(
       'en-NG',
@@ -646,10 +526,6 @@ const UserPremium = () => {
       }
     ).format(Number(price || 0));
   };
-
-  // ============================================================
-  // PLAN COLOR
-  // ============================================================
 
   const getPlanColor = (plan) => {
     switch (plan) {
@@ -666,10 +542,6 @@ const UserPremium = () => {
         return 'from-brand-orange to-orange-600';
     }
   };
-
-  // ============================================================
-  // PLAN ICON
-  // ============================================================
 
   const getPlanIcon = (plan) => {
     switch (plan) {
@@ -695,10 +567,6 @@ const UserPremium = () => {
     }
   };
 
-  // ============================================================
-  // PAYMENT VERIFICATION SCREEN
-  // ============================================================
-
   if (paymentVerifying) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center px-4">
@@ -714,7 +582,7 @@ const UserPremium = () => {
           </h2>
 
           <p className="text-gray-600 dark:text-gray-400 mt-3">
-            Please wait while Nexoleolite confirms
+            Please wait while NexoLeolite confirms
             your Paystack payment and activates your
             Premium subscription.
           </p>
@@ -728,21 +596,9 @@ const UserPremium = () => {
     );
   }
 
-  // ============================================================
-  // LOADING SCREEN
-  // ============================================================
-
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-12 w-12 animate-spin text-brand-orange" />
-      </div>
-    );
+    return <PageSkeleton />;
   }
-
-  // ============================================================
-  // PLANS ARRAY
-  // ============================================================
 
   const plansArray = Object.entries(
     plans || {}
@@ -755,10 +611,6 @@ const UserPremium = () => {
       (plan) =>
         plan?.is_active !== false
     );
-
-  // ============================================================
-  // RENDER
-  // ============================================================
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 py-8">
@@ -1050,7 +902,7 @@ const UserPremium = () => {
 
             {plansArray.length === 0 && (
               <div className="text-center py-12">
-                <AlertCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <AlertCircle className="h-12 w-12 text-gray-500 dark:text-gray-400 mx-auto mb-4" />
 
                 <p className="text-gray-500">
                   No premium plans available at the moment.
@@ -1221,7 +1073,7 @@ const UserPremium = () => {
             ) : (
               <div className="text-center py-12">
 
-                <Crown className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                <Crown className="h-16 w-16 text-gray-500 dark:text-gray-400 mx-auto mb-4" />
 
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
                   No Active Premium Subscription

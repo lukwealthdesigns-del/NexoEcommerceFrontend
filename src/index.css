@@ -4,9 +4,9 @@
 /* Keep dark mode controlled by the .dark class */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Nexoleolite brand colors */
+/* NexoLeolite brand colors */
 @theme {
-  --color-brand-orange: #FF6B35;
+  --color-brand-orange: #ff6b35;
   --color-brand-green: #00D9A3;
   --color-brand-dark: #2D3436;
   --color-brand-light: #F5F5F5;
@@ -64,4 +64,25 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-brand-orange);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Readable contrast for body-size text (WCAG AA). */
+@theme {
+  --color-brand-orange: #ff6b35;
+  --color-gray-500: #5b6472;
+  --color-red-500: #dc2626;
 }

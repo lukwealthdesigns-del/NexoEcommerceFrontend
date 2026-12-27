@@ -7,7 +7,8 @@ import { authService } from '../../services/auth';
 import toast from 'react-hot-toast';
 
 const UserSettings = () => {
-  const { user, updateUser } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const updateUser = useAuthStore((state) => state.updateUser);
   const { darkMode, toggleDarkMode } = useThemeStore();
   const [activeTab, setActiveTab] = useState('account');
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
@@ -194,19 +195,19 @@ const UserSettings = () => {
                         Current Password
                       </label>
                       <div className="relative">
-                        <input
+                        <input aria-label="Current Password"
                           type={showCurrentPassword ? 'text' : 'password'}
                           value={passwordData.current_password}
                           onChange={(e) => setPasswordData({ ...passwordData, current_password: e.target.value })}
                           className="input-field pr-10"
                           placeholder="Enter current password"
                         />
-                        <button
+                        <button aria-label="Hide"
                           type="button"
                           onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                           className="absolute right-3 top-1/2 -translate-y-1/2"
                         >
-                          {showCurrentPassword ? <EyeOff className="h-5 w-5 text-gray-400" /> : <Eye className="h-5 w-5 text-gray-400" />}
+                          {showCurrentPassword ? <EyeOff className="h-5 w-5 text-gray-500 dark:text-gray-400" /> : <Eye className="h-5 w-5 text-gray-500 dark:text-gray-400" />}
                         </button>
                       </div>
                     </div>
@@ -216,19 +217,19 @@ const UserSettings = () => {
                         New Password
                       </label>
                       <div className="relative">
-                        <input
+                        <input aria-label="New Password"
                           type={showNewPassword ? 'text' : 'password'}
                           value={passwordData.new_password}
                           onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
                           className="input-field pr-10"
                           placeholder="Enter new password"
                         />
-                        <button
+                        <button aria-label="Hide"
                           type="button"
                           onClick={() => setShowNewPassword(!showNewPassword)}
                           className="absolute right-3 top-1/2 -translate-y-1/2"
                         >
-                          {showNewPassword ? <EyeOff className="h-5 w-5 text-gray-400" /> : <Eye className="h-5 w-5 text-gray-400" />}
+                          {showNewPassword ? <EyeOff className="h-5 w-5 text-gray-500 dark:text-gray-400" /> : <Eye className="h-5 w-5 text-gray-500 dark:text-gray-400" />}
                         </button>
                       </div>
                     </div>
@@ -237,7 +238,7 @@ const UserSettings = () => {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Confirm New Password
                       </label>
-                      <input
+                      <input aria-label="Confirm New Password"
                         type="password"
                         value={passwordData.confirm_password}
                         onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}

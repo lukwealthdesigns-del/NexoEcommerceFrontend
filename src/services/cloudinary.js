@@ -1,9 +1,9 @@
-// src/services/cloudinary.js
+import { API_URL } from '../services/api';
 import axios from 'axios';
 
 const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || '';
 const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'nexoecommerce';
-const BACKEND_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+const BACKEND_URL = API_URL;
 
 export const cloudinaryService = {
   /**
@@ -16,7 +16,6 @@ export const cloudinaryService = {
     formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
     formData.append('folder', folder);
     
-    // Optional transformations
     formData.append('transformation', JSON.stringify([
       { quality: 'auto' },
       { fetch_format: 'auto' }
@@ -62,7 +61,6 @@ export const cloudinaryService = {
         formData
       );
       
-      // Generate video thumbnail URL
       const thumbnailUrl = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/video/upload/so_2/${response.data.public_id}.jpg`;
       
       return {
@@ -125,7 +123,6 @@ export const cloudinaryService = {
     
     const { width = 500, height = 500, crop = 'fill', quality = 'auto' } = options;
     
-    // Insert transformations into URL
     const parts = url.split('/upload/');
     if (parts.length === 2) {
       const transformations = `w_${width},h_${height},c_${crop},q_${quality}/`;

@@ -52,10 +52,8 @@ const ResetPassword = () => {
       setIsSuccess(true);
       toast.success('Password reset successfully! Please login with your new password.');
       
-      // Clear stored data
       localStorage.removeItem('reset_password_email');
       
-      // Redirect to login page after 3 seconds
       setTimeout(() => {
         navigate('/signin');
       }, 3000);
@@ -67,7 +65,6 @@ const ResetPassword = () => {
     }
   };
 
-  // Success screen - redirects to login
   if (isSuccess) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-12 px-4 flex items-center justify-center">
@@ -126,19 +123,19 @@ const ResetPassword = () => {
                 New Password *
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 dark:text-gray-400" />
+                <input aria-label="New Password *"
                   {...register('password')}
                   type={showPassword ? 'text' : 'password'}
                   className={`input-field pl-10 pr-10 ${errors.password ? 'border-red-500 focus:ring-red-500' : ''}`}
                   placeholder="Enter your new password"
                 />
-                <button
+                <button aria-label="Hide"
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2"
                 >
-                  {showPassword ? <EyeOff className="h-5 w-5 text-gray-400" /> : <Eye className="h-5 w-5 text-gray-400" />}
+                  {showPassword ? <EyeOff className="h-5 w-5 text-gray-500 dark:text-gray-400" /> : <Eye className="h-5 w-5 text-gray-500 dark:text-gray-400" />}
                 </button>
               </div>
               {errors.password && (
@@ -168,19 +165,19 @@ const ResetPassword = () => {
                 Confirm New Password *
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 dark:text-gray-400" />
+                <input aria-label="Confirm New Password *"
                   {...register('confirm_password')}
                   type={showConfirmPassword ? 'text' : 'password'}
                   className={`input-field pl-10 pr-10 ${errors.confirm_password ? 'border-red-500 focus:ring-red-500' : ''}`}
                   placeholder="Confirm your new password"
                 />
-                <button
+                <button aria-label="Hide"
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2"
                 >
-                  {showConfirmPassword ? <EyeOff className="h-5 w-5 text-gray-400" /> : <Eye className="h-5 w-5 text-gray-400" />}
+                  {showConfirmPassword ? <EyeOff className="h-5 w-5 text-gray-500 dark:text-gray-400" /> : <Eye className="h-5 w-5 text-gray-500 dark:text-gray-400" />}
                 </button>
               </div>
               {errors.confirm_password && (

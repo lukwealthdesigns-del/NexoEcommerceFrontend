@@ -1,4 +1,12 @@
-
+import { optimized } from '../../lib/media';
+import {
+  getMediaUrl,
+  isProductBoostActive,
+  formatDateTimeLocal,
+} from './ProductDetailPage.parts';
+import PageSkeleton from '../../components/ui/PageSkeleton';
+import { API_URL } from '../../services/api';
+import api from '../../services/api';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
@@ -35,45 +43,15 @@ import {
 import { useAuthStore } from '../../store/authStore';
 import { useCartStore } from '../../store/cartStore';
 import toast from 'react-hot-toast';
-import axios from 'axios';
 
-const getMediaUrl = (path) => {
-  if (!path) return null;
-
-  if (path.startsWith('http')) return path;
-  if (path.startsWith('data:')) return path;
-
-  return `http://localhost:8080${path}`;
-};
-
-const isProductBoostActive = (product) => {
-  if (product?.is_boosted !== true || !product?.boosted_until) {
-    return false;
-  }
-
-  const expiryTime = new Date(product.boosted_until).getTime();
-
-  return Number.isFinite(expiryTime) && expiryTime > Date.now();
-};
-
-const formatDateTimeLocal = (value) => {
-  if (!value) return '';
-
-  const date = new Date(value);
-
-  if (!Number.isFinite(date.getTime())) return '';
-
-  const offset = date.getTimezoneOffset() * 60000;
-
-  return new Date(date.getTime() - offset)
-    .toISOString()
-    .slice(0, 16);
-};
+import Reviews from '../../components/site/Reviews';
+import Questions from '../../components/site/Questions';
+import VariantPicker from '../../components/site/VariantPicker';
 
 const ProductDetailPage = () => {
   const { id } = useParams();
-  const { user } = useAuthStore();
-  const { addToCart } = useCartStore();
+  const user = useAuthStore((state) => state.user);
+  const addToCart = useCartStore((state) => state.addToCart);
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -87,10 +65,11 @@ const ProductDetailPage = () => {
   const [followersCount, setFollowersCount] = useState(0);
   const [sellerInfo, setSellerInfo] = useState(null);
   const [quantity, setQuantity] = useState(1);
+  const [variant, setVariant] = useState(null);
+  const [hasVariants, setHasVariants] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
   const [isBoosting, setIsBoosting] = useState(false);
 
-  // Promotion editor
   const [showPromotionEditor, setShowPromotionEditor] = useState(false);
   const [savingPromotion, setSavingPromotion] = useState(false);
   const [promotionEnabled, setPromotionEnabled] = useState(false);
@@ -102,7 +81,6 @@ const ProductDetailPage = () => {
   useEffect(() => {
     loadProduct();
     loadComments();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const loadProduct = async () => {
@@ -207,7 +185,6 @@ const ProductDetailPage = () => {
         await productsService.shareProduct(id);
         toast.success('Shared!');
       } catch (error) {
-        // Sharing may be cancelled by the user.
       }
     } else {
       try {
@@ -310,17 +287,7 @@ const ProductDetailPage = () => {
     setIsBoosting(true);
 
     try {
-      const token = localStorage.getItem('access_token');
-
-      const response = await axios.post(
-        `http://localhost:8080/premium/boost/${product.id}`,
-        {},
-        {
-          headers: token
-            ? { Authorization: `Bearer ${token}` }
-            : {},
-        }
-      );
+      const response = await api.post(`/premium/boost/${product.id}`);
 
       if (response.data?.is_boosted) {
         setProduct((prev) => ({
@@ -350,7 +317,6 @@ const ProductDetailPage = () => {
     }
   };
 
-  // Save or update the owner's promotion.
   const handleSavePromotion = async (e) => {
     e.preventDefault();
 
@@ -474,7 +440,6 @@ const ProductDetailPage = () => {
     }
   };
 
-  // Manual availability is independent of stock_qty.
   const isManuallyOutOfStock = Boolean(product?.is_out_of_stock);
 
   const isUnavailable =
@@ -483,13 +448,11 @@ const ProductDetailPage = () => {
   const handleAddToCart = async () => {
     if (!product) return;
 
-    // Prevent adding manually unavailable products.
     if (Boolean(product.is_out_of_stock)) {
       toast.error('This product is currently out of stock');
       return;
     }
 
-    // Preserve the existing stock quantity protection.
     if (product.stock_qty === 0) {
       toast.error('This product is currently out of stock');
       return;
@@ -498,7 +461,11 @@ const ProductDetailPage = () => {
     setAddingToCart(true);
 
     try {
-      await addToCart(product.id, quantity);
+      if (hasVariants && !variant) {
+        toast.error('Choose an option first');
+        return;
+      }
+      await addToCart(product.id, quantity, variant?.id);
 
       toast.success(`Added ${quantity} × ${product.title} to cart!`);
       setQuantity(1);
@@ -595,11 +562,7 @@ const ProductDetailPage = () => {
   const totalPrice = displayPrice * quantity;
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen bg-white dark:bg-black">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-orange" />
-      </div>
-    );
+    return <PageSkeleton />;
   }
 
   if (!product) {
@@ -722,11 +685,11 @@ const ProductDetailPage = () => {
                   poster={getMediaUrl(product.images?.[0])}
                 />
               ) : (
-                <img
-                  src={getMediaUrl(
+                <img loading="lazy" decoding="async"
+                  src={optimized(getMediaUrl(
                     allMedia[currentMediaIndex]?.url ||
                       product.images?.[0]
-                  )}
+                  ))}
                   alt={product.title}
                   className="w-full h-full object-cover"
                   onError={(e) => {
@@ -827,8 +790,8 @@ const ProductDetailPage = () => {
                         <Play className="h-5 w-5 text-gray-900 dark:text-white" />
                       </div>
                     ) : (
-                      <img
-                        src={getMediaUrl(media.url)}
+                      <img loading="lazy" decoding="async"
+                        src={optimized(getMediaUrl(media.url))}
                         alt={`${product.title} ${idx + 1}`}
                         className="w-full h-full object-cover"
                       />
@@ -850,8 +813,8 @@ const ProductDetailPage = () => {
                 >
                   <div className="w-12 h-12 rounded-full bg-gradient-to-r from-brand-orange to-orange-500 flex items-center justify-center overflow-hidden">
                     {sellerAvatar ? (
-                      <img
-                        src={getMediaUrl(sellerAvatar)}
+                      <img loading="lazy" decoding="async"
+                        src={optimized(getMediaUrl(sellerAvatar))}
                         alt={sellerName}
                         className="w-full h-full rounded-full object-cover"
                       />
@@ -1064,7 +1027,7 @@ const ProductDetailPage = () => {
                       <label className="block text-gray-700 dark:text-gray-300 text-sm mb-2">
                         Promotion name
                       </label>
-                      <input
+                      <input aria-label="Promotion name"
                         type="text"
                         maxLength={100}
                         value={promotionName}
@@ -1082,7 +1045,7 @@ const ProductDetailPage = () => {
                       </label>
                       <div className="relative">
                         <Percent className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500" />
-                        <input
+                        <input aria-label="Discount percentage"
                           type="number"
                           min="1"
                           max="99"
@@ -1105,7 +1068,7 @@ const ProductDetailPage = () => {
                         </label>
                         <div className="relative">
                           <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-                          <input
+                          <input aria-label="Start date (optional)"
                             type="datetime-local"
                             value={promotionStartAt}
                             onChange={(e) =>
@@ -1123,7 +1086,7 @@ const ProductDetailPage = () => {
                         </label>
                         <div className="relative">
                           <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-                          <input
+                          <input aria-label="End date (optional)"
                             type="datetime-local"
                             value={promotionEndAt}
                             onChange={(e) =>
@@ -1237,7 +1200,7 @@ const ProductDetailPage = () => {
                   </p>
 
                   <Link
-                    to="/premium"
+                    to="/dashboard/premium"
                     className="inline-block px-6 py-2 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-lg text-white font-semibold hover:from-yellow-600 hover:to-yellow-700 transition"
                   >
                     Upgrade to Premium
@@ -1248,12 +1211,13 @@ const ProductDetailPage = () => {
 
             {/* Quantity Selector */}
             <div className="mb-4 p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl">
+            <VariantPicker productId={id} value={variant} onChange={setVariant} onLoaded={setHasVariants} />
               <p className="text-gray-900 dark:text-white text-sm mb-2">
                 Quantity:
               </p>
 
               <div className="flex items-center gap-3 flex-wrap">
-                <button
+                <button aria-label="Decrease"
                   type="button"
                   onClick={() => updateQuantity(quantity - 1)}
                   className="p-2 rounded-full bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700 transition text-gray-900 dark:text-white disabled:opacity-40"
@@ -1266,7 +1230,7 @@ const ProductDetailPage = () => {
                   {quantity}
                 </span>
 
-                <button
+                <button aria-label="Increase"
                   type="button"
                   onClick={() => updateQuantity(quantity + 1)}
                   className="p-2 rounded-full bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700 transition text-gray-900 dark:text-white disabled:opacity-40"
@@ -1315,7 +1279,7 @@ const ProductDetailPage = () => {
 
             {/* Action Buttons */}
             <div className="flex gap-6 p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl mb-4">
-              <button
+              <button aria-label="Wishlist"
                 type="button"
                 onClick={handleLike}
                 className="flex items-center gap-2 text-gray-900 dark:text-white hover:text-red-500 transition"
@@ -1353,7 +1317,7 @@ const ProductDetailPage = () => {
                 onSubmit={handleComment}
                 className="flex gap-2 mb-4"
               >
-                <input
+                <input aria-label="Add a comment..."
                   type="text"
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
@@ -1386,8 +1350,8 @@ const ProductDetailPage = () => {
                       <div key={comment.id} className="flex gap-3">
                         <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center flex-shrink-0 overflow-hidden">
                           {commenterAvatar ? (
-                            <img
-                              src={getMediaUrl(commenterAvatar)}
+                            <img loading="lazy" decoding="async"
+                              src={optimized(getMediaUrl(commenterAvatar))}
                               alt={commenterName}
                               className="w-full h-full object-cover"
                               onError={(e) => {
@@ -1430,8 +1394,8 @@ const ProductDetailPage = () => {
                                   >
                                     <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center flex-shrink-0 overflow-hidden">
                                       {replyAvatar ? (
-                                        <img
-                                          src={getMediaUrl(replyAvatar)}
+                                        <img loading="lazy" decoding="async"
+                                          src={optimized(getMediaUrl(replyAvatar))}
                                           alt={replyName}
                                           className="w-full h-full object-cover"
                                           onError={(e) => {
@@ -1474,6 +1438,8 @@ const ProductDetailPage = () => {
           </div>
         </div>
       </div>
+      <Reviews productId={id} />
+      <Questions productId={id} sellerId={product?.seller_id} />
     </div>
   );
 };

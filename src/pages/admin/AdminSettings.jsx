@@ -1,3 +1,4 @@
+import PageSkeleton from '../../components/ui/PageSkeleton';
 import { Key } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { 
@@ -11,12 +12,11 @@ import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
 
 const AdminSettings = () => {
-  const { user } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
   const [activeSection, setActiveSection] = useState('general');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [settings, setSettings] = useState({
-    // General Settings
     site_name: 'NexoLeolite',
     site_description: 'Buy and sell everything anywhere',
     site_logo: '',
@@ -25,47 +25,39 @@ const AdminSettings = () => {
     support_phone: '+2348012345678',
     address: '123 Lagos Street, Ikeja, Lagos, Nigeria',
     
-    // Currency & Tax
     currency: 'NGN',
     currency_symbol: '₦',
     tax_rate: 7.5,
     tax_label: 'VAT',
     
-    // Shipping
     shipping_fee: 2000,
     free_shipping_threshold: 50000,
     international_shipping: false,
     
-    // Features
     enable_registration: true,
     enable_guest_checkout: true,
     email_verification: true,
     maintenance_mode: false,
     
-    // Upload Settings
     max_upload_size: 5,
     allowed_image_types: ['jpg', 'png', 'webp', 'gif'],
     allowed_video_types: ['mp4', 'mov', 'avi', 'webm'],
     
-    // Security
     two_factor_auth: false,
     session_timeout: 60,
     max_login_attempts: 5,
     
-    // Email
     smtp_host: 'smtp.gmail.com',
     smtp_port: 587,
     smtp_user: '',
     smtp_password: '',
     smtp_encryption: 'tls',
     
-    // Social Media
     facebook_url: '',
     twitter_url: '',
     instagram_url: '',
     linkedin_url: '',
     
-    // API Keys
     google_maps_key: '',
     paystack_public_key: '',
     paystack_secret_key: '',
@@ -112,11 +104,7 @@ const AdminSettings = () => {
   ];
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-orange"></div>
-      </div>
-    );
+    return <PageSkeleton />;
   }
 
   return (
@@ -159,7 +147,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Site Name
                     </label>
-                    <input
+                    <input aria-label="Site Name"
                       type="text"
                       value={settings.site_name}
                       onChange={(e) => setSettings({ ...settings, site_name: e.target.value })}
@@ -170,7 +158,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Site Description
                     </label>
-                    <textarea
+                    <textarea aria-label="Site Description"
                       value={settings.site_description}
                       onChange={(e) => setSettings({ ...settings, site_description: e.target.value })}
                       rows="3"
@@ -182,7 +170,7 @@ const AdminSettings = () => {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Contact Email
                       </label>
-                      <input
+                      <input aria-label="Contact Email"
                         type="email"
                         value={settings.contact_email}
                         onChange={(e) => setSettings({ ...settings, contact_email: e.target.value })}
@@ -193,7 +181,7 @@ const AdminSettings = () => {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Support Phone
                       </label>
-                      <input
+                      <input aria-label="Support Phone"
                         type="tel"
                         value={settings.support_phone}
                         onChange={(e) => setSettings({ ...settings, support_phone: e.target.value })}
@@ -205,7 +193,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Business Address
                     </label>
-                    <textarea
+                    <textarea aria-label="Business Address"
                       value={settings.address}
                       onChange={(e) => setSettings({ ...settings, address: e.target.value })}
                       rows="2"
@@ -226,7 +214,7 @@ const AdminSettings = () => {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Currency Code
                       </label>
-                      <select
+                      <select aria-label="Currency Code"
                         value={settings.currency}
                         onChange={(e) => {
                           const symbols = { NGN: '₦', USD: '$', EUR: '€', GBP: '£' };
@@ -248,7 +236,7 @@ const AdminSettings = () => {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Currency Symbol
                       </label>
-                      <input
+                      <input aria-label="Currency Symbol"
                         type="text"
                         value={settings.currency_symbol}
                         onChange={(e) => setSettings({ ...settings, currency_symbol: e.target.value })}
@@ -256,65 +244,18 @@ const AdminSettings = () => {
                       />
                     </div>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Tax Rate (%)
-                    </label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      value={settings.tax_rate}
-                      onChange={(e) => setSettings({ ...settings, tax_rate: parseFloat(e.target.value) })}
-                      className="input-field"
-                    />
-                    <p className="text-xs text-gray-500 mt-1">Applied to all orders</p>
-                  </div>
+                  <p className="rounded-lg border border-gray-300 dark:border-gray-600 p-3 text-sm dark:text-gray-200">
+                  Delivery fees, VAT and free delivery are set in <a className="underline" href="/admin/operations">Operations → Fees and delivery</a>.
+                </p>
                 </div>
               </div>
             )}
 
             {/* Shipping Settings */}
             {activeSection === 'shipping' && (
-              <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6">
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">Shipping Settings</h2>
-                <div className="space-y-5">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Standard Shipping Fee (₦)
-                    </label>
-                    <input
-                      type="number"
-                      value={settings.shipping_fee}
-                      onChange={(e) => setSettings({ ...settings, shipping_fee: parseInt(e.target.value) })}
-                      className="input-field"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Free Shipping Threshold (₦)
-                    </label>
-                    <input
-                      type="number"
-                      value={settings.free_shipping_threshold}
-                      onChange={(e) => setSettings({ ...settings, free_shipping_threshold: parseInt(e.target.value) })}
-                      className="input-field"
-                    />
-                    <p className="text-xs text-gray-500 mt-1">Orders above this amount get free shipping</p>
-                  </div>
-                  <label className="flex items-center justify-between cursor-pointer">
-                    <div>
-                      <p className="font-medium text-gray-900 dark:text-white">Enable International Shipping</p>
-                      <p className="text-sm text-gray-500">Allow shipping to other countries</p>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={settings.international_shipping}
-                      onChange={(e) => setSettings({ ...settings, international_shipping: e.target.checked })}
-                      className="toggle-checkbox"
-                    />
-                  </label>
-                </div>
-              </div>
+              <p className="rounded-lg border border-gray-300 dark:border-gray-600 p-3 text-sm dark:text-gray-200">
+                  Delivery fees, VAT and free delivery are set in <a className="underline" href="/admin/operations">Operations → Fees and delivery</a>.
+                </p>
             )}
 
             {/* Features */}
@@ -395,7 +336,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Session Timeout (minutes)
                     </label>
-                    <input
+                    <input aria-label="Session Timeout (minutes)"
                       type="number"
                       value={settings.session_timeout}
                       onChange={(e) => setSettings({ ...settings, session_timeout: parseInt(e.target.value) })}
@@ -406,7 +347,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Max Login Attempts
                     </label>
-                    <input
+                    <input aria-label="Max Login Attempts"
                       type="number"
                       value={settings.max_login_attempts}
                       onChange={(e) => setSettings({ ...settings, max_login_attempts: parseInt(e.target.value) })}
@@ -427,7 +368,7 @@ const AdminSettings = () => {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         SMTP Host
                       </label>
-                      <input
+                      <input aria-label="SMTP Host"
                         type="text"
                         value={settings.smtp_host}
                         onChange={(e) => setSettings({ ...settings, smtp_host: e.target.value })}
@@ -438,7 +379,7 @@ const AdminSettings = () => {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         SMTP Port
                       </label>
-                      <input
+                      <input aria-label="SMTP Port"
                         type="number"
                         value={settings.smtp_port}
                         onChange={(e) => setSettings({ ...settings, smtp_port: parseInt(e.target.value) })}
@@ -450,7 +391,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       SMTP Username
                     </label>
-                    <input
+                    <input aria-label="SMTP Username"
                       type="email"
                       value={settings.smtp_user}
                       onChange={(e) => setSettings({ ...settings, smtp_user: e.target.value })}
@@ -461,7 +402,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       SMTP Password
                     </label>
-                    <input
+                    <input aria-label="SMTP Password"
                       type="password"
                       value={settings.smtp_password}
                       onChange={(e) => setSettings({ ...settings, smtp_password: e.target.value })}
@@ -472,7 +413,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Encryption
                     </label>
-                    <select
+                    <select aria-label="Encryption"
                       value={settings.smtp_encryption}
                       onChange={(e) => setSettings({ ...settings, smtp_encryption: e.target.value })}
                       className="input-field"
@@ -495,7 +436,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Facebook URL
                     </label>
-                    <input
+                    <input aria-label="Facebook URL"
                       type="url"
                       value={settings.facebook_url}
                       onChange={(e) => setSettings({ ...settings, facebook_url: e.target.value })}
@@ -507,7 +448,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Twitter URL
                     </label>
-                    <input
+                    <input aria-label="Twitter URL"
                       type="url"
                       value={settings.twitter_url}
                       onChange={(e) => setSettings({ ...settings, twitter_url: e.target.value })}
@@ -519,7 +460,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Instagram URL
                     </label>
-                    <input
+                    <input aria-label="Instagram URL"
                       type="url"
                       value={settings.instagram_url}
                       onChange={(e) => setSettings({ ...settings, instagram_url: e.target.value })}
@@ -531,7 +472,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       LinkedIn URL
                     </label>
-                    <input
+                    <input aria-label="LinkedIn URL"
                       type="url"
                       value={settings.linkedin_url}
                       onChange={(e) => setSettings({ ...settings, linkedin_url: e.target.value })}
@@ -552,7 +493,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Google Maps API Key
                     </label>
-                    <input
+                    <input aria-label="Google Maps API Key"
                       type="password"
                       value={settings.google_maps_key}
                       onChange={(e) => setSettings({ ...settings, google_maps_key: e.target.value })}
@@ -563,7 +504,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Paystack Public Key
                     </label>
-                    <input
+                    <input aria-label="Paystack Public Key"
                       type="text"
                       value={settings.paystack_public_key}
                       onChange={(e) => setSettings({ ...settings, paystack_public_key: e.target.value })}
@@ -574,7 +515,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Paystack Secret Key
                     </label>
-                    <input
+                    <input aria-label="Paystack Secret Key"
                       type="password"
                       value={settings.paystack_secret_key}
                       onChange={(e) => setSettings({ ...settings, paystack_secret_key: e.target.value })}
@@ -585,7 +526,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       SendGrid API Key
                     </label>
-                    <input
+                    <input aria-label="SendGrid API Key"
                       type="password"
                       value={settings.sendgrid_api_key}
                       onChange={(e) => setSettings({ ...settings, sendgrid_api_key: e.target.value })}

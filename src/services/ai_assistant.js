@@ -1,49 +1,43 @@
-// services/ai_assistant.js
-import api from './api';
-
-const extractReply = (data) => {
-  if (!data) return '';
-  if (typeof data === 'string') return data;
-  return (
-    data.response ||
-    data.reply ||
-    data.message ||
-    data.answer ||
-    data.text ||
-    data.content ||
-    data.result?.reply ||
-    data.data?.reply ||
-    data.data?.message ||
-    ''
-  );
-};
+import api, { API_URL, refresh } from './api';
+import { tokens } from '../lib/tokens';
 
 export const aiService = {
-  async chat(message, context = {}) {
-    const response = await api.post('/ai/chat', { message, context });
-    const reply = extractReply(response.data);
-    return { ...response.data, reply };
-  },
+  history: async () => (await api.get('/ai/history')).data,
+  clear: async () => (await api.delete('/ai/history')).data,
 
-  async getChatHistory() {
-    const response = await api.get('/ai/history');
-    const data = response.data;
-    if (Array.isArray(data)) return data;
-    return data?.messages || data?.data || [];
-  },
-
-  async clearHistory() {
-    const response = await api.delete('/ai/history');
-    return response.data;
-  },
-
-  async getRecommendations() {
-    const response = await api.get('/ai/recommendations');
-    return response.data;
-  },
-
-  async searchProducts(query) {
-    const response = await api.post('/ai/search', { query });
-    return response.data;
+  /* Reads the server's event stream; fetch is used because axios cannot stream in the browser. */
+  async stream({ message, history, signal, onToken }) {
+    if (!tokens.get() && tokens.hasSession()) await refresh().catch(() => {});
+    const request = () => fetch(`${API_URL}/ai/chat/stream`, {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json', ...(tokens.get() ? { Authorization: `Bearer ${tokens.get()}` } : {}) },
+      body: JSON.stringify({ message, history }),
+    });
+    let response = await request();
+    if (response.status === 401 || (tokens.hasSession() && !tokens.get())) {
+      await refresh().catch(() => {});
+      response = await request();
+    }
+    if (!response.ok || !response.body) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(typeof body.detail === 'string' ? body.detail : 'The assistant is unavailable right now.');
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let result = null;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) return result;
+      buffer += decoder.decode(value, { stream: true });
+      const events = buffer.split('\n\n');
+      buffer = events.pop();
+      for (const event of events) {
+        const data = JSON.parse(event.replace(/^data: /, ''));
+        if (data.token) onToken(data.token);
+        if (data.done) result = data;
+      }
+    }
   },
 };

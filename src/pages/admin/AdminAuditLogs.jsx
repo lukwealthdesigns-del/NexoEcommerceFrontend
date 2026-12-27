@@ -1,5 +1,5 @@
-
-
+import useRowWindow from '../../hooks/useRowWindow';
+import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Search,
@@ -42,10 +42,6 @@ const AdminAuditLogs = () => {
   const [filter, setFilter] = useState('all');
   const [selectedLog, setSelectedLog] = useState(null);
 
-  // ============================================================
-  // LOAD AUDIT LOGS
-  // ============================================================
-
   const loadLogs = useCallback(async (isRefresh = false) => {
     try {
       if (isRefresh) {
@@ -81,10 +77,6 @@ const AdminAuditLogs = () => {
     loadLogs();
   }, [loadLogs]);
 
-  // ============================================================
-  // ADMIN INFORMATION
-  // ============================================================
-
   const getAdminName = (log) => {
     return (
       log?.admin_name ||
@@ -102,10 +94,6 @@ const AdminAuditLogs = () => {
     const name = String(getAdminName(log)).trim();
     return name ? name.charAt(0).toUpperCase() : 'A';
   };
-
-  // ============================================================
-  // ACTION INFORMATION
-  // ============================================================
 
   const getActionIcon = (action) => {
     const normalized = String(action || '').toLowerCase();
@@ -180,10 +168,6 @@ const AdminAuditLogs = () => {
       .replace(/\b\w/g, (letter) => letter.toUpperCase());
   };
 
-  // ============================================================
-  // METADATA FORMATTING
-  // ============================================================
-
   const getMetadata = (metadata) => {
     if (!metadata) return {};
 
@@ -243,7 +227,7 @@ const AdminAuditLogs = () => {
 
     if (entries.length === 0) {
       return (
-        <span className="text-gray-400 dark:text-gray-500">
+        <span className="text-gray-500 dark:text-gray-500">
           No additional details
         </span>
       );
@@ -295,10 +279,6 @@ const AdminAuditLogs = () => {
     );
   };
 
-  // ============================================================
-  // SEARCH AND FILTER
-  // ============================================================
-
   const filteredLogs = useMemo(() => {
     const search = searchTerm.trim().toLowerCase();
 
@@ -321,9 +301,7 @@ const AdminAuditLogs = () => {
     });
   }, [logs, searchTerm]);
 
-  // ============================================================
-  // STATISTICS
-  // ============================================================
+  const range = useRowWindow(filteredLogs.length);
 
   const stats = useMemo(() => {
     const total = logs.length;
@@ -347,10 +325,6 @@ const AdminAuditLogs = () => {
       orderActions,
     };
   }, [logs]);
-
-  // ============================================================
-  // CSV EXPORT
-  // ============================================================
 
   const escapeCSV = (value) => {
     const text = String(value ?? '');
@@ -421,10 +395,6 @@ const AdminAuditLogs = () => {
     }
   };
 
-  // ============================================================
-  // DATE DISPLAY
-  // ============================================================
-
   const getDateTime = (date) => {
     if (!date) return { date: '-', time: '-' };
 
@@ -443,26 +413,9 @@ const AdminAuditLogs = () => {
     };
   };
 
-  // ============================================================
-  // LOADING STATE
-  // ============================================================
-
   if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-gray-200 border-t-orange-500 rounded-full animate-spin mx-auto" />
-          <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-            Loading audit activity...
-          </p>
-        </div>
-      </div>
-    );
+    return <PageSkeleton />;
   }
-
-  // ============================================================
-  // MAIN UI
-  // ============================================================
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
@@ -530,7 +483,7 @@ const AdminAuditLogs = () => {
                   {stats.total.toLocaleString()}
                 </h3>
 
-                <p className="text-xs text-gray-400 mt-2">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
                   Loaded audit records
                 </p>
               </div>
@@ -552,7 +505,7 @@ const AdminAuditLogs = () => {
                   {stats.userActions.toLocaleString()}
                 </h3>
 
-                <p className="text-xs text-gray-400 mt-2">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
                   User-related events
                 </p>
               </div>
@@ -574,7 +527,7 @@ const AdminAuditLogs = () => {
                   {stats.productActions.toLocaleString()}
                 </h3>
 
-                <p className="text-xs text-gray-400 mt-2">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
                   Product-related events
                 </p>
               </div>
@@ -596,7 +549,7 @@ const AdminAuditLogs = () => {
                   {stats.orderActions.toLocaleString()}
                 </h3>
 
-                <p className="text-xs text-gray-400 mt-2">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
                   Order-related events
                 </p>
               </div>
@@ -614,9 +567,9 @@ const AdminAuditLogs = () => {
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
 
             <div className="flex-1 relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 dark:text-gray-400" />
 
-              <input
+              <input aria-label="Search administrator, action, target, details or IP..."
                 type="text"
                 placeholder="Search administrator, action, target, details or IP..."
                 value={searchTerm}
@@ -627,7 +580,7 @@ const AdminAuditLogs = () => {
               {searchTerm && (
                 <button
                   onClick={() => setSearchTerm('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white"
                   aria-label="Clear search"
                 >
                   <X className="h-4 w-4" />
@@ -636,9 +589,9 @@ const AdminAuditLogs = () => {
             </div>
 
             <div className="relative lg:w-56">
-              <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+              <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400 pointer-events-none" />
 
-              <select
+              <select aria-label="Choose an option"
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
                 className="appearance-none w-full pl-10 pr-10 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 cursor-pointer"
@@ -650,7 +603,7 @@ const AdminAuditLogs = () => {
                 <option value="admin">Admin Actions</option>
               </select>
 
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400 pointer-events-none" />
             </div>
           </div>
 
@@ -663,7 +616,7 @@ const AdminAuditLogs = () => {
               </span>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-gray-400">
+            <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
               <span className="w-2 h-2 rounded-full bg-green-500" />
               Audit monitoring
             </div>
@@ -689,7 +642,7 @@ const AdminAuditLogs = () => {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="w-full min-w-[1050px]">
 
               <thead>
@@ -728,7 +681,8 @@ const AdminAuditLogs = () => {
 
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
 
-                {filteredLogs.map((log, index) => {
+                {range.top > 0 && <tr aria-hidden="true"><td colSpan={7} style={{ height: range.top }} /></tr>}
+                {filteredLogs.slice(range.start, range.end).map((log, index) => {
                   const adminName = getAdminName(log);
                   const action = log?.action || 'Unknown action';
                   const ActionIcon = getActionIcon(action);
@@ -753,7 +707,7 @@ const AdminAuditLogs = () => {
                               {dateTime.date}
                             </p>
 
-                            <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1">
                               <Clock className="h-3 w-3" />
                               {dateTime.time}
                             </p>
@@ -775,7 +729,7 @@ const AdminAuditLogs = () => {
                             </p>
 
                             {log?.admin_email && (
-                              <p className="text-xs text-gray-400 truncate max-w-[160px] mt-1">
+                              <p className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[160px] mt-1">
                                 {log.admin_email}
                               </p>
                             )}
@@ -801,7 +755,7 @@ const AdminAuditLogs = () => {
                             {log?.target_type?.replace(/[_-]/g, ' ') || 'System'}
                           </p>
 
-                          <p className="text-xs text-gray-400 mt-1 break-all max-w-[160px]">
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 break-all max-w-[160px]">
                             {log?.target_id
                               ? `ID: ${log.target_id}`
                               : 'No target ID'}
@@ -822,14 +776,14 @@ const AdminAuditLogs = () => {
                       {/* IP ADDRESS */}
                       <td className="py-4 px-5">
                         <div className="flex items-center gap-2 text-xs font-mono text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                          <Globe className="h-3.5 w-3.5 text-gray-400" />
+                          <Globe className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                           {log?.ip_address || '-'}
                         </div>
                       </td>
 
                       {/* VIEW */}
                       <td className="py-4 px-5 text-center">
-                        <button
+                        <button aria-label="View"
                           onClick={() => setSelectedLog(log)}
                           title="View audit details"
                           className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-gray-500 dark:text-gray-400 hover:text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-500/10 transition"
@@ -841,6 +795,7 @@ const AdminAuditLogs = () => {
                     </tr>
                   );
                 })}
+                {range.bottom > 0 && <tr aria-hidden="true"><td colSpan={7} style={{ height: range.bottom }} /></tr>}
 
               </tbody>
             </table>
@@ -851,9 +806,9 @@ const AdminAuditLogs = () => {
             <div className="py-16 px-6 text-center">
               <div className="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center mx-auto mb-4">
                 {searchTerm ? (
-                  <Search className="h-7 w-7 text-gray-400" />
+                  <Search className="h-7 w-7 text-gray-500 dark:text-gray-400" />
                 ) : (
-                  <FileText className="h-7 w-7 text-gray-400" />
+                  <FileText className="h-7 w-7 text-gray-500 dark:text-gray-400" />
                 )}
               </div>
 
@@ -881,12 +836,12 @@ const AdminAuditLogs = () => {
           {/* TABLE FOOTER */}
           {filteredLogs.length > 0 && (
             <div className="px-5 py-4 border-t border-gray-100 dark:border-gray-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 Displaying {filteredLogs.length} audit records
               </p>
 
-              <p className="text-xs text-gray-400">
-                Nexoleolite Administration System
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                NexoLeolite Administration System
               </p>
             </div>
           )}
@@ -960,14 +915,14 @@ const AdminAuditLogs = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-b border-gray-100 dark:border-gray-700">
                       <div>
-                        <p className="text-xs text-gray-400 mb-1">Date</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Date</p>
                         <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
                           {getDateTime(selectedLog?.created_at).date}
                         </p>
                       </div>
 
                       <div>
-                        <p className="text-xs text-gray-400 mb-1">Time</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Time</p>
                         <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
                           {getDateTime(selectedLog?.created_at).time}
                         </p>
@@ -976,14 +931,14 @@ const AdminAuditLogs = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-b border-gray-100 dark:border-gray-700">
                       <div>
-                        <p className="text-xs text-gray-400 mb-1">Target Type</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Target Type</p>
                         <p className="text-sm font-medium text-gray-800 dark:text-gray-200 capitalize">
                           {selectedLog?.target_type || 'System'}
                         </p>
                       </div>
 
                       <div>
-                        <p className="text-xs text-gray-400 mb-1">Target ID</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Target ID</p>
                         <p className="text-sm font-mono text-gray-800 dark:text-gray-200 break-all">
                           {selectedLog?.target_id || '-'}
                         </p>
@@ -991,7 +946,7 @@ const AdminAuditLogs = () => {
                     </div>
 
                     <div className="py-4">
-                      <p className="text-xs text-gray-400 mb-1">IP Address</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">IP Address</p>
                       <p className="text-sm font-mono text-gray-800 dark:text-gray-200">
                         {selectedLog?.ip_address || '-'}
                       </p>
@@ -1014,7 +969,7 @@ const AdminAuditLogs = () => {
                 {/* RECORD ID */}
                 {selectedLog?.id && (
                   <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-900/50">
-                    <p className="text-xs text-gray-400 mb-1">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
                       Audit Record ID
                     </p>
 

@@ -1,3 +1,4 @@
+import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useState, useEffect } from 'react';
 import { 
   TrendingUp, 
@@ -58,11 +59,7 @@ const AdminAnalytics = () => {
   ];
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-orange"></div>
-      </div>
-    );
+    return <PageSkeleton />;
   }
 
   const maxMonthlyRevenue = Math.max(1, ...stats.monthlyRevenue.map((item) => Number(item.revenue) || 0));
@@ -117,7 +114,7 @@ const AdminAnalytics = () => {
       {/* Top Products */}
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-6">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Top Selling Products</h2>
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 dark:bg-gray-700">
               <tr>
