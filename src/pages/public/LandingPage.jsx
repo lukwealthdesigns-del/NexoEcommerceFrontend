@@ -1,4 +1,3 @@
-import Select from '../../components/ui/Select';
   
   
   
@@ -99,13 +98,18 @@ const LandingPage = () => {
   }, []);
 
   const [premiumSellers, setPremiumSellers] = useState([]);
+  const premiumSellersRef = useRef([]);
   const [premiumSellersLoading, setPremiumSellersLoading] = useState(true);
   const [premiumSellerProducts, setPremiumSellerProducts] = useState({});
+  const premiumSellerProductsRef = useRef({});
   const premiumCarouselRef = useRef(null);
   const premiumActiveIndexRef = useRef(0);
   const touchStartXRef = useRef(null);
   const [premiumActiveIndex, setPremiumActiveIndex] = useState(0);
   const [premiumCarouselPaused, setPremiumCarouselPaused] = useState(false);
+
+  useEffect(() => { premiumSellersRef.current = premiumSellers; }, [premiumSellers]);
+  useEffect(() => { premiumSellerProductsRef.current = premiumSellerProducts; }, [premiumSellerProducts]);
 
   const [sellerSearchQuery, setSellerSearchQuery] = useState('');
   const [sellerSearchResults, setSellerSearchResults] = useState([]);
@@ -839,6 +843,75 @@ const LandingPage = () => {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // Keep the landing-page seller carousel connected to the live award standings.
+  // Polling reorders the existing cards without interrupting their product strips.
+  useEffect(() => {
+    let cancelled = false;
+    const refreshAwardSellers = async () => {
+      try {
+        const { list } = await loadCompetitions();
+        const activeAward = list.find((competition) => competition.phase === 'live' || competition.phase === 'judging');
+        const completedAward = list.find((competition) => competition.phase === 'finalized' && competition.winners?.length);
+        const selectedAward = activeAward || completedAward;
+        if (!selectedAward) return; // Keep the existing seller highlights until there is a new award leaderboard.
+
+        const rows = await loadRanking(selectedAward);
+        if (!rows.length || cancelled) return;
+        const existing = new Map(premiumSellersRef.current.map((seller) => [
+          String(seller.id || seller.user_id || seller._id), seller,
+        ]));
+        const rankedSellers = await Promise.all(rows.slice(0, 50).map(async (row) => {
+          const key = String(row.user_id);
+          const cached = existing.get(key);
+          let profile = cached;
+          if (!profile) {
+            profile = await api.get(`/users/${encodeURIComponent(key)}`)
+              .then((response) => response.data)
+              .catch(() => ({ id: key, username: row.username }));
+          }
+          return {
+            ...profile,
+            ...row,
+            id: key,
+            user_id: key,
+            username: row.username || profile.username,
+            avatar_url: row.avatar_url || profile.avatar_url || profile.profile_picture || null,
+            score: row.score,
+            award_rank: row.rank,
+          };
+        }));
+        if (cancelled) return;
+        setPremiumSellers(rankedSellers);
+
+        // Load the product strip for newly promoted leaders once; subsequent
+        // ranking refreshes reuse the cached products instead of re-downloading.
+        const productResults = await Promise.allSettled(rankedSellers.slice(0, 10).map(async (seller) => {
+          const sellerId = String(seller.id || seller.user_id || seller._id || '');
+          if (!sellerId || Object.prototype.hasOwnProperty.call(premiumSellerProductsRef.current, sellerId)) return null;
+          const response = await usersService.getUserProducts(sellerId, { limit: 100, sort: 'newest' });
+          const products = Array.isArray(response) ? response
+            : Array.isArray(response?.products) ? response.products
+              : Array.isArray(response?.data) ? response.data
+                : Array.isArray(response?.data?.products) ? response.data.products : [];
+          return { sellerId, products: products.slice(0, 5) };
+        }));
+        const additions = {};
+        productResults.forEach((result) => {
+          if (result.status === 'fulfilled' && result.value) additions[result.value.sellerId] = result.value.products;
+        });
+        if (Object.keys(additions).length && !cancelled) {
+          setPremiumSellerProducts((previous) => ({ ...previous, ...additions }));
+        }
+      } catch (error) {
+        console.warn('Live award carousel refresh failed:', error);
+      }
+    };
+
+    refreshAwardSellers();
+    const timer = setInterval(refreshAwardSellers, 15000);
+    return () => { cancelled = true; clearInterval(timer); };
   }, []);
 
   const goToPremiumSeller = (requestedIndex) => {
@@ -1802,64 +1875,126 @@ const LandingPage = () => {
             </p>
 
             {/* PRODUCT SEARCH */}
-            <div className="max-w-3xl mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-2 flex flex-col md:flex-row gap-2">
-              <div className="flex-1 flex items-center px-4">
-                <Search className="h-5 w-5 text-gray-400 shrink-0" />
-                <input
-                  type="text"
-                  ref={searchInput}
-                  aria-label="Search products"
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                  onKeyDown={handleKeyPress}
-                  className="flex-1 min-w-0 px-3 py-3 outline-none bg-transparent text-gray-900 dark:text-white"
-                />
-              </div>
+            <div className="nexo-hero-search mx-auto w-full max-w-5xl rounded-2xl bg-white p-2 shadow-xl dark:bg-gray-800">
+              <div className="nexo-hero-search-grid">
+                <label className="nexo-hero-search-input flex min-w-0 items-center gap-2 rounded-xl px-3">
+                  <Search className="h-5 w-5 shrink-0 text-gray-400" aria-hidden="true" />
+                  <input
+                    type="search"
+                    ref={searchInput}
+                    aria-label="Search products"
+                    placeholder="Search for products..."
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    onKeyDown={handleKeyPress}
+                    autoComplete="off"
+                    className="min-w-0 w-full border-0 bg-transparent px-2 py-3 text-base text-gray-900 outline-none ring-0 placeholder:text-gray-400 focus:outline-none focus:ring-0 dark:text-white"
+                  />
+                </label>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 px-2 md:min-w-[390px]">
-                <Select
+                <select
                   value={selectedMainCategory}
                   onChange={(event) => {
                     setSelectedMainCategory(event.target.value);
                     setSelectedCategory('');
                     setSelectedSubcategory('');
                   }}
-                  className="min-w-0 rounded-lg px-3 py-3 outline-none bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                  className="nexo-hero-search-select"
                   aria-label="Main product category"
                 >
                   <option value="">All main categories</option>
                   {categoryTaxonomy.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
-                </Select>
-                <Select
+                </select>
+
+                <select
                   value={selectedCategory}
                   onChange={(event) => { setSelectedCategory(event.target.value); setSelectedSubcategory(''); }}
                   disabled={!selectedMainCategory}
-                  className="min-w-0 rounded-lg px-3 py-3 outline-none bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm disabled:opacity-50"
+                  className="nexo-hero-search-select"
                   aria-label="Product category"
                 >
                   <option value="">All categories</option>
                   {(categoryTaxonomy.find((item) => item.name === selectedMainCategory)?.categories || []).map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
-                </Select>
-                <Select
+                </select>
+
+                <select
                   value={selectedSubcategory}
                   onChange={(event) => setSelectedSubcategory(event.target.value)}
                   disabled={!selectedCategory}
-                  className="min-w-0 rounded-lg px-3 py-3 outline-none bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm disabled:opacity-50"
+                  className="nexo-hero-search-select"
                   aria-label="Product subcategory"
                 >
                   <option value="">All subcategories</option>
                   {(categoryTaxonomy.find((item) => item.name === selectedMainCategory)?.categories.find((item) => item.name === selectedCategory)?.subcategories || []).map((item) => <option key={item} value={item}>{item}</option>)}
-                </Select>
-              </div>
+                </select>
 
-              <button
-                type="button"
-                onClick={handleSearch}
-                className="bg-brand-orange text-white px-8 py-3 rounded-xl hover:bg-orange-600 transition font-medium flex items-center justify-center gap-2"
-              >
-                Search <ArrowRight className="h-4 w-4" />
-              </button>
+                <button
+                  type="button"
+                  onClick={handleSearch}
+                  className="nexo-hero-search-button inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-6 py-3 font-medium text-white transition hover:bg-orange-600"
+                >
+                  Search <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
+
+            <style>{`
+              .nexo-hero-search { box-sizing: border-box; }
+              .nexo-hero-search-grid {
+                display: grid;
+                grid-template-columns: minmax(220px, 1.45fr) repeat(3, minmax(0, 1fr)) auto;
+                gap: 8px;
+                align-items: stretch;
+                min-width: 0;
+              }
+              .nexo-hero-search-input,
+              .nexo-hero-search-select {
+                box-sizing: border-box;
+                min-width: 0;
+                width: 100%;
+                min-height: 48px;
+                border: 1px solid #e5e7eb;
+                border-radius: 12px;
+                background-color: #f9fafb;
+                color: #111827;
+              }
+              .nexo-hero-search-select {
+                appearance: auto;
+                -webkit-appearance: menulist;
+                padding: 0 30px 0 11px;
+                font-size: 16px;
+                line-height: 1.25;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+              }
+              .nexo-hero-search-select:disabled { opacity: .5; }
+              .nexo-hero-search-button { min-height: 48px; white-space: nowrap; }
+              .dark .nexo-hero-search-input,
+              .dark .nexo-hero-search-select {
+                border-color: #374151;
+                background-color: #374151;
+                color: #fff;
+              }
+              @media (max-width: 1279px) {
+                .nexo-hero-search-grid {
+                  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                }
+                .nexo-hero-search-input { grid-column: 1 / -1; }
+                .nexo-hero-search-button { grid-column: 1 / -1; width: 100%; }
+              }
+              @media (max-width: 639px) {
+                .nexo-hero-search { padding: 8px; border-radius: 18px; }
+                .nexo-hero-search-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+                .nexo-hero-search-input,
+                .nexo-hero-search-select { min-height: 48px; font-size: 16px; }
+                .nexo-hero-search-input { grid-column: 1 / -1; }
+                .nexo-hero-search-select:last-of-type { grid-column: 1 / -1; }
+                .nexo-hero-search-button { grid-column: 1 / -1; min-height: 50px; }
+              }
+              @media (prefers-reduced-motion: reduce) {
+                .nexo-hero-search-button { transition: none; }
+              }
+            `}</style>
 
             {/* HERO BUTTONS */}
             <div className="flex flex-col sm:flex-row justify-center gap-4 mt-10">
@@ -2502,13 +2637,18 @@ const LandingPage = () => {
                             {sellerTier.name} Seller
                           </span>
                           <span className="inline-flex items-center rounded-full px-3 py-1.5 text-xs sm:text-sm font-semibold" style={{ backgroundColor: sellerTier.soft, color: sellerTier.accent }}>
-                            RANK #{index + 1}
+                            RANK #{seller.award_rank || index + 1}
                           </span>
                         </div>
 
                         {/* SELLER PROFILE */}
                         <div className="mt-4 flex items-center gap-4 sm:gap-5">
-                          <div className="h-[88px] w-[88px] sm:h-[110px] sm:w-[110px] shrink-0 overflow-hidden rounded-[20px] border border-white/20 bg-gray-700 shadow-xl">
+                          <button
+                            type="button"
+                            onClick={() => openSellerProfile(seller)}
+                            aria-label={`View ${sellerName}'s profile`}
+                            className="h-[88px] w-[88px] sm:h-[110px] sm:w-[110px] shrink-0 overflow-hidden rounded-full border-2 border-white/25 bg-gray-700 shadow-xl focus:outline-none focus:ring-4 focus:ring-orange-400"
+                          >
                             {sellerAvatar ? (
                               <img
                                 src={sellerAvatar}
@@ -2517,11 +2657,11 @@ const LandingPage = () => {
                                 loading="lazy"
                               />
                             ) : (
-                              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-orange-500 to-amber-600 text-4xl font-extrabold text-white">
+                              <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-orange-500 to-amber-600 text-4xl font-extrabold text-white">
                                 {sellerName.charAt(0).toUpperCase()}
-                              </div>
+                              </span>
                             )}
-                          </div>
+                          </button>
 
                           <div className="min-w-0 flex-1">
                             <h3 className="truncate text-lg sm:text-xl font-bold text-white">
@@ -2555,10 +2695,10 @@ const LandingPage = () => {
 
                           <div>
                             <p className="text-2xl sm:text-3xl font-bold text-white capitalize">
-                              {sellerPlan}
+                              {seller.score !== undefined ? `${Number(seller.score).toFixed(1)} pts` : sellerPlan}
                             </p>
                             <p className="mt-2 text-sm sm:text-base text-gray-300">
-                              Membership
+                              {seller.score !== undefined ? 'Live award score' : 'Membership'}
                             </p>
                           </div>
                         </div>
@@ -2651,8 +2791,6 @@ const LandingPage = () => {
             </div>
           )}
 
-          {/* AwardArena owns the live podium and leaderboard. Keep it in the existing
-              landing-page position so the seller/product showcase design is preserved. */}
           <AwardArena />
 
           {/* PREMIUM PROMO */}
