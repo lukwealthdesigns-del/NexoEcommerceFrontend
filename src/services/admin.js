@@ -71,6 +71,13 @@ export const adminService = {
         0,
       page: response.data.page || 1,
       limit: response.data.limit || 20,
+      stats: response.data.stats || {
+        total_users: 0,
+        active_users: 0,
+        suspended_users: 0,
+        premium_users: 0,
+        verified_users: 0,
+      },
     };
   },
 

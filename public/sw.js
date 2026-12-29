@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'nexoleolite-offline-v2';
+const CACHE_NAME = 'nexoleolite-offline-v3';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

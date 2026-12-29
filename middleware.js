@@ -1,12 +1,10 @@
-/* Server rendering for the home, shop and product pages (Vercel Routing Middleware).
-   The HTML carries the real content and share tags; React takes over once it has loaded. */
-export const config = { matcher: ['/', '/shop', '/product/:id'] };
+/* Product-detail HTML preview for social crawlers. The homepage and shop are rendered by React. */
+export const config = { matcher: ['/product/:id'] };
 
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const naira = (value) => `₦${Number(value || 0).toLocaleString('en-NG')}`;
 const price = (p) => p.effective_price ?? p.price;
 
-const card = (p) => `<li><a href="/product/${encodeURIComponent(p.id)}">${escape(p.title)}</a> — <strong>${naira(price(p))}</strong></li>`;
 
 export async function content(path, apiUrl, get = fetch) {
   const read = async (route) => {
@@ -29,14 +27,7 @@ export async function content(path, apiUrl, get = fetch) {
       body: `<article><h1>${escape(p.title)}</h1><p><strong>${naira(price(p))}</strong></p>${image.startsWith('https://') ? `<img src="${escape(image)}" alt="${escape(p.title)}" width="360">` : ''}<p>${escape(p.description)}</p><p><a href="/shop">More products</a></p></article>`,
     };
   }
-  const products = await read('/products/?limit=24');
-  const home = path === '/';
-  const heading = home ? 'NexoLeolite: buy and sell in Nigeria' : 'Shop all products';
-  return {
-    title: home ? 'NexoLeolite - Buy and sell anything' : 'Shop - NexoLeolite',
-    description: 'Browse products from sellers across Nigeria.', image: '',
-    head: '', body: `<h1>${heading}</h1><ul>${products.map(card).join('')}</ul>`,
-  };
+  throw new Error('No server preview is configured for this route');
 }
 
 export function inject(shell, page, url) {

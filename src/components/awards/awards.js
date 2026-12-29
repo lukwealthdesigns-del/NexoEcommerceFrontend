@@ -12,7 +12,7 @@ export const loadCompetitions = async () => {
 export const loadRanking = async (competition) => {
   if (!competition || competition.phase === 'upcoming') return [];
   if (competition.winners.length) {
-    return competition.winners.map((w) => ({ rank: w.rank, user_id: w.user_id, username: w.username, score: w.score, prize: w.prize_title }));
+    return competition.winners.map((w) => ({ rank: w.rank, user_id: w.user_id, username: w.username, avatar_url: w.avatar_url, score: w.score, prize: w.prize_title }));
   }
   return (await api.get(`/awards/${competition.id}/leaderboard`)).data;
 };

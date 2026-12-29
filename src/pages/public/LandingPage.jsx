@@ -99,13 +99,18 @@ const LandingPage = () => {
   }, []);
 
   const [premiumSellers, setPremiumSellers] = useState([]);
+  const premiumSellersRef = useRef([]);
   const [premiumSellersLoading, setPremiumSellersLoading] = useState(true);
   const [premiumSellerProducts, setPremiumSellerProducts] = useState({});
+  const premiumSellerProductsRef = useRef({});
   const premiumCarouselRef = useRef(null);
   const premiumActiveIndexRef = useRef(0);
   const touchStartXRef = useRef(null);
   const [premiumActiveIndex, setPremiumActiveIndex] = useState(0);
   const [premiumCarouselPaused, setPremiumCarouselPaused] = useState(false);
+
+  useEffect(() => { premiumSellersRef.current = premiumSellers; }, [premiumSellers]);
+  useEffect(() => { premiumSellerProductsRef.current = premiumSellerProducts; }, [premiumSellerProducts]);
 
   const [sellerSearchQuery, setSellerSearchQuery] = useState('');
   const [sellerSearchResults, setSellerSearchResults] = useState([]);
@@ -839,6 +844,75 @@ const LandingPage = () => {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // Keep the landing-page seller carousel connected to the live award standings.
+  // Polling reorders the existing cards without interrupting their product strips.
+  useEffect(() => {
+    let cancelled = false;
+    const refreshAwardSellers = async () => {
+      try {
+        const { list } = await loadCompetitions();
+        const activeAward = list.find((competition) => competition.phase === 'live' || competition.phase === 'judging');
+        const completedAward = list.find((competition) => competition.phase === 'finalized' && competition.winners?.length);
+        const selectedAward = activeAward || completedAward;
+        if (!selectedAward) return; // Keep the existing seller highlights until there is a new award leaderboard.
+
+        const rows = await loadRanking(selectedAward);
+        if (!rows.length || cancelled) return;
+        const existing = new Map(premiumSellersRef.current.map((seller) => [
+          String(seller.id || seller.user_id || seller._id), seller,
+        ]));
+        const rankedSellers = await Promise.all(rows.slice(0, 50).map(async (row) => {
+          const key = String(row.user_id);
+          const cached = existing.get(key);
+          let profile = cached;
+          if (!profile) {
+            profile = await api.get(`/users/${encodeURIComponent(key)}`)
+              .then((response) => response.data)
+              .catch(() => ({ id: key, username: row.username }));
+          }
+          return {
+            ...profile,
+            ...row,
+            id: key,
+            user_id: key,
+            username: row.username || profile.username,
+            avatar_url: row.avatar_url || profile.avatar_url || profile.profile_picture || null,
+            score: row.score,
+            award_rank: row.rank,
+          };
+        }));
+        if (cancelled) return;
+        setPremiumSellers(rankedSellers);
+
+        // Load the product strip for newly promoted leaders once; subsequent
+        // ranking refreshes reuse the cached products instead of re-downloading.
+        const productResults = await Promise.allSettled(rankedSellers.slice(0, 10).map(async (seller) => {
+          const sellerId = String(seller.id || seller.user_id || seller._id || '');
+          if (!sellerId || Object.prototype.hasOwnProperty.call(premiumSellerProductsRef.current, sellerId)) return null;
+          const response = await usersService.getUserProducts(sellerId, { limit: 100, sort: 'newest' });
+          const products = Array.isArray(response) ? response
+            : Array.isArray(response?.products) ? response.products
+              : Array.isArray(response?.data) ? response.data
+                : Array.isArray(response?.data?.products) ? response.data.products : [];
+          return { sellerId, products: products.slice(0, 5) };
+        }));
+        const additions = {};
+        productResults.forEach((result) => {
+          if (result.status === 'fulfilled' && result.value) additions[result.value.sellerId] = result.value.products;
+        });
+        if (Object.keys(additions).length && !cancelled) {
+          setPremiumSellerProducts((previous) => ({ ...previous, ...additions }));
+        }
+      } catch (error) {
+        console.warn('Live award carousel refresh failed:', error);
+      }
+    };
+
+    refreshAwardSellers();
+    const timer = setInterval(refreshAwardSellers, 15000);
+    return () => { cancelled = true; clearInterval(timer); };
   }, []);
 
   const goToPremiumSeller = (requestedIndex) => {
@@ -2502,13 +2576,18 @@ const LandingPage = () => {
                             {sellerTier.name} Seller
                           </span>
                           <span className="inline-flex items-center rounded-full px-3 py-1.5 text-xs sm:text-sm font-semibold" style={{ backgroundColor: sellerTier.soft, color: sellerTier.accent }}>
-                            RANK #{index + 1}
+                            RANK #{seller.award_rank || index + 1}
                           </span>
                         </div>
 
                         {/* SELLER PROFILE */}
                         <div className="mt-4 flex items-center gap-4 sm:gap-5">
-                          <div className="h-[88px] w-[88px] sm:h-[110px] sm:w-[110px] shrink-0 overflow-hidden rounded-[20px] border border-white/20 bg-gray-700 shadow-xl">
+                          <button
+                            type="button"
+                            onClick={() => openSellerProfile(seller)}
+                            aria-label={`View ${sellerName}'s profile`}
+                            className="h-[88px] w-[88px] sm:h-[110px] sm:w-[110px] shrink-0 overflow-hidden rounded-full border-2 border-white/25 bg-gray-700 shadow-xl focus:outline-none focus:ring-4 focus:ring-orange-400"
+                          >
                             {sellerAvatar ? (
                               <img
                                 src={sellerAvatar}
@@ -2517,11 +2596,11 @@ const LandingPage = () => {
                                 loading="lazy"
                               />
                             ) : (
-                              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-orange-500 to-amber-600 text-4xl font-extrabold text-white">
+                              <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-orange-500 to-amber-600 text-4xl font-extrabold text-white">
                                 {sellerName.charAt(0).toUpperCase()}
-                              </div>
+                              </span>
                             )}
-                          </div>
+                          </button>
 
                           <div className="min-w-0 flex-1">
                             <h3 className="truncate text-lg sm:text-xl font-bold text-white">
@@ -2555,10 +2634,10 @@ const LandingPage = () => {
 
                           <div>
                             <p className="text-2xl sm:text-3xl font-bold text-white capitalize">
-                              {sellerPlan}
+                              {seller.score !== undefined ? `${Number(seller.score).toFixed(1)} pts` : sellerPlan}
                             </p>
                             <p className="mt-2 text-sm sm:text-base text-gray-300">
-                              Membership
+                              {seller.score !== undefined ? 'Live award score' : 'Membership'}
                             </p>
                           </div>
                         </div>

@@ -1,461 +1,98 @@
-
 import axios from 'axios';
 import { tokens } from '../lib/tokens';
 
-export const API_URL = (
-  import.meta.env.VITE_API_URL || 'http://localhost:8080'
-).replace(/\/$/, '');
-
+export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
 const NORMAL_TIMEOUT = 30000;
-const UPLOAD_TIMEOUT = 300000;
+const UPLOAD_TIMEOUT = 600000;
 
-const api = axios.create({
-  baseURL: API_URL,
-  timeout: NORMAL_TIMEOUT,
-  withCredentials: false,
-});
+const api = axios.create({ baseURL: API_URL, timeout: NORMAL_TIMEOUT, withCredentials: false });
 
-/* =========================================================
-   SESSION HELPERS
-========================================================= */
-
-const isBrowser = typeof window !== 'undefined';
-
-const getCurrentPath = () => {
-  return isBrowser ? window.location.pathname : '';
-};
-
-const isAuthRoute = () => {
-  return /^\/(signin|signup|login)(\/|$)/.test(getCurrentPath());
-};
-
-const isAuthEndpoint = (url = '') => {
-  try {
-    const pathname = new URL(url, API_URL).pathname;
-    return /^\/auth(?:\/|$)/.test(pathname);
-  } catch {
-    return /^\/auth(?:\/|$)/.test(url);
-  }
-};
-
-const redirectToLogin = () => {
-  if (!isBrowser || isAuthRoute()) return;
-
-  window.location.replace('/signin');
-};
-
-const expireSession = () => {
-  tokens.clear();
-  redirectToLogin();
-};
-
-/* =========================================================
-   GUEST CART SESSION
-========================================================= */
-
-let fallbackCartSession = null;
-
-const generateSessionId = () => {
-  if (
-    typeof crypto !== 'undefined' &&
-    typeof crypto.randomUUID === 'function'
-  ) {
-    return crypto.randomUUID();
-  }
-
-  if (
-    typeof crypto !== 'undefined' &&
-    typeof crypto.getRandomValues === 'function'
-  ) {
-    const bytes = new Uint8Array(16);
-    crypto.getRandomValues(bytes);
-
-    return Array.from(bytes)
-      .map((byte) => byte.toString(16).padStart(2, '0'))
-      .join('');
-  }
-
-  return (
-    Date.now().toString(36) +
-    Math.random().toString(36).slice(2)
-  );
-};
-
+/* Guests are identified by a random id sent as a header, so there is no cookie to forge cross-site. */
 const cartSession = () => {
-  if (!isBrowser) return null;
-
-  try {
-    let id = localStorage.getItem('cart_session');
-
-    if (!id) {
-      id = generateSessionId();
-      localStorage.setItem('cart_session', id);
-    }
-
-    return id;
-  } catch {
-    fallbackCartSession ||= generateSessionId();
-    return fallbackCartSession;
+  let id = localStorage.getItem('cart_session');
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem('cart_session', id);
   }
+  return id;
 };
 
-/* =========================================================
-   TOKEN REFRESH MANAGEMENT
-========================================================= */
-
-/*
-  Access tokens are held in memory.
-
-  Refresh tokens are expected to be stored in secure,
-  HTTP-only cookies by the backend.
-
-  Multiple requests within this application share
-  one refresh operation.
-
-  navigator.locks coordinates refresh operations
-  between tabs when supported by the browser.
-*/
-
+/* Refresh tokens rotate, so parallel requests (and other tabs) must not refresh twice at once. */
 let refreshing = null;
-
 export const refresh = () => {
-  if (refreshing) return refreshing;
-
-  const performRefresh = async () => {
-    try {
-      const { data } = await axios.post(
-        `${API_URL}/auth/refresh`,
-        null,
-        {
-          timeout: NORMAL_TIMEOUT,
-          withCredentials: true,
-          headers: {
-            'X-Requested-With': 'nexo',
-          },
-        }
-      );
-
-      if (!data?.access_token) {
-        throw new Error(
-          'The refresh endpoint did not return an access token.'
-        );
-      }
-
-      tokens.set(data.access_token);
-
-      return data.access_token;
-
-    } catch (error) {
-      const status = error.response?.status;
-
-      /*
-        Only expire the session when the backend
-        explicitly rejects the refresh token.
-
-        Do NOT clear the session for:
-        - Network failures
-        - Timeouts
-        - Server errors
-        - Temporary connectivity problems
-      */
-
-      if (status === 401 || status === 403) {
-        expireSession();
-      }
-
+  const run = () => axios
+    .post(`${API_URL}/auth/refresh`, null, {
+      timeout: NORMAL_TIMEOUT, withCredentials: true, headers: { 'X-Requested-With': 'nexo' },
+    })
+    .then(({ data }) => tokens.set(data.access_token))
+    .catch((error) => {
+      if ([401, 403].includes(error.response?.status)) tokens.clear();
       throw error;
-    }
-  };
-
-  const runRefresh = async () => {
-    /*
-      Use the browser lock when available.
-
-      This helps prevent simultaneous refresh-token
-      rotation across multiple tabs.
-    */
-
-    if (
-      typeof navigator !== 'undefined' &&
-      navigator.locks &&
-      typeof navigator.locks.request === 'function'
-    ) {
-      return navigator.locks.request(
-        'nexo-auth-refresh',
-        performRefresh
-      );
-    }
-
-    return performRefresh();
-  };
-
-  refreshing = runRefresh().finally(() => {
-    refreshing = null;
-  });
-
+    });
+  refreshing ||= (navigator.locks ? navigator.locks.request('nexo-refresh', run) : run())
+    .finally(() => { refreshing = null; });
   return refreshing;
 };
 
-/* =========================================================
-   REQUEST INTERCEPTOR
-========================================================= */
+api.interceptors.request.use(async (config) => {
+  if (config.data instanceof FormData) {
+    config.timeout = UPLOAD_TIMEOUT;
+    delete config.headers['Content-Type'];
+  }
+  const isAuthCall = (config.url || '').startsWith('/auth/');
+  /* After a page reload the access token is gone from memory: get a new one first. */
+  if (!tokens.get() && tokens.hasSession() && !isAuthCall) await refresh().catch(() => {});
+  if (tokens.get()) config.headers.Authorization = `Bearer ${tokens.get()}`;
+  if (isAuthCall) {
+    config.withCredentials = true;
+    config.headers['X-Requested-With'] = 'nexo';
+  }
+  if (config.url?.startsWith('/cart')) config.headers['X-Cart-Session'] = cartSession();
+  return config;
+});
 
-api.interceptors.request.use(
-  async (config) => {
-    config.headers = config.headers || {};
-
-    const isAuthCall = isAuthEndpoint(config.url || '');
-
-    /*
-      Upload requests receive a longer timeout.
-    */
-
-    if (
-      typeof FormData !== 'undefined' &&
-      config.data instanceof FormData
-    ) {
-      config.timeout = UPLOAD_TIMEOUT;
-
-      if (typeof config.headers.delete === 'function') {
-        config.headers.delete('Content-Type');
-      } else {
-        delete config.headers['Content-Type'];
-      }
-    }
-
-    /*
-      Authentication endpoints must send cookies.
-
-      Other API requests retain the existing
-      withCredentials:false behavior.
-    */
-
-    if (isAuthCall) {
-      config.withCredentials = true;
-
-      config.headers['X-Requested-With'] = 'nexo';
-    }
-
-    /*
-      Restore the session after a page reload.
-
-      If the access token is missing but the user
-      still has a session, refresh before continuing
-      with the protected API request.
-
-      Do not silently continue without authentication
-      when session restoration fails.
-    */
-
-    if (
-      !tokens.get() &&
-      tokens.hasSession() &&
-      !isAuthCall
-    ) {
-      await refresh();
-    }
-
-    /*
-      Attach the latest access token.
-    */
-
-    const accessToken = tokens.get();
-
-    if (accessToken) {
-      config.headers.Authorization = `Bearer ${accessToken}`;
-    }
-
-    /*
-      Attach the guest cart session identifier.
-    */
-
-    if (config.url?.startsWith('/cart')) {
-      const sessionId = cartSession();
-
-      if (sessionId) {
-        config.headers['X-Cart-Session'] = sessionId;
-      }
-    }
-
-    return config;
-  },
-
-  (error) => Promise.reject(error)
-);
-
-/* =========================================================
-   GET REQUEST DEDUPLICATION
-========================================================= */
-
+/* Identical GETs that are already in flight share one request. */
 const inFlight = new Map();
-
-const originalGet = api.get.bind(api);
-
+const send = api.get.bind(api);
 api.get = (url, config = {}) => {
-  if (config.signal || config.responseType) {
-    return originalGet(url, config);
-  }
-
-  const key = [
-    url,
-    JSON.stringify(config.params || {}),
-    tokens.get() || '',
-  ].join('|');
-
-  if (!inFlight.has(key)) {
-    const request = originalGet(url, config).finally(() => {
-      inFlight.delete(key);
-    });
-
-    inFlight.set(key, request);
-  }
-
+  if (config.signal || config.responseType) return send(url, config);
+  const key = `${url}|${JSON.stringify(config.params || {})}|${tokens.get() || ''}`;
+  if (!inFlight.has(key)) inFlight.set(key, send(url, config).finally(() => inFlight.delete(key)));
   return inFlight.get(key);
 };
 
-/* =========================================================
-   RESPONSE INTERCEPTOR
-========================================================= */
+api.interceptors.response.use(undefined, async (error) => {
+  const request = error.config;
+  if (!request) return Promise.reject(error);
 
-api.interceptors.response.use(
-  (response) => response,
-
-  async (error) => {
-    const request = error.config;
-
-    if (!request) {
-      return Promise.reject(error);
-    }
-
-    const method = request.method?.toLowerCase();
-
-    const status = error.response?.status;
-
-    /*
-      Retry temporary GET failures.
-
-      Maximum: 2 retries.
-
-      Do not retry cancelled requests.
-    */
-
-    const transient =
-      !error.response ||
-      [502, 503, 504].includes(status);
-
-    if (
-      method === 'get' &&
-      transient &&
-      !axios.isCancel(error) &&
-      (request._retries || 0) < 2
-    ) {
-      request._retries = (request._retries || 0) + 1;
-
-      await new Promise((resolve) => {
-        setTimeout(
-          resolve,
-          1000 * request._retries
-        );
-      });
-
-      return api.request(request);
-    }
-
-    /*
-      Do not attempt refresh for authentication
-      endpoints themselves.
-
-      Login, signup, refresh, logout and Google OAuth
-      have their own authentication flows.
-    */
-
-    const isAuthCall = isAuthEndpoint(request.url || '');
-
-    /*
-      Handle expired access tokens.
-
-      Attempt one refresh and retry the original
-      request using the new access token.
-    */
-
-    if (
-      status === 401 &&
-      !request._retried &&
-      !isAuthCall &&
-      tokens.hasSession()
-    ) {
-      request._retried = true;
-
-      try {
-        await refresh();
-
-        /*
-          Attach the newly refreshed access token.
-        */
-
-        const accessToken = tokens.get();
-
-        if (accessToken) {
-          request.headers = request.headers || {};
-
-          request.headers.Authorization =
-            `Bearer ${accessToken}`;
-        }
-
-        return api.request(request);
-
-      } catch (refreshError) {
-        /*
-          A 401/403 from the refresh endpoint has
-          already expired the session in refresh().
-
-          Network errors and server errors must not
-          automatically log the user out.
-        */
-
-        return Promise.reject(refreshError);
-      }
-    }
-
-    return Promise.reject(error);
+  const method = request.method?.toLowerCase();
+  const transient = !error.response || [502, 503, 504].includes(error.response.status);
+  if (method === 'get' && transient && !axios.isCancel(error) && (request._retries || 0) < 2) {
+    request._retries = (request._retries || 0) + 1;
+    await new Promise((resolve) => setTimeout(resolve, 1000 * request._retries));
+    return api.request(request);
   }
-);
 
-/* =========================================================
-   CENTRALIZED ERROR MESSAGES
-========================================================= */
+  const isAuthCall = /\/auth\/(login|refresh|logout|google)/.test(request.url || '');
+  if (error.response?.status === 401 && !request._retried && !isAuthCall && tokens.hasSession()) {
+    request._retried = true;
+    try {
+      await refresh();
+      return api.request(request);
+    } catch {
+      tokens.clear();
+      if (!/\/(signin|signup)/.test(window.location.pathname)) window.location.href = '/signin';
+    }
+  }
+  return Promise.reject(error);
+});
 
 export const getErrorMessage = (error) => {
   const detail = error.response?.data?.detail;
-
-  if (typeof detail === 'string') {
-    return detail;
-  }
-
-  if (Array.isArray(detail)) {
-    return detail
-      .map((item) => item.msg)
-      .filter(Boolean)
-      .join(', ');
-  }
-
-  if (error.code === 'ECONNABORTED') {
-    return 'The request took too long. Check your connection and try again.';
-  }
-
-  if (!error.response) {
-    return 'Unable to connect to the server. Check your internet connection and try again.';
-  }
-
-  return (
-    error.response?.data?.message ||
-    error.message ||
-    'Something went wrong. Please try again.'
-  );
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) return detail.map((item) => item.msg).join(', ');
+  if (error.code === 'ECONNABORTED') return 'The request took too long. Check your connection and try again.';
+  return error.response?.data?.message || error.message || 'Something went wrong. Please try again.';
 };
-
-/* =========================================================
-   EXPORT
-========================================================= */
 
 export default api;
