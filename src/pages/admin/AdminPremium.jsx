@@ -1,3 +1,4 @@
+import { alertDialog, confirmDialog } from '../../lib/dialog';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Crown,
@@ -64,7 +65,7 @@ export default function AdminPremium() {
       setStats(statsResult || {});
     } catch (error) {
       console.error("Premium loading error:", error);
-      window.alert(`Failed to load Premium data.\n\n${getErrorMessage(error)}`);
+      alertDialog(`Failed to load Premium data.\n\n${getErrorMessage(error)}`);
     } finally {
       setLoading(false);
     }
@@ -183,22 +184,22 @@ export default function AdminPremium() {
     const key = getPlanKey(editingPlan);
 
     if (!planForm.name.trim()) {
-      window.alert("Please enter a plan name.");
+      alertDialog("Please enter a plan name.");
       return;
     }
 
     if (Number(planForm.price) < 0) {
-      window.alert("Price cannot be negative.");
+      alertDialog("Price cannot be negative.");
       return;
     }
 
     if (Number(planForm.duration_days) <= 0) {
-      window.alert("Duration must be greater than 0.");
+      alertDialog("Duration must be greater than 0.");
       return;
     }
 
     if (Number(planForm.boost_multiplier) < 1) {
-      window.alert("Boost multiplier must be at least 1.");
+      alertDialog("Boost multiplier must be at least 1.");
       return;
     }
 
@@ -214,14 +215,14 @@ export default function AdminPremium() {
         is_active: Boolean(planForm.is_active),
       });
 
-      window.alert("Premium plan updated successfully.");
+      alertDialog("Premium plan updated successfully.");
 
       closeEditModal();
       await loadData();
     } catch (error) {
       console.error("Update premium plan error:", error);
 
-      window.alert(
+      alertDialog(
         `Failed to update Premium plan.\n\n${getErrorMessage(error)}`
       );
     } finally {
@@ -272,34 +273,34 @@ export default function AdminPremium() {
     const key = planForm.plan_key.trim().toLowerCase();
 
     if (!key) {
-      window.alert("Please enter a plan key.");
+      alertDialog("Please enter a plan key.");
       return;
     }
 
     if (!/^[a-z0-9_-]+$/.test(key)) {
-      window.alert(
+      alertDialog(
         "Plan key can only contain lowercase letters, numbers, underscores and hyphens."
       );
       return;
     }
 
     if (!planForm.name.trim()) {
-      window.alert("Please enter a plan name.");
+      alertDialog("Please enter a plan name.");
       return;
     }
 
     if (Number(planForm.price) < 0) {
-      window.alert("Price cannot be negative.");
+      alertDialog("Price cannot be negative.");
       return;
     }
 
     if (Number(planForm.duration_days) <= 0) {
-      window.alert("Duration must be greater than 0.");
+      alertDialog("Duration must be greater than 0.");
       return;
     }
 
     if (Number(planForm.boost_multiplier) < 1) {
-      window.alert("Boost multiplier must be at least 1.");
+      alertDialog("Boost multiplier must be at least 1.");
       return;
     }
 
@@ -316,14 +317,14 @@ export default function AdminPremium() {
         is_active: Boolean(planForm.is_active),
       });
 
-      window.alert("Premium plan created successfully.");
+      alertDialog("Premium plan created successfully.");
 
       closeCreateModal();
       await loadData();
     } catch (error) {
       console.error("Create premium plan error:", error);
 
-      window.alert(
+      alertDialog(
         `Failed to create Premium plan.\n\n${getErrorMessage(error)}`
       );
     } finally {
@@ -337,13 +338,13 @@ export default function AdminPremium() {
     if (!key) return;
 
     if (BUILT_IN_PLANS.includes(key.toLowerCase())) {
-      window.alert(
+      alertDialog(
         "Basic, Standard and Pro are built-in Premium plans and cannot be deleted."
       );
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await confirmDialog(
       `Are you sure you want to delete the "${plan?.name || key}" Premium plan?`
     );
 
@@ -354,13 +355,13 @@ export default function AdminPremium() {
 
       await adminService.deletePremiumPlan(key);
 
-      window.alert("Premium plan deleted successfully.");
+      alertDialog("Premium plan deleted successfully.");
 
       await loadData();
     } catch (error) {
       console.error("Delete premium plan error:", error);
 
-      window.alert(
+      alertDialog(
         `Failed to delete Premium plan.\n\n${getErrorMessage(error)}`
       );
     } finally {
@@ -375,11 +376,11 @@ export default function AdminPremium() {
       subscription?.subscriptionId;
 
     if (!id) {
-      window.alert("Subscription ID was not found.");
+      alertDialog("Subscription ID was not found.");
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await confirmDialog(
       "Are you sure you want to deactivate this Premium subscription?"
     );
 
@@ -390,13 +391,13 @@ export default function AdminPremium() {
 
       await adminService.deactivatePremium(id);
 
-      window.alert("Premium subscription deactivated.");
+      alertDialog("Premium subscription deactivated.");
 
       await loadData();
     } catch (error) {
       console.error("Deactivate subscription error:", error);
 
-      window.alert(
+      alertDialog(
         `Failed to deactivate subscription.\n\n${getErrorMessage(error)}`
       );
     } finally {

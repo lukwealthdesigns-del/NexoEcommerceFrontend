@@ -1,3 +1,5 @@
+import Select from '../../components/ui/Select';
+import { promptDialog, confirmDialog } from '../../lib/dialog';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import api, { getErrorMessage } from '../../services/api';
@@ -12,7 +14,7 @@ const TABS = [['payouts', 'Payouts', 'finance'], ['returns', 'Returns', 'orders'
 const act = async (request, reload) => {
   try { await request(); toast.success('Saved'); reload(); } catch (error) { toast.error(getErrorMessage(error)); }
 };
-const ask = (label) => window.prompt(label)?.trim();
+const ask = async (label) => (await promptDialog(label))?.trim();
 
 function useList(url) {
   const [data, setData] = useState(null);
@@ -26,14 +28,14 @@ const Empty = ({ list }) => (list === null ? <p>Loading…</p> : list.length ===
 function Payouts() {
   const [data, load] = useList('/admin/payouts');
   const list = data?.payouts ?? null;
-  const decide = (p, status) => { const note = ask('Bank reference or reason'); if (note) act(() => api.put(`/admin/payouts/${p.id}`, { status, note }), load); };
+  const decide = async (p, status) => { const note = await ask('Bank reference or reason'); if (note) act(() => api.put(`/admin/payouts/${p.id}`, { status, note }), load); };
   return (<><Empty list={list} />{list?.map((p) => (
     <div key={p.id} className={card}>
       <p><strong>{naira(p.amount)}</strong> · {p.seller} · {p.status} · {when(p.created_at)}</p>
       <p className="text-sm">{p.bank_details?.bank_name} {p.bank_details?.account_number} {p.bank_details?.account_name}</p>
       {['pending', 'processing'].includes(p.status) && <div className="flex gap-2 mt-2">
         {p.status === 'pending' && p.bank_details?.bank_code && <button type="button" className={button}
-          onClick={() => window.confirm(`Send ${naira(p.amount)} from your Paystack balance now?`) && act(() => api.post(`/admin/payouts/${p.id}/send`), load)}>Send with Paystack</button>}
+          onClick={async () => await confirmDialog(`Send ${naira(p.amount)} from your Paystack balance now?`) && act(() => api.post(`/admin/payouts/${p.id}/send`), load)}>Send with Paystack</button>}
         <button type="button" className={ghost} onClick={() => decide(p, 'completed')}>Mark as paid manually</button>
         <button type="button" className={ghost} onClick={() => decide(p, 'failed')}>Reject</button></div>}
     </div>))}</>);
@@ -42,7 +44,7 @@ function Payouts() {
 function Decisions({ url, render }) {
   const [list, load] = useList(url);
   const base = url.split('?')[0];
-  const decide = (item, approve) => { const note = ask('Note to the customer'); if (note) act(() => api.put(`${base}/${item.id}`, { approve, note }), load); };
+  const decide = async (item, approve) => { const note = await ask('Note to the customer'); if (note) act(() => api.put(`${base}/${item.id}`, { approve, note }), load); };
   return (<><Empty list={list} />{list?.map((item) => (
     <div key={item.id} className={card}>{render(item)}
       <div className="flex gap-2 mt-2">
@@ -74,9 +76,9 @@ function Delivery() {
         <form className={`${card} space-y-2`} onSubmit={(e) => { e.preventDefault(); act(() => api.post('/admin/shipping-zones', { ...zone, fee: Number(zone.fee) }), () => { setZone({ name: '', states: [], fee: '' }); loadZones(); }); }}>
           <h2 className="font-semibold">Delivery zones</h2>
           <input className={input} required placeholder="Zone name" aria-label="Zone name" value={zone.name} onChange={(e) => setZone({ ...zone, name: e.target.value })} />
-          <select multiple required size={8} className={input} aria-label="States in this zone" value={zone.states} onChange={(e) => setZone({ ...zone, states: [...e.target.selectedOptions].map((o) => o.value) })}>
+          <Select multiple required size={8} className={input} aria-label="States in this zone" value={zone.states} onChange={(e) => setZone({ ...zone, states: [...e.target.selectedOptions].map((o) => o.value) })}>
             {STATES.map((s) => <option key={s}>{s}</option>)}
-          </select>
+          </Select>
           <input type="number" min="0" className={input} required placeholder="Fee (₦)" aria-label="Zone fee" value={zone.fee} onChange={(e) => setZone({ ...zone, fee: e.target.value })} />
           <button className={button}>Add zone</button>
         </form>
@@ -88,8 +90,8 @@ function Delivery() {
         <form className={`${card} space-y-2`} onSubmit={(e) => { e.preventDefault(); act(() => api.post('/admin/pickup-points', { ...point, fee: Number(point.fee) }), () => { setPoint({ name: '', address: '', state: '', lga: '', phone: '', fee: 0 }); loadPoints(); }); }}>
           <h2 className="font-semibold">Pickup points</h2>
           {['name', 'address', 'phone'].map((k) => <input key={k} className={input} required={k !== 'phone'} placeholder={k} aria-label={`Pickup ${k}`} value={point[k]} onChange={set(k)} />)}
-          <select className={input} required aria-label="State" value={point.state} onChange={set('state')}><option value="">State</option>{STATES.map((s) => <option key={s}>{s}</option>)}</select>
-          <select className={input} required aria-label="Local government" value={point.lga} onChange={set('lga')}><option value="">Local government</option>{(LGAS[point.state] || []).map((s) => <option key={s}>{s}</option>)}</select>
+          <Select className={input} required aria-label="State" value={point.state} onChange={set('state')}><option value="">State</option>{STATES.map((s) => <option key={s}>{s}</option>)}</Select>
+          <Select className={input} required aria-label="Local government" value={point.lga} onChange={set('lga')}><option value="">Local government</option>{(LGAS[point.state] || []).map((s) => <option key={s}>{s}</option>)}</Select>
           <input type="number" min="0" className={input} placeholder="Fee (₦)" aria-label="Pickup fee" value={point.fee} onChange={set('fee')} />
           <button className={button}>Add pickup point</button>
         </form>

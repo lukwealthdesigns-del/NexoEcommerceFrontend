@@ -1,32 +1,15 @@
-
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
-
   base: '/',
-
-  server: {
-    port: 5173,
-    host: true,
-  },
-
-  resolve: {
-    dedupe: ['react', 'react-dom'],
-  },
-
-  optimizeDeps: {
-    include: [
-      'react',
-      'react-dom',
-      'react-router-dom',
-      'zustand',
-    ],
-  },
-
+  server: { port: 5173, host: true },
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rollupOptions: {
+      output: isSsrBuild ? {} : { manualChunks: { vendor: ['react', 'react-dom', 'react-router-dom'] } },
+    },
   },
-});
+}));

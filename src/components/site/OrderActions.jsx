@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../lib/dialog';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import api, { getErrorMessage } from '../../services/api';
@@ -47,7 +48,7 @@ export default function OrderActions({ order, onChange }) {
           <span className="font-semibold">Move order to:</span>
           {next.map((status) => (
             <button type="button" key={status} className={ghost} disabled={busy}
-              onClick={() => (status !== 'cancelled' || window.confirm('Cancel and refund this order?')) && run(() => api.put(`/orders/${order.id}/status?status=${status}`), 'Order updated')}>
+              onClick={async () => (status !== 'cancelled' || await confirmDialog('Cancel and refund this order?')) && run(() => api.put(`/orders/${order.id}/status?status=${status}`), 'Order updated')}>
               {status.replace(/_/g, ' ')}
             </button>
           ))}
@@ -64,9 +65,9 @@ export default function OrderActions({ order, onChange }) {
       {order.return_request && <p>Return {order.return_request.status}. {order.return_request.resolution}</p>}
       <div className="flex flex-wrap gap-2">
         {order.can_confirm && <button type="button" className={button} disabled={busy}
-          onClick={() => window.confirm('Confirm you received this item?') && post('confirm')}>I received this item</button>}
+          onClick={async () => await confirmDialog('Confirm you received this item?') && post('confirm')}>I received this item</button>}
         {order.can_cancel && <button type="button" className={ghost} disabled={busy}
-          onClick={() => window.confirm('Cancel this order and get a refund?') && post('cancel')}>Cancel order</button>}
+          onClick={async () => await confirmDialog('Cancel this order and get a refund?') && post('cancel')}>Cancel order</button>}
         {order.can_return && <button type="button" className={ghost} aria-expanded={returning} onClick={() => setReturning(!returning)}>Request a return</button>}
       </div>
       {returning && (

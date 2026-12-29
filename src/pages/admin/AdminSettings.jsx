@@ -1,3 +1,4 @@
+import Select from '../../components/ui/Select';
 import PageSkeleton from '../../components/ui/PageSkeleton';
 import { Key } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
@@ -214,7 +215,7 @@ const AdminSettings = () => {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Currency Code
                       </label>
-                      <select aria-label="Currency Code"
+                      <Select aria-label="Currency Code"
                         value={settings.currency}
                         onChange={(e) => {
                           const symbols = { NGN: '₦', USD: '$', EUR: '€', GBP: '£' };
@@ -230,7 +231,7 @@ const AdminSettings = () => {
                         <option value="USD">US Dollar ($)</option>
                         <option value="EUR">Euro (€)</option>
                         <option value="GBP">British Pound (£)</option>
-                      </select>
+                      </Select>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -413,7 +414,7 @@ const AdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Encryption
                     </label>
-                    <select aria-label="Encryption"
+                    <Select aria-label="Encryption"
                       value={settings.smtp_encryption}
                       onChange={(e) => setSettings({ ...settings, smtp_encryption: e.target.value })}
                       className="input-field"
@@ -421,7 +422,7 @@ const AdminSettings = () => {
                       <option value="tls">TLS</option>
                       <option value="ssl">SSL</option>
                       <option value="none">None</option>
-                    </select>
+                    </Select>
                   </div>
                 </div>
               </div>

@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../lib/dialog';
 import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -475,7 +476,7 @@ const UserPremium = () => {
 
   const handleCancelSubscription =
     async () => {
-      const confirmed = window.confirm(
+      const confirmed = await confirmDialog(
         'Are you sure you want to cancel your premium subscription?'
       );
 

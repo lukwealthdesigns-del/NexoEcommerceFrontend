@@ -1,3 +1,4 @@
+import Select from '../ui/Select';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import api, { getErrorMessage } from '../../services/api';
@@ -30,10 +31,10 @@ export default function PayoutPanel() {
       <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); send(() => api.put('/orders/bank-details', bank)); }}>
         <p className="text-sm">{money.bank_details ? `Paying to ${money.bank_details.bank_name} ${money.bank_details.account_number}` : 'Add your bank account to withdraw.'}</p>
         {banks.length > 0 ? (
-          <select className={input} required aria-label="Bank" value={bank.bank_code || ''}
+          <Select className={input} required aria-label="Bank" value={bank.bank_code || ''}
             onChange={(e) => setBank({ ...bank, bank_code: e.target.value, bank_name: banks.find((x) => x.code === e.target.value)?.name || '' })}>
             <option value="">Choose your bank</option>{banks.map((x) => <option key={`${x.code}-${x.name}`} value={x.code}>{x.name}</option>)}
-          </select>
+          </Select>
         ) : <input className={input} placeholder="Bank name" aria-label="Bank name" required value={bank.bank_name} onChange={(e) => setBank({ ...bank, bank_name: e.target.value })} />}
         <input className={input} placeholder="Account number (10 digits)" aria-label="Account number" required inputMode="numeric" pattern="\d{10}" value={bank.account_number} onChange={(e) => setBank({ ...bank, account_number: e.target.value })} />
         <input className={input} placeholder="Account name (checked with the bank)" aria-label="Account name" required value={bank.account_name} onChange={(e) => setBank({ ...bank, account_name: e.target.value })} />

@@ -1,3 +1,4 @@
+import Select from '../ui/Select';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import api, { getErrorMessage } from '../../services/api';
@@ -32,7 +33,7 @@ export default function Reviews({ productId }) {
       {isAuthenticated && (
         <form onSubmit={submit} className="space-y-2 max-w-lg">
           <label className="block text-sm">Your rating
-            <select className={input} value={rating} onChange={(e) => setRating(Number(e.target.value))}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} stars</option>)}</select></label>
+            <Select className={input} value={rating} onChange={(e) => setRating(Number(e.target.value))}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} stars</option>)}</Select></label>
           <label className="block text-sm">Your review
             <textarea className={input} required minLength={5} maxLength={2000} value={content} onChange={(e) => setContent(e.target.value)} /></label>
           <button className={button}>Post review</button>

@@ -1,3 +1,4 @@
+import Select from '../../components/ui/Select';
       
       
 
@@ -159,7 +160,7 @@ const AdminNotifications = () => {
               >
                 Target Audience
               </label>
-              <select
+              <Select
                 id="notif-audience"
                 value={notificationType}
                 onChange={(e) => setNotificationType(e.target.value)}
@@ -169,7 +170,7 @@ const AdminNotifications = () => {
                 <option value="users">👤 Regular Users</option>
                 <option value="premium">👑 Premium Users</option>
                 <option value="sellers">📦 Sellers</option>
-              </select>
+              </Select>
               <p className="text-xs text-gray-500 mt-1">
                 This will be sent to {audience.short}
               </p>

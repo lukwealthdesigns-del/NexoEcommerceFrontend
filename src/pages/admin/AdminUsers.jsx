@@ -1,3 +1,5 @@
+import Select from '../../components/ui/Select';
+import { confirmDialog, promptDialog } from '../../lib/dialog';
 import PageSkeleton from '../../components/ui/PageSkeleton';
       
       
@@ -166,7 +168,7 @@ const AdminUsers = () => {
   };
 
   const handleUnsuspendUser = async (user) => {
-    if (!confirm(`Are you sure you want to unsuspend ${user.email}?`)) return;
+    if (!await confirmDialog(`Are you sure you want to unsuspend ${user.email}?`)) return;
 
     try {
       await adminService.unsuspendUser(user.id);
@@ -180,7 +182,7 @@ const AdminUsers = () => {
   };
 
   const handleDeleteUser = async (user) => {
-    if (!confirm(`⚠️ Are you sure you want to permanently delete ${user.email}?\n\nThis action cannot be undone!`)) return;
+    if (!await confirmDialog(`⚠️ Are you sure you want to permanently delete ${user.email}?\n\nThis action cannot be undone!`)) return;
 
     try {
       await adminService.deleteUser(user.id);
@@ -198,7 +200,7 @@ const AdminUsers = () => {
   };
 
   const handleResetPassword = async (user) => {
-    const newPassword = prompt(`Enter new password for ${user.email}:`);
+    const newPassword = await promptDialog(`Enter new password for ${user.email}:`);
 
     if (!newPassword || newPassword.length < 8) {
       toast.error('Password must be at least 8 characters');
@@ -251,7 +253,7 @@ const AdminUsers = () => {
   const handleRemovePremium = async () => {
     if (!selectedUser) return;
 
-    if (!confirm(`Remove premium from ${selectedUser.email}?`)) return;
+    if (!await confirmDialog(`Remove premium from ${selectedUser.email}?`)) return;
 
     try {
       await adminService.removePremium(selectedUser.id);
@@ -444,7 +446,7 @@ const AdminUsers = () => {
               />
             </div>
 
-            <select aria-label="Choose an option"
+            <Select aria-label="Choose an option"
               value={filter}
               onChange={(e) => {
                 setFilter(e.target.value);
@@ -457,7 +459,7 @@ const AdminUsers = () => {
               <option value="suspended">Suspended</option>
               <option value="unverified">Unverified</option>
               <option value="premium">Premium</option>
-            </select>
+            </Select>
 
             <button
               onClick={exportUsers}
@@ -869,7 +871,7 @@ const AdminUsers = () => {
                     No premium plans available. Create one from Premium Plan management first.
                   </p>
                 ) : (
-                  <select aria-label="Choose an option"
+                  <Select aria-label="Choose an option"
                     value={premiumPlan}
                     onChange={(e) => setPremiumPlan(e.target.value)}
                     className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
@@ -879,7 +881,7 @@ const AdminUsers = () => {
                         {plan.name} - {formatCurrency(plan.price)} ({plan.duration_days} days)
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
               </div>
             </div>

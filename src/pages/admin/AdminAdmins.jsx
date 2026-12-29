@@ -1,3 +1,5 @@
+import Select from '../../components/ui/Select';
+import { confirmDialog } from '../../lib/dialog';
 import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, UserCog, RefreshCw, Copy } from 'lucide-react';
@@ -91,7 +93,7 @@ const AdminAdmins = () => {
   };
 
   const handleDeleteAdmin = async (adminId, adminEmail) => {
-    if (!confirm(`Are you sure you want to delete ${adminEmail}?`)) return;
+    if (!await confirmDialog(`Are you sure you want to delete ${adminEmail}?`)) return;
     try {
       await adminService.deleteAdmin(adminId);
       toast.success('Admin deleted successfully');
@@ -264,13 +266,13 @@ const AdminAdmins = () => {
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Role</label>
-                <select aria-label="Role"
+                <Select aria-label="Role"
                   value={newAdmin.role}
                   onChange={(e) => setNewAdmin({ ...newAdmin, role: e.target.value })}
                   className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-brand-orange focus:outline-none dark:bg-gray-700 dark:border-gray-600"
                 >
                   {ROLE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
+                </Select>
               </div>
             </div>
             <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 mt-6">

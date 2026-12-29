@@ -1,5 +1,7 @@
+import SplashScreen from './components/common/SplashScreen';
+import DialogHost from './components/ui/DialogHost';
 import PageSkeleton from './components/ui/PageSkeleton';
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
@@ -24,6 +26,7 @@ const OrderConfirmation = lazy(() => import('./pages/public/OrderConfirmation'))
 const PublicProfilePage = lazy(() => import('./pages/public/PublicProfilePage'));
 
 const SignUp = lazy(() => import('./pages/auth/SignUp'));
+const GoogleCallback = lazy(() => import('./pages/auth/GoogleCallback'));
 const SignIn = lazy(() => import('./pages/auth/SignIn'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const VerifyResetOTP = lazy(() => import('./pages/auth/VerifyResetOTP'));
@@ -68,7 +71,6 @@ const PrivacySettings = lazy(() => import('./pages/legal/PrivacySettings'));
 const Unsubscribe = lazy(() => import('./pages/legal/PrivacySettings').then((m) => ({ default: m.Unsubscribe })));
 const AdminAwards = lazy(() => import('./pages/admin/AdminAwards'));
 const AdminOperations = lazy(() => import('./pages/admin/AdminOperations'));
-const ConsentGate = lazy(() => import('./components/site/ConsentGate'));
 const CookieBanner = lazy(() => import('./components/site/CookieBanner'));
 
 
@@ -84,11 +86,20 @@ function App() {
     }
   }, [darkMode]);
 
+  const [booting, setBooting] = useState(true);
   useEffect(() => {
-    fetchCurrentUser();
+    /* The opening screen stays long enough to be seen on the first visit of a session. */
+    const seen = sessionStorage.getItem('splash_seen');
+    const pause = new Promise((resolve) => setTimeout(resolve, seen ? 0 : 2200));
+    Promise.allSettled([fetchCurrentUser(), pause]).then(() => {
+      sessionStorage.setItem('splash_seen', '1');
+      setBooting(false);
+    });
   }, [fetchCurrentUser]);
 
 
+
+  if (booting) return <SplashScreen />;
 
   return (
     <>
@@ -166,6 +177,7 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-reset-otp" element={<VerifyResetOTP />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/google-callback" element={<GoogleCallback />} />
           <Route path="/verify-otp" element={<VerifyOTP />} />
         </Route>
 
@@ -327,9 +339,9 @@ function App() {
         />
       </Routes>
       </Suspense>
+      <DialogHost />
       <Suspense fallback={null}>
         <CookieBanner />
-        <ConsentGate />
       </Suspense>
 
       {/* ==========================================

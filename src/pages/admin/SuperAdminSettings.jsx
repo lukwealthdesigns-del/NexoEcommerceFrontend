@@ -1,3 +1,5 @@
+import Select from '../../components/ui/Select';
+import { confirmDialog } from '../../lib/dialog';
 import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useState, useEffect } from 'react';
 import { 
@@ -96,7 +98,7 @@ const SuperAdminSettings = () => {
   };
 
   const handleDeleteAdmin = async (adminId) => {
-    if (!confirm('Are you sure you want to delete this admin?')) return;
+    if (!await confirmDialog('Are you sure you want to delete this admin?')) return;
     
     setSaving(true);
     try {
@@ -226,7 +228,7 @@ const SuperAdminSettings = () => {
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Currency
                       </label>
-                      <select aria-label="Currency"
+                      <Select aria-label="Currency"
                         value={settings.currency}
                         onChange={(e) => setSettings({ ...settings, currency: e.target.value })}
                         className="input-field"
@@ -235,7 +237,7 @@ const SuperAdminSettings = () => {
                         <option value="USD">US Dollar ($)</option>
                         <option value="EUR">Euro (€)</option>
                         <option value="GBP">British Pound (£)</option>
-                      </select>
+                      </Select>
                     </div>
                     <p className="rounded-lg border border-gray-300 dark:border-gray-600 p-3 text-sm dark:text-gray-200">
                   Delivery fees, VAT and free delivery are set in <a className="underline" href="/admin/operations">Operations → Fees and delivery</a>.
@@ -364,10 +366,10 @@ const SuperAdminSettings = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Default User Role
                     </label>
-                    <select aria-label="Default User Role" className="input-field">
+                    <Select aria-label="Default User Role" className="input-field">
                       <option value="user">User</option>
                       <option value="seller">Seller</option>
-                    </select>
+                    </Select>
                   </div>
                   
                   <div>
@@ -541,14 +543,14 @@ const SuperAdminSettings = () => {
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Role
                 </label>
-                <select aria-label="Role"
+                <Select aria-label="Role"
                   value={newAdmin.role}
                   onChange={(e) => setNewAdmin({ ...newAdmin, role: e.target.value })}
                   className="input-field"
                 >
                   <option value="admin">Admin</option>
                   <option value="super_admin">Super Admin</option>
-                </select>
+                </Select>
               </div>
             </div>
             

@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../lib/dialog';
 import PageSkeleton from '../../components/ui/PageSkeleton';
                   
                   
@@ -42,7 +43,7 @@ const AdminReviews = () => {
   };
 
   const handleDeleteReview = async (reviewId) => {
-    if (!confirm('Are you sure you want to delete this review?')) return;
+    if (!await confirmDialog('Are you sure you want to delete this review?')) return;
     
     try {
       await adminService.deleteReview(reviewId);

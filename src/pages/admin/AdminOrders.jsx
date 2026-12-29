@@ -1,3 +1,5 @@
+import Select from '../../components/ui/Select';
+import { confirmDialog } from '../../lib/dialog';
 import { optimized } from '../../lib/media';
 import React, { useEffect, useMemo, useState } from 'react';
 
@@ -234,7 +236,7 @@ const AdminOrders = () => {
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await confirmDialog(
       `Process a real Paystack refund for ${
         order.order_number || order.id
       }?`
@@ -413,7 +415,7 @@ const AdminOrders = () => {
               />
             </div>
 
-            <select aria-label="Choose an option"
+            <Select aria-label="Choose an option"
               value={status}
               onChange={(event) => {
                 setPage(1);
@@ -432,7 +434,7 @@ const AdminOrders = () => {
                   {formatStatus(value)}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 
@@ -1134,7 +1136,7 @@ const AdminOrders = () => {
                       Order status
                     </label>
 
-                    <select aria-label="Order status"
+                    <Select aria-label="Order status"
                       disabled={savingId === selectedOrder.id}
                       value={selectedOrder.status || 'pending'}
                       onChange={(event) =>
@@ -1152,7 +1154,7 @@ const AdminOrders = () => {
                           {formatStatus(value)}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
 
                   <div className="mt-4 grid gap-3">

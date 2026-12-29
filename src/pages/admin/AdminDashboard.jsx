@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../lib/dialog';
 import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
@@ -79,7 +80,7 @@ const AdminDashboard = () => {
 
   const handleHomepageVideoDelete = async (video) => {
     const videoId = video.id || video.public_id;
-    if (!videoId || !window.confirm('Delete this homepage showcase video?')) return;
+    if (!videoId || !await confirmDialog('Delete this homepage showcase video?')) return;
     try {
       await adminService.deleteHomepageVideo(videoId);
       setHomepageVideos((current) => current.filter((item) => String(item.id || item.public_id) !== String(videoId)));

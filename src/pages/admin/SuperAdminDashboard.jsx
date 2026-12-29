@@ -1,3 +1,4 @@
+import Select from '../../components/ui/Select';
 import { optimized } from '../../lib/media';
 import PageSkeleton from '../../components/ui/PageSkeleton';
 import { API_URL } from '../../services/api';
@@ -614,14 +615,14 @@ const SuperAdminDashboard = () => {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Role</label>
-                <select aria-label="Role"
+                <Select aria-label="Role"
                   value={newAdmin.role}
                   onChange={(e) => setNewAdmin({ ...newAdmin, role: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-orange focus:border-brand-orange"
                 >
                   <option value="admin">Admin</option>
                   <option value="super_admin">Super Admin</option>
-                </select>
+                </Select>
               </div>
             </div>
             <div className="flex space-x-3 mt-6">

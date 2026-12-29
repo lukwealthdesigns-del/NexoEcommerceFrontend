@@ -1,3 +1,4 @@
+import Select from '../../components/ui/Select';
 import { optimized } from '../../lib/media';
 import { API_URL } from '../../services/api';
  
@@ -840,7 +841,7 @@ const ShopPage = () => {
                     Product Type
                   </label>
 
-                  <select aria-label="Product Type"
+                  <Select aria-label="Product Type"
                     value={productType}
                     onChange={(event) =>
                       setProductType(event.target.value)
@@ -852,31 +853,31 @@ const ShopPage = () => {
                     <option value="boosted">
                       Boosted Products Only
                     </option>
-                  </select>
+                  </Select>
                 </div>
 
                 <div>
                   <label className="mb-2 block text-sm text-gray-600 dark:text-gray-400">Main Category</label>
-                  <select aria-label="Main Category" value={filters.mainCategory} onChange={(event) => setFilters((p) => ({ ...p, mainCategory: event.target.value, category: '', subcategory: '' }))} className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white focus:border-brand-orange focus:outline-none transition-colors">
+                  <Select aria-label="Main Category" value={filters.mainCategory} onChange={(event) => setFilters((p) => ({ ...p, mainCategory: event.target.value, category: '', subcategory: '' }))} className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white focus:border-brand-orange focus:outline-none transition-colors">
                     <option value="">All main categories</option>
                     {mainCategoryNames.map((name) => <option key={name} value={name}>{name}</option>)}
-                  </select>
+                  </Select>
                 </div>
 
                 <div>
                   <label className="mb-2 block text-sm text-gray-600 dark:text-gray-400">Category</label>
-                  <select aria-label="Category" value={filters.category} disabled={!filters.mainCategory} onChange={(event) => setFilters((p) => ({ ...p, category: event.target.value, subcategory: '' }))} className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white focus:border-brand-orange focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 transition-colors">
+                  <Select aria-label="Category" value={filters.category} disabled={!filters.mainCategory} onChange={(event) => setFilters((p) => ({ ...p, category: event.target.value, subcategory: '' }))} className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white focus:border-brand-orange focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 transition-colors">
                     <option value="">All categories</option>
                     {Object.keys(selectedMain?.categories || {}).map((name) => <option key={name} value={name}>{name}</option>)}
-                  </select>
+                  </Select>
                 </div>
 
                 <div>
                   <label className="mb-2 block text-sm text-gray-600 dark:text-gray-400">Subcategory</label>
-                  <select aria-label="Subcategory" value={filters.subcategory} disabled={!filters.category} onChange={(event) => updateFilter('subcategory', event.target.value)} className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white focus:border-brand-orange focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 transition-colors">
+                  <Select aria-label="Subcategory" value={filters.subcategory} disabled={!filters.category} onChange={(event) => updateFilter('subcategory', event.target.value)} className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white focus:border-brand-orange focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 transition-colors">
                     <option value="">All subcategories</option>
                     {selectedCategorySubcategories.map((name) => <option key={name} value={name}>{name}</option>)}
-                  </select>
+                  </Select>
                 </div>
 
                 <div>
@@ -884,7 +885,7 @@ const ShopPage = () => {
                     Condition
                   </label>
 
-                  <select aria-label="Condition"
+                  <Select aria-label="Condition"
                     value={filters.condition}
                     onChange={(event) =>
                       updateFilter('condition', event.target.value)
@@ -899,7 +900,7 @@ const ShopPage = () => {
                         {condition.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 <div>
@@ -941,7 +942,7 @@ const ShopPage = () => {
                     Sort By
                   </label>
 
-                  <select aria-label="Sort By"
+                  <Select aria-label="Sort By"
                     value={filters.sort}
                     onChange={(event) =>
                       updateFilter('sort', event.target.value)
@@ -956,7 +957,7 @@ const ShopPage = () => {
                         {option.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
 

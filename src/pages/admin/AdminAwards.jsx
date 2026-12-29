@@ -1,3 +1,5 @@
+import Select from '../../components/ui/Select';
+import { promptDialog, confirmDialog } from '../../lib/dialog';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import api, { getErrorMessage } from '../../services/api';
@@ -35,8 +37,8 @@ function Entries({ competition }) {
                   onBlur={(e) => e.target.value !== '' && run(() => api.put(`/admin/competitions/entries/${row.entry_id}/scores`, { scores: { [c.key]: Number(e.target.value) } }), 'Points saved', load)} />
               </label>
             ))}</td>
-            <td>{competition.status === 'published' && <button type="button" className={ghost} onClick={() => {
-              const note = window.prompt('Reason for disqualification');
+            <td>{competition.status === 'published' && <button type="button" className={ghost} onClick={async () => {
+              const note = await promptDialog('Reason for disqualification');
               if (note) run(() => api.post(`/admin/competitions/entries/${row.entry_id}/disqualify`, { note }), 'Disqualified', load);
             }}>Disqualify</button>}</td>
           </tr>
@@ -78,7 +80,7 @@ export default function AdminAwards() {
       prizes: c.prizes, criteria: c.criteria.map((x) => ({ metric_id: x.metric_id, weight: x.weight })) });
     window.scrollTo(0, 0);
   };
-  const act = (c, path, message, question) => (!question || window.confirm(question)) && run(() => api.post(`/admin/competitions/${c.id}/${path}`), message, load);
+  const act = async (c, path, message, question) => (!question || await confirmDialog(question)) && run(() => api.post(`/admin/competitions/${c.id}/${path}`), message, load);
 
   return (
     <div className="space-y-6 dark:text-gray-100">
@@ -105,10 +107,10 @@ export default function AdminAwards() {
         <fieldset className="space-y-2"><legend className="font-medium">How winners are decided (measure and weight)</legend>
           {form.criteria.map((c, i) => (
             <div key={i} className="flex gap-2">
-              <select className={input} aria-label="Measure" required value={c.metric_id} onChange={(e) => row('criteria', i, 'metric_id', e.target.value)}>
+              <Select className={input} aria-label="Measure" required value={c.metric_id} onChange={(e) => row('criteria', i, 'metric_id', e.target.value)}>
                 <option value="">Choose a measure</option>
                 {meta.metrics.map((m) => <option key={m.id} value={m.id}>{m.name}{m.source === 'manual' ? ' (judged)' : ''}</option>)}
-              </select>
+              </Select>
               <input type="number" min="0.1" step="0.1" className={input} aria-label="Weight" value={c.weight} onChange={(e) => row('criteria', i, 'weight', e.target.value)} />
               {form.criteria.length > 1 && <button type="button" className={ghost} onClick={() => setForm({ ...form, criteria: form.criteria.filter((_, x) => x !== i) })}>Remove</button>}
             </div>
@@ -121,9 +123,9 @@ export default function AdminAwards() {
 
       <form className={`${card} flex flex-wrap gap-2 items-end`} onSubmit={(e) => { e.preventDefault(); run(() => api.post('/admin/award-metrics', metric), 'Measure added', () => { setMetric({ name: '', source: 'manual', description: '' }); load(); }); }}>
         <label className="flex-1">New measure name<input className={input} required minLength={3} value={metric.name} onChange={(e) => setMetric({ ...metric, name: e.target.value })} /></label>
-        <label>Based on<select className={input} value={metric.source} onChange={(e) => setMetric({ ...metric, source: e.target.value })}>
+        <label>Based on<Select className={input} value={metric.source} onChange={(e) => setMetric({ ...metric, source: e.target.value })}>
           {Object.entries(meta.sources).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select></label>
+        </Select></label>
         <button className={button}>Add measure</button>
       </form>
 
@@ -140,8 +142,8 @@ export default function AdminAwards() {
           </div>
           {c.winners.map((w) => (
             <p key={w.id}>{w.rank}. {w.username}: {w.prize_title} {naira(w.amount)}{' '}
-              {w.paid ? <strong>Paid</strong> : <button type="button" className={ghost} onClick={() => {
-                const note = window.prompt('Payment reference');
+              {w.paid ? <strong>Paid</strong> : <button type="button" className={ghost} onClick={async () => {
+                const note = await promptDialog('Payment reference');
                 if (note) run(() => api.post(`/admin/competitions/winners/${w.id}/paid`, { note }), 'Recorded', load);
               }}>Mark paid</button>}
             </p>

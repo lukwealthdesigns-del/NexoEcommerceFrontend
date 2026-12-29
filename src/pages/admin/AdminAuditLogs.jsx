@@ -1,3 +1,4 @@
+import Select from '../../components/ui/Select';
 import useRowWindow from '../../hooks/useRowWindow';
 import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
@@ -591,7 +592,7 @@ const AdminAuditLogs = () => {
             <div className="relative lg:w-56">
               <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400 pointer-events-none" />
 
-              <select aria-label="Choose an option"
+              <Select aria-label="Choose an option"
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
                 className="appearance-none w-full pl-10 pr-10 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 cursor-pointer"
@@ -601,7 +602,7 @@ const AdminAuditLogs = () => {
                 <option value="product">Product Actions</option>
                 <option value="order">Order Actions</option>
                 <option value="admin">Admin Actions</option>
-              </select>
+              </Select>
 
               <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400 pointer-events-none" />
             </div>

@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../lib/dialog';
 import { optimized } from '../../lib/media';
 import PageSkeleton from '../../components/ui/PageSkeleton';
 import { API_URL } from '../../services/api';
@@ -573,7 +574,7 @@ const UserMessages = () => {
   const handleDeleteConversation = async () => {
     if (!selectedConversation) return;
 
-    const confirmed = window.confirm(
+    const confirmed = await confirmDialog(
       `Delete conversation with ${getDisplayName(selectedConversation.other_user_id, selectedConversation.other_user_name)}? This cannot be undone.`
     );
 
@@ -599,7 +600,7 @@ const UserMessages = () => {
   const handleClearMessages = async () => {
     if (!selectedConversation) return;
 
-    const confirmed = window.confirm(
+    const confirmed = await confirmDialog(
       `Clear all messages with ${getDisplayName(selectedConversation.other_user_id, selectedConversation.other_user_name)}?`
     );
 
@@ -629,7 +630,7 @@ const UserMessages = () => {
   const handleDeleteMessage = async (message, index) => {
     if (String(message.id).startsWith('temp-')) return;
 
-    const confirmed = window.confirm('Delete this message?');
+    const confirmed = await confirmDialog('Delete this message?');
     if (!confirmed) return;
 
     const toastId = toast.loading('Deleting...');

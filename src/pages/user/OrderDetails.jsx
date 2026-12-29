@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../lib/dialog';
 import { optimized } from '../../lib/media';
 import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useEffect, useState } from 'react';
@@ -123,7 +124,7 @@ const OrderDetails = () => {
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await confirmDialog(
       'Are you sure you want to cancel this order?'
     );
 

@@ -1,3 +1,5 @@
+import Select from '../../components/ui/Select';
+import { confirmDialog } from '../../lib/dialog';
 import { optimized } from '../../lib/media';
 import VariantEditor from '../../components/site/VariantEditor';
 import VideoUpload from '../../components/site/VideoUpload';
@@ -133,9 +135,9 @@ const AdminProducts = () => {
     const next = !autoApprove;
     let approveExisting = false;
     if (next) {
-      if (!confirm('Turn ON auto-approve? New products will go live without your review.')) return;
+      if (!await confirmDialog('Turn ON auto-approve? New products will go live without your review.')) return;
       if (stats.pending > 0) {
-        approveExisting = confirm(
+        approveExisting = await confirmDialog(
           `You have ${stats.pending} pending product(s). Approve them all now too?\n\nOK = approve them, Cancel = leave them pending`
         );
       }
@@ -158,7 +160,7 @@ const AdminProducts = () => {
     }
   };
   const handleApproveProduct = async (product) => {
-    if (!confirm(`Approve "${product.title}"?`)) return;
+    if (!await confirmDialog(`Approve "${product.title}"?`)) return;
     try {
       await adminService.approveProduct(product.id);
       toast.success(`${product.title} has been approved`);
@@ -193,7 +195,7 @@ const AdminProducts = () => {
   };
   const handleDeleteProduct = async (product) => {
     if (!product) return;
-    if (!window.confirm(`Delete "${product.title}" permanently?`)) return;
+    if (!await confirmDialog(`Delete "${product.title}" permanently?`)) return;
     try {
       await adminService.deleteProduct(product.id);
       toast.success('Product deleted successfully');
@@ -366,7 +368,7 @@ const AdminProducts = () => {
               />
             </div>
             <div className="flex gap-3">
-              <select aria-label="Choose an option"
+              <Select aria-label="Choose an option"
                 value={filter}
                 onChange={(e) => {
                   const next = e.target.value;
@@ -380,7 +382,7 @@ const AdminProducts = () => {
                 <option value="approved">Approved</option>
                 <option value="rejected">Rejected</option>
                 <option value="all">All Products</option>
-              </select>
+              </Select>
               <button
                 onClick={() => { loadProducts(); loadStats(); }}
                 aria-label="Refresh"

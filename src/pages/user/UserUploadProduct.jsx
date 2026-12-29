@@ -1,3 +1,5 @@
+import VariantBuilder from '../../components/site/VariantBuilder';
+import Select from '../../components/ui/Select';
 import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -44,6 +46,17 @@ const UserUploadProduct = () => {
 
   const [condition, setCondition] = useState('new');
   const [stockQty, setStockQty] = useState(1);
+  const [variants, setVariants] = useState([]);
+  const hadVariants = useRef(false);
+  const variantStock = variants.reduce((sum, v) => sum + (Number(v.stock_qty) || 0), 0);
+
+  useEffect(() => {
+    if (!productId) return;
+    api.get(`/products/${productId}/variants`).then(({ data }) => {
+      hadVariants.current = data.length > 0;
+      setVariants(data.map((v) => ({ ...v, price: v.price ?? '' })));
+    }).catch(() => {});
+  }, [productId]);
   const [brand, setBrand] = useState('');
   const [images, setImages] = useState([]);
   const [video, setVideo] = useState(null);
@@ -382,7 +395,7 @@ const UserUploadProduct = () => {
     formData.append('subcategory', subcategory);
 
     formData.append('condition', condition);
-    formData.append('stock_qty', String(Number(stockQty)));
+    formData.append('stock_qty', String(variants.length ? variantStock : Number(stockQty)));
 
     formData.append('brand', brand.trim());
 
@@ -444,6 +457,13 @@ const UserUploadProduct = () => {
             },
           });
 
+      if (variants.length || hadVariants.current) {
+        const savedId = isEditMode ? productId : response?.product_id;
+        await api.put(`/products/${savedId}/variants`, {
+          variants: variants.map((v) => ({ id: v.id || null, sku: v.sku, name: v.name, stock_qty: Number(v.stock_qty) || 0, price: v.price === '' ? null : Number(v.price) })),
+        }).catch((error) => toast.error(`Product saved, but sizes and colours failed: ${getErrorMessage(error)}. Add them from My Listings.`));
+      }
+
       if (videoLater) {
         const savedId = isEditMode ? productId : response?.product_id;
         const media = new FormData();
@@ -473,6 +493,7 @@ const UserUploadProduct = () => {
         setCategoryError('');
         setCondition('new');
         setStockQty(1);
+        setVariants([]);
         setBrand('');
         setImages([]);
         setVideo(null);
@@ -680,7 +701,7 @@ const UserUploadProduct = () => {
                 1. Main Category
               </label>
 
-              <select
+              <Select
                 id="main-category"
                 ref={mainCategoryInputRef}
                 value={mainCategory}
@@ -700,7 +721,7 @@ const UserUploadProduct = () => {
                     {item}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             {/* Category */}
@@ -712,7 +733,7 @@ const UserUploadProduct = () => {
                 2. Category
               </label>
 
-              <select
+              <Select
                 id="product-category"
                 ref={categoryInputRef}
                 value={category}
@@ -737,7 +758,7 @@ const UserUploadProduct = () => {
                     {item}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             {/* Subcategory */}
@@ -749,7 +770,7 @@ const UserUploadProduct = () => {
                 3. Subcategory
               </label>
 
-              <select
+              <Select
                 id="product-subcategory"
                 ref={subcategoryInputRef}
                 value={subcategory}
@@ -777,7 +798,7 @@ const UserUploadProduct = () => {
                     {item}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             {categoryError && (
@@ -844,13 +865,16 @@ const UserUploadProduct = () => {
                 min="1"
                 step="1"
                 placeholder="Stock Quantity"
-                value={stockQty}
+                value={variants.length ? variantStock : stockQty}
+                readOnly={variants.length > 0}
                 onChange={(e) => setStockQty(e.target.value)}
                 className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-brand-orange"
                 required
               />
             </div>
           </div>
+
+          <VariantBuilder value={variants} onChange={setVariants} />
 
           {/* Brand */}
           <div>

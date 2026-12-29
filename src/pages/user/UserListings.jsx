@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../lib/dialog';
 import { optimized } from '../../lib/media';
 import PageSkeleton from '../../components/ui/PageSkeleton';
 import VariantEditor from '../../components/site/VariantEditor';
@@ -70,7 +71,7 @@ const UserListings = () => {
   };
 
   const handleDelete = async (productId) => {
-    if (!window.confirm('Are you sure you want to delete this product?')) return;
+    if (!await confirmDialog('Are you sure you want to delete this product?')) return;
 
     try {
       await productsService.deleteProduct(productId);

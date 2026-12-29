@@ -1,3 +1,4 @@
+import Select from '../../components/ui/Select';
 import PageSkeleton from '../../components/ui/PageSkeleton';
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -661,7 +662,7 @@ const AdminMessages = () => {
                     Auto-resume AI after
                   </label>
 
-                  <select
+                  <Select
                     id="ai-auto-resume"
                     value={aiAutoResumeMinutes}
                     onChange={e => changeAutoResumeMinutes(Number(e.target.value))}
@@ -675,7 +676,7 @@ const AdminMessages = () => {
                     <option value={60}>1 hour</option>
                     <option value={120}>2 hours</option>
                     <option value={480}>8 hours</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
             </div>

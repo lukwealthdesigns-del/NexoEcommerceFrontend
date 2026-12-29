@@ -1,3 +1,4 @@
+import Select from '../../components/ui/Select';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -131,10 +132,10 @@ export default function CheckoutPage() {
           )}
           {delivery === 'home' && saved.length > 0 && (
             <label className="block text-sm font-medium">Saved addresses
-              <select className={input} onChange={(e) => setAddress({ ...EMPTY, ...(saved.find((a) => a.id === e.target.value) || {}) })}>
+              <Select className={input} onChange={(e) => setAddress({ ...EMPTY, ...(saved.find((a) => a.id === e.target.value) || {}) })}>
                 {saved.map((a) => <option key={a.id} value={a.id}>{a.full_name}, {a.address_line1}, {a.city}</option>)}
                 <option value="">New address</option>
-              </select>
+              </Select>
             </label>
           )}
           {field('full_name', 'Full name', { autoComplete: 'name' })}
@@ -144,23 +145,23 @@ export default function CheckoutPage() {
               {field('address_line1', 'Street address', { autoComplete: 'street-address' })}
               <div className="grid sm:grid-cols-3 gap-3">
                 <label className="block text-sm font-medium">State
-                  <select className={input} required value={address.state} onChange={set('state')}>
+                  <Select className={input} required value={address.state} onChange={set('state')}>
                     <option value="">Choose</option>{STATES.map((s) => <option key={s}>{s}</option>)}
-                  </select></label>
+                  </Select></label>
                 <label className="block text-sm font-medium">Local government
-                  <select className={input} required value={address.lga || ''} onChange={set('lga')} disabled={!LGAS[address.state]}>
+                  <Select className={input} required value={address.lga || ''} onChange={set('lga')} disabled={!LGAS[address.state]}>
                     <option value="">Choose</option>{(LGAS[address.state] || []).map((s) => <option key={s}>{s}</option>)}
-                  </select></label>
+                  </Select></label>
                 {field('city', 'Town or city', { autoComplete: 'address-level2' })}
               </div>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />Save this address</label>
             </>
           ) : (
             <label className="block text-sm font-medium">Pickup point
-              <select className={input} required value={pointId} onChange={(e) => setPointId(e.target.value)}>
+              <Select className={input} required value={pointId} onChange={(e) => setPointId(e.target.value)}>
                 <option value="">Choose</option>
                 {points.map((p) => <option key={p.id} value={p.id}>{p.state}: {p.name}, {p.address} ({p.fee ? naira(p.fee) : 'free'})</option>)}
-              </select></label>
+              </Select></label>
           )}
           <label className="block text-sm font-medium">Note for the seller (optional)<textarea className={input} value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} /></label>
         </fieldset>

@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../lib/dialog';
 import { optimized } from '../../lib/media';
 import {
   getMediaUrl,
@@ -400,7 +401,7 @@ const ProductDetailPage = () => {
       return;
     }
 
-    if (!window.confirm('Are you sure you want to remove this promotion?')) {
+    if (!await confirmDialog('Are you sure you want to remove this promotion?')) {
       return;
     }
 
@@ -544,16 +545,21 @@ const ProductDetailPage = () => {
 
   const isPromotionActive = product?.is_promotion_active === true;
 
-  const regularPrice = Number(
+  const listRegular = Number(
     product?.regular_price ?? product?.price ?? 0
   );
 
-  const effectivePrice = Number(
+  const listEffective = Number(
     product?.effective_price ??
       product?.discounted_price ??
       product?.price ??
       0
   );
+
+  /* A chosen size or colour with its own price replaces the product price; a live promotion still applies. */
+  const ratio = isPromotionActive && listRegular > 0 ? listEffective / listRegular : 1;
+  const regularPrice = variant?.price || listRegular;
+  const effectivePrice = variant?.price ? variant.price * ratio : listEffective;
 
   const displayPrice = isPromotionActive
     ? effectivePrice

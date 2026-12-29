@@ -1,3 +1,4 @@
+import Select from '../../components/ui/Select';
 import { optimized } from '../../lib/media';
 import PageSkeleton from '../../components/ui/PageSkeleton';
       
@@ -197,7 +198,7 @@ const UserSales = () => {
                       </td>
                       <td className="py-4 px-6">
                         <div className="relative">
-                          <select aria-label="Choose an option"
+                          <Select aria-label="Choose an option"
                             value={sale.status}
                             onChange={(e) => handleUpdateStatus(sale.id, e.target.value)}
                             disabled={updatingStatus === sale.id}
@@ -208,7 +209,7 @@ const UserSales = () => {
                             <option value="shipped">Shipped</option>
                             <option value="delivered">Delivered</option>
                             <option value="cancelled">Cancelled</option>
-                          </select>
+                          </Select>
                           <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
                             {getStatusIcon(sale.status)}
                           </div>
