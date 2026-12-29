@@ -30,7 +30,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Search, MapPin, Star, TrendingUp, ChevronRight, ChevronLeft,
+  Search, MapPin, Star, TrendingUp, ChevronRight, ChevronLeft, ChevronDown,
   ShoppingBag, ArrowRight, Zap, Shield, Truck, Heart, Crown,
   Store, Users, X, Loader2,
 } from 'lucide-react';
@@ -57,6 +57,124 @@ const PREMIUM_SELLER_TIERS = [
   { name: 'Amethyst', accent: '#c4b5fd', soft: 'rgba(196,181,253,.16)', border: 'rgba(196,181,253,.8)', glow: 'rgba(139,92,246,.7)', banner: 'radial-gradient(ellipse at 82% 15%, rgba(139,92,246,.62), transparent 34%), linear-gradient(155deg,#0b0712 0%,#24143a 42%,#08050e 72%,#4b2875 100%)' },
   { name: 'Onyx', accent: '#e5e7eb', soft: 'rgba(229,231,235,.14)', border: 'rgba(107,114,128,.9)', glow: 'rgba(107,114,128,.65)', banner: 'radial-gradient(ellipse at 82% 15%, rgba(107,114,128,.62), transparent 34%), linear-gradient(155deg,#030303 0%,#171717 42%,#050505 72%,#383838 100%)' },
 ];
+
+
+const HeroCategoryDropdown = ({ value, options, onChange, placeholder, disabled = false, ariaLabel }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [filter, setFilter] = useState('');
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      if (rootRef.current && !rootRef.current.contains(event.target)) {
+        setIsOpen(false);
+        setFilter('');
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        setFilter('');
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  const filteredOptions = options.filter((option) =>
+    option.toLowerCase().includes(filter.trim().toLowerCase())
+  );
+
+  return (
+    <div ref={rootRef} className="relative min-w-0">
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        disabled={disabled}
+        onClick={() => {
+          setIsOpen((open) => !open);
+          setFilter('');
+        }}
+        className="flex min-h-[48px] w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-left text-[16px] text-gray-800 outline-none transition hover:border-orange-300 focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+      >
+        <span className="min-w-0 truncate">{value || placeholder}</span>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-gray-500 transition-transform dark:text-gray-300 ${isOpen ? 'rotate-180' : ''}`} />
+      </button>
+
+      {isOpen && !disabled && (
+        <div className="absolute left-0 top-[calc(100%+6px)] z-[80] w-full min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-gray-600 dark:bg-gray-800">
+          <div className="border-b border-gray-100 p-2 dark:border-gray-700">
+            <div className="flex items-center gap-2 rounded-lg bg-gray-50 px-2.5 dark:bg-gray-700">
+              <Search className="h-4 w-4 shrink-0 text-gray-400" />
+              <input
+                type="text"
+                value={filter}
+                onChange={(event) => setFilter(event.target.value)}
+                placeholder="Tap to search options..."
+                aria-label={`Filter ${ariaLabel.toLowerCase()} options`}
+                className="w-full min-w-0 bg-transparent py-2.5 text-[16px] text-gray-900 outline-none placeholder:text-gray-400 dark:text-white"
+              />
+              {filter && (
+                <button
+                  type="button"
+                  onClick={() => setFilter('')}
+                  aria-label="Clear option search"
+                  className="rounded p-1 text-gray-400 hover:text-gray-700 dark:hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div role="listbox" aria-label={ariaLabel} className="max-h-60 overflow-y-auto overscroll-contain p-1.5">
+            <button
+              type="button"
+              role="option"
+              aria-selected={!value}
+              onClick={() => {
+                onChange('');
+                setIsOpen(false);
+                setFilter('');
+              }}
+              className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-orange-50 dark:hover:bg-gray-700 ${!value ? 'bg-orange-50 font-semibold text-orange-700 dark:bg-orange-900/20 dark:text-orange-300' : 'text-gray-700 dark:text-gray-200'}`}
+            >
+              {placeholder}
+            </button>
+            {filteredOptions.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="option"
+                aria-selected={value === option}
+                onClick={() => {
+                  onChange(option);
+                  setIsOpen(false);
+                  setFilter('');
+                }}
+                className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-orange-50 dark:hover:bg-gray-700 ${value === option ? 'bg-orange-50 font-semibold text-orange-700 dark:bg-orange-900/20 dark:text-orange-300' : 'text-gray-700 dark:text-gray-200'}`}
+              >
+                {option}
+              </button>
+            ))}
+            {filteredOptions.length === 0 && (
+              <p className="px-3 py-4 text-center text-xs text-gray-500 dark:text-gray-400">No matching options found.</p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const LandingPage = () => {
   const navigate = useNavigate();
@@ -98,18 +216,13 @@ const LandingPage = () => {
   }, []);
 
   const [premiumSellers, setPremiumSellers] = useState([]);
-  const premiumSellersRef = useRef([]);
   const [premiumSellersLoading, setPremiumSellersLoading] = useState(true);
   const [premiumSellerProducts, setPremiumSellerProducts] = useState({});
-  const premiumSellerProductsRef = useRef({});
   const premiumCarouselRef = useRef(null);
   const premiumActiveIndexRef = useRef(0);
   const touchStartXRef = useRef(null);
   const [premiumActiveIndex, setPremiumActiveIndex] = useState(0);
   const [premiumCarouselPaused, setPremiumCarouselPaused] = useState(false);
-
-  useEffect(() => { premiumSellersRef.current = premiumSellers; }, [premiumSellers]);
-  useEffect(() => { premiumSellerProductsRef.current = premiumSellerProducts; }, [premiumSellerProducts]);
 
   const [sellerSearchQuery, setSellerSearchQuery] = useState('');
   const [sellerSearchResults, setSellerSearchResults] = useState([]);
@@ -845,75 +958,6 @@ const LandingPage = () => {
     };
   }, []);
 
-  // Keep the landing-page seller carousel connected to the live award standings.
-  // Polling reorders the existing cards without interrupting their product strips.
-  useEffect(() => {
-    let cancelled = false;
-    const refreshAwardSellers = async () => {
-      try {
-        const { list } = await loadCompetitions();
-        const activeAward = list.find((competition) => competition.phase === 'live' || competition.phase === 'judging');
-        const completedAward = list.find((competition) => competition.phase === 'finalized' && competition.winners?.length);
-        const selectedAward = activeAward || completedAward;
-        if (!selectedAward) return; // Keep the existing seller highlights until there is a new award leaderboard.
-
-        const rows = await loadRanking(selectedAward);
-        if (!rows.length || cancelled) return;
-        const existing = new Map(premiumSellersRef.current.map((seller) => [
-          String(seller.id || seller.user_id || seller._id), seller,
-        ]));
-        const rankedSellers = await Promise.all(rows.slice(0, 50).map(async (row) => {
-          const key = String(row.user_id);
-          const cached = existing.get(key);
-          let profile = cached;
-          if (!profile) {
-            profile = await api.get(`/users/${encodeURIComponent(key)}`)
-              .then((response) => response.data)
-              .catch(() => ({ id: key, username: row.username }));
-          }
-          return {
-            ...profile,
-            ...row,
-            id: key,
-            user_id: key,
-            username: row.username || profile.username,
-            avatar_url: row.avatar_url || profile.avatar_url || profile.profile_picture || null,
-            score: row.score,
-            award_rank: row.rank,
-          };
-        }));
-        if (cancelled) return;
-        setPremiumSellers(rankedSellers);
-
-        // Load the product strip for newly promoted leaders once; subsequent
-        // ranking refreshes reuse the cached products instead of re-downloading.
-        const productResults = await Promise.allSettled(rankedSellers.slice(0, 10).map(async (seller) => {
-          const sellerId = String(seller.id || seller.user_id || seller._id || '');
-          if (!sellerId || Object.prototype.hasOwnProperty.call(premiumSellerProductsRef.current, sellerId)) return null;
-          const response = await usersService.getUserProducts(sellerId, { limit: 100, sort: 'newest' });
-          const products = Array.isArray(response) ? response
-            : Array.isArray(response?.products) ? response.products
-              : Array.isArray(response?.data) ? response.data
-                : Array.isArray(response?.data?.products) ? response.data.products : [];
-          return { sellerId, products: products.slice(0, 5) };
-        }));
-        const additions = {};
-        productResults.forEach((result) => {
-          if (result.status === 'fulfilled' && result.value) additions[result.value.sellerId] = result.value.products;
-        });
-        if (Object.keys(additions).length && !cancelled) {
-          setPremiumSellerProducts((previous) => ({ ...previous, ...additions }));
-        }
-      } catch (error) {
-        console.warn('Live award carousel refresh failed:', error);
-      }
-    };
-
-    refreshAwardSellers();
-    const timer = setInterval(refreshAwardSellers, 15000);
-    return () => { cancelled = true; clearInterval(timer); };
-  }, []);
-
   const goToPremiumSeller = (requestedIndex) => {
     const container = premiumCarouselRef.current;
 
@@ -1483,7 +1527,7 @@ const LandingPage = () => {
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900">
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden">
+      <section className="relative overflow-x-clip overflow-y-visible">
         <style>{`
           @keyframes nexoleoliteTickerLeft {
             from { transform: translateX(0); }
@@ -1875,126 +1919,89 @@ const LandingPage = () => {
             </p>
 
             {/* PRODUCT SEARCH */}
-            <div className="nexo-hero-search mx-auto w-full max-w-5xl rounded-2xl bg-white p-2 shadow-xl dark:bg-gray-800">
-              <div className="nexo-hero-search-grid">
-                <label className="nexo-hero-search-input flex min-w-0 items-center gap-2 rounded-xl px-3">
-                  <Search className="h-5 w-5 shrink-0 text-gray-400" aria-hidden="true" />
-                  <input
-                    type="search"
-                    ref={searchInput}
-                    aria-label="Search products"
-                    placeholder="Search for products..."
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    onKeyDown={handleKeyPress}
-                    autoComplete="off"
-                    className="min-w-0 w-full border-0 bg-transparent px-2 py-3 text-base text-gray-900 outline-none ring-0 placeholder:text-gray-400 focus:outline-none focus:ring-0 dark:text-white"
-                  />
-                </label>
+            <style>{`
+              .nexo-hero-search,
+              .nexo-hero-search * {
+                box-sizing: border-box;
+              }
+              .nexo-hero-search {
+                width: 100%;
+                max-width: 64rem;
+                margin-inline: auto;
+              }
+              .nexo-hero-search__field {
+                min-width: 0;
+                width: 100%;
+                font-size: 16px;
+              }
+              @media (max-width: 639px) {
+                .nexo-hero-search {
+                  padding: 0.65rem;
+                  border-radius: 1rem;
+                }
+              }
+            `}</style>
 
-                <select
+            <div className="nexo-hero-search mx-auto grid w-full max-w-5xl grid-cols-1 items-stretch gap-2 rounded-2xl bg-white p-2 shadow-xl dark:bg-gray-800 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.75fr)_auto]">
+              {/* Product keyword */}
+              <div className="flex min-w-0 items-center rounded-xl px-3">
+                <Search className="h-5 w-5 shrink-0 text-gray-400" />
+                <input
+                  type="search"
+                  ref={searchInput}
+                  aria-label="Search products"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  onKeyDown={handleKeyPress}
+                  className="nexo-hero-search__field min-w-0 flex-1 bg-transparent px-3 py-3 text-gray-900 outline-none placeholder:text-gray-400 dark:text-white"
+                />
+              </div>
+
+              {/* Custom dropdowns stay compact; their filter input is not focused
+                  until the user taps it, so opening a menu does not summon the keyboard. */}
+              <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-3">
+                <HeroCategoryDropdown
                   value={selectedMainCategory}
-                  onChange={(event) => {
-                    setSelectedMainCategory(event.target.value);
+                  placeholder="All main categories"
+                  ariaLabel="Main product category"
+                  options={categoryTaxonomy.map((item) => item.name)}
+                  onChange={(value) => {
+                    setSelectedMainCategory(value);
                     setSelectedCategory('');
                     setSelectedSubcategory('');
                   }}
-                  className="nexo-hero-search-select"
-                  aria-label="Main product category"
-                >
-                  <option value="">All main categories</option>
-                  {categoryTaxonomy.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
-                </select>
+                />
 
-                <select
+                <HeroCategoryDropdown
                   value={selectedCategory}
-                  onChange={(event) => { setSelectedCategory(event.target.value); setSelectedSubcategory(''); }}
+                  placeholder="All categories"
+                  ariaLabel="Product category"
+                  options={categoryTaxonomy.find((item) => item.name === selectedMainCategory)?.categories.map((item) => item.name) || []}
                   disabled={!selectedMainCategory}
-                  className="nexo-hero-search-select"
-                  aria-label="Product category"
-                >
-                  <option value="">All categories</option>
-                  {(categoryTaxonomy.find((item) => item.name === selectedMainCategory)?.categories || []).map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
-                </select>
+                  onChange={(value) => {
+                    setSelectedCategory(value);
+                    setSelectedSubcategory('');
+                  }}
+                />
 
-                <select
+                <HeroCategoryDropdown
                   value={selectedSubcategory}
-                  onChange={(event) => setSelectedSubcategory(event.target.value)}
+                  placeholder="All subcategories"
+                  ariaLabel="Product subcategory"
+                  options={categoryTaxonomy.find((item) => item.name === selectedMainCategory)?.categories.find((item) => item.name === selectedCategory)?.subcategories || []}
                   disabled={!selectedCategory}
-                  className="nexo-hero-search-select"
-                  aria-label="Product subcategory"
-                >
-                  <option value="">All subcategories</option>
-                  {(categoryTaxonomy.find((item) => item.name === selectedMainCategory)?.categories.find((item) => item.name === selectedCategory)?.subcategories || []).map((item) => <option key={item} value={item}>{item}</option>)}
-                </select>
-
-                <button
-                  type="button"
-                  onClick={handleSearch}
-                  className="nexo-hero-search-button inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-6 py-3 font-medium text-white transition hover:bg-orange-600"
-                >
-                  Search <ArrowRight className="h-4 w-4" />
-                </button>
+                  onChange={setSelectedSubcategory}
+                />
               </div>
-            </div>
 
-            <style>{`
-              .nexo-hero-search { box-sizing: border-box; }
-              .nexo-hero-search-grid {
-                display: grid;
-                grid-template-columns: minmax(220px, 1.45fr) repeat(3, minmax(0, 1fr)) auto;
-                gap: 8px;
-                align-items: stretch;
-                min-width: 0;
-              }
-              .nexo-hero-search-input,
-              .nexo-hero-search-select {
-                box-sizing: border-box;
-                min-width: 0;
-                width: 100%;
-                min-height: 48px;
-                border: 1px solid #e5e7eb;
-                border-radius: 12px;
-                background-color: #f9fafb;
-                color: #111827;
-              }
-              .nexo-hero-search-select {
-                appearance: auto;
-                -webkit-appearance: menulist;
-                padding: 0 30px 0 11px;
-                font-size: 16px;
-                line-height: 1.25;
-                white-space: nowrap;
-                text-overflow: ellipsis;
-              }
-              .nexo-hero-search-select:disabled { opacity: .5; }
-              .nexo-hero-search-button { min-height: 48px; white-space: nowrap; }
-              .dark .nexo-hero-search-input,
-              .dark .nexo-hero-search-select {
-                border-color: #374151;
-                background-color: #374151;
-                color: #fff;
-              }
-              @media (max-width: 1279px) {
-                .nexo-hero-search-grid {
-                  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-                }
-                .nexo-hero-search-input { grid-column: 1 / -1; }
-                .nexo-hero-search-button { grid-column: 1 / -1; width: 100%; }
-              }
-              @media (max-width: 639px) {
-                .nexo-hero-search { padding: 8px; border-radius: 18px; }
-                .nexo-hero-search-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-                .nexo-hero-search-input,
-                .nexo-hero-search-select { min-height: 48px; font-size: 16px; }
-                .nexo-hero-search-input { grid-column: 1 / -1; }
-                .nexo-hero-search-select:last-of-type { grid-column: 1 / -1; }
-                .nexo-hero-search-button { grid-column: 1 / -1; min-height: 50px; }
-              }
-              @media (prefers-reduced-motion: reduce) {
-                .nexo-hero-search-button { transition: none; }
-              }
-            `}</style>
+              <button
+                type="button"
+                onClick={handleSearch}
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand-orange px-6 py-3 font-medium text-white transition hover:bg-orange-600 lg:w-auto"
+              >
+                Search <ArrowRight className="h-4 w-4 shrink-0" />
+              </button>
+            </div>
 
             {/* HERO BUTTONS */}
             <div className="flex flex-col sm:flex-row justify-center gap-4 mt-10">
@@ -2637,18 +2644,13 @@ const LandingPage = () => {
                             {sellerTier.name} Seller
                           </span>
                           <span className="inline-flex items-center rounded-full px-3 py-1.5 text-xs sm:text-sm font-semibold" style={{ backgroundColor: sellerTier.soft, color: sellerTier.accent }}>
-                            RANK #{seller.award_rank || index + 1}
+                            RANK #{index + 1}
                           </span>
                         </div>
 
                         {/* SELLER PROFILE */}
                         <div className="mt-4 flex items-center gap-4 sm:gap-5">
-                          <button
-                            type="button"
-                            onClick={() => openSellerProfile(seller)}
-                            aria-label={`View ${sellerName}'s profile`}
-                            className="h-[88px] w-[88px] sm:h-[110px] sm:w-[110px] shrink-0 overflow-hidden rounded-full border-2 border-white/25 bg-gray-700 shadow-xl focus:outline-none focus:ring-4 focus:ring-orange-400"
-                          >
+                          <div className="h-[88px] w-[88px] sm:h-[110px] sm:w-[110px] shrink-0 overflow-hidden rounded-[20px] border border-white/20 bg-gray-700 shadow-xl">
                             {sellerAvatar ? (
                               <img
                                 src={sellerAvatar}
@@ -2657,11 +2659,11 @@ const LandingPage = () => {
                                 loading="lazy"
                               />
                             ) : (
-                              <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-orange-500 to-amber-600 text-4xl font-extrabold text-white">
+                              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-orange-500 to-amber-600 text-4xl font-extrabold text-white">
                                 {sellerName.charAt(0).toUpperCase()}
-                              </span>
+                              </div>
                             )}
-                          </button>
+                          </div>
 
                           <div className="min-w-0 flex-1">
                             <h3 className="truncate text-lg sm:text-xl font-bold text-white">
@@ -2695,10 +2697,10 @@ const LandingPage = () => {
 
                           <div>
                             <p className="text-2xl sm:text-3xl font-bold text-white capitalize">
-                              {seller.score !== undefined ? `${Number(seller.score).toFixed(1)} pts` : sellerPlan}
+                              {sellerPlan}
                             </p>
                             <p className="mt-2 text-sm sm:text-base text-gray-300">
-                              {seller.score !== undefined ? 'Live award score' : 'Membership'}
+                              Membership
                             </p>
                           </div>
                         </div>
@@ -2791,6 +2793,8 @@ const LandingPage = () => {
             </div>
           )}
 
+          {/* AwardArena owns the live podium and leaderboard. Keep it in the existing
+              landing-page position so the seller/product showcase design is preserved. */}
           <AwardArena />
 
           {/* PREMIUM PROMO */}
