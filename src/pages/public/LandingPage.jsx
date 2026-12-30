@@ -265,30 +265,55 @@ const LandingPage = () => {
     return () => window.clearInterval(timer);
   }, [trendingProducts]);
 
+
   useEffect(() => {
     let cancelled = false;
-    const refreshOverallAward = async () => {
+    const refreshPremiumAward = async () => {
       try {
-        const { data } = await api.get('/awards/overall/leaderboard');
-        const rows = (Array.isArray(data) ? data : []).slice(0, 10);
-        if (!cancelled && rows.length) {
-          setPremiumSellers((current) => {
-            const known = new Map(current.map((seller) => [String(seller.id || seller.user_id || seller._id), seller]));
-            return rows.map((row) => ({
-              ...(known.get(String(row.user_id)) || { id: row.user_id, username: row.username, avatar_url: row.avatar_url }),
-              award_rank: row.rank,
-              award_points: row.score,
-              award_values: row.values,
-            }));
-          });
-        }
+        const [premiumResponse, leaderboardResponse] = await Promise.all([
+          premiumService.getPublicSellers(),
+          api.get('/awards/overall/leaderboard', { params: { premium_only: true } }),
+        ]);
+        const activePremiumSellers = Array.isArray(premiumResponse)
+          ? premiumResponse
+          : Array.isArray(premiumResponse?.sellers)
+            ? premiumResponse.sellers
+            : Array.isArray(premiumResponse?.data?.sellers)
+              ? premiumResponse.data.sellers
+              : [];
+        const rows = Array.isArray(leaderboardResponse.data)
+          ? leaderboardResponse.data
+          : [];
+        if (cancelled) return;
+
+        const premiumById = new Map(
+          activePremiumSellers.map((seller) => [
+            String(seller.id || seller.user_id || seller._id),
+            seller,
+          ])
+        );
+        const ranked = rows
+          .map((row) => {
+            const seller = premiumById.get(String(row.user_id));
+            return seller
+              ? { ...seller, award_rank: row.rank, award_points: row.score, award_values: row.values }
+              : null;
+          })
+          .filter(Boolean);
+        const fallback = [...activePremiumSellers]
+          .sort((a, b) => Number(b.product_count || 0) - Number(a.product_count || 0))
+          .slice(0, 10);
+        setPremiumSellers(ranked.length ? ranked : fallback);
       } catch {
-        // The initial seller showcase remains available if award ranking is offline.
+        // Keep the last verified Premium-only list if either public endpoint is unavailable.
       }
     };
-    refreshOverallAward();
-    const interval = window.setInterval(refreshOverallAward, 15000);
-    return () => { cancelled = true; window.clearInterval(interval); };
+
+    const interval = window.setInterval(refreshPremiumAward, 15000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
   }, []);
 
   useEffect(() => {
@@ -898,26 +923,36 @@ const LandingPage = () => {
               Number(a.product_count ?? a.products_count ?? a.total_products ?? 0)
           );
 
-          /* Overall marketplace award: the server computes additive points from
-             followers, approved listings and completed orders. Keep this card's
-             existing presentation and replace only its ranked data source. */
+          /* Rank only active Premium members. The backend applies the same
+             active/unexpired subscription rule as /premium/public-sellers. */
           try {
-            const { data } = await api.get('/awards/overall/leaderboard');
-            const rows = (Array.isArray(data) ? data : []).slice(0, 10);
-            if (rows.length) {
-              const known = new Map(sortedSellers.map((seller) => [String(seller.id || seller.user_id || seller._id), seller]));
-              const ranked = await Promise.all(rows.map(async (row) => {
-                const seller = known.get(String(row.user_id))
-                  || await api.get(`/users/${row.user_id}`).then((response) => response.data).catch(() => ({ id: row.user_id, username: row.username, avatar_url: row.avatar_url }));
-                return { ...seller, award_rank: row.rank, award_points: row.score, award_values: row.values };
-              }));
-              sortedSellers.splice(0, sortedSellers.length, ...ranked);
+            const { data } = await api.get('/awards/overall/leaderboard', {
+              params: { premium_only: true },
+            });
+            const rows = Array.isArray(data) ? data : [];
+            const premiumById = new Map(
+              sortedSellers.map((seller) => [
+                String(seller.id || seller.user_id || seller._id),
+                seller,
+              ])
+            );
+            const rankedPremiumSellers = rows
+              .map((row) => {
+                const seller = premiumById.get(String(row.user_id));
+                return seller
+                  ? { ...seller, award_rank: row.rank, award_points: row.score, award_values: row.values }
+                  : null;
+              })
+              .filter(Boolean);
+
+            if (rankedPremiumSellers.length) {
+              sortedSellers.splice(0, sortedSellers.length, ...rankedPremiumSellers);
             }
           } catch {
-            /* Retain the existing seller showcase if the award service is unavailable. */
+            /* Keep the active-Premium seller list, product-count sorted, if awards are offline. */
           }
 
-          setPremiumSellers([...sortedSellers]);
+          setPremiumSellers([...sortedSellers.slice(0, 10)]);
           setPremiumActiveIndex(0);
           premiumActiveIndexRef.current = 0;
 
@@ -2588,7 +2623,7 @@ const LandingPage = () => {
                   const productCount = getSellerProductCount(seller);
                   // The public Premium sellers endpoint supplies premium_plan/plan.
                   // Leaderboard-only user records may not, so retain a safe Premium label.
-                  const sellerPlan = seller?.premium_plan || seller?.plan || 'Premium';
+                  const sellerPlan = seller?.premium_plan || seller?.plan || 'Active';
                   const sellerTier = PREMIUM_SELLER_TIERS[
                     Math.min(index, PREMIUM_SELLER_TIERS.length - 1)
                   ];
