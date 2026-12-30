@@ -39,7 +39,7 @@ export default function VideoUpload({ productId, onDone }) {
     }
   };
 
-  const uploading = job?.status === 'uploading';
+  const uploading = ['uploading', 'processing'].includes(job?.status);
   const progress = Number.isFinite(job?.progress) ? job.progress : null;
 
   return (
@@ -47,7 +47,7 @@ export default function VideoUpload({ productId, onDone }) {
       <input ref={picker} type="file" accept="video/mp4,video/quicktime,video/webm" className="hidden" onChange={upload} />
       <button type="button" className={ghost} disabled={uploading} onClick={() => picker.current?.click()}>
         {uploading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" /> : job?.status === 'success' ? <CheckCircle2 className="mr-1 h-4 w-4" aria-hidden="true" /> : job?.status === 'error' ? <AlertCircle className="mr-1 h-4 w-4" aria-hidden="true" /> : <Video className="mr-1 h-4 w-4" aria-hidden="true" />}
-        {uploading ? (progress === null ? 'Uploading…' : `Uploading ${progress}%`) : job?.status === 'success' ? 'Video uploaded' : job?.status === 'error' ? 'Retry video' : 'Video'}
+        {uploading ? (job?.status === 'processing' ? 'Processing video…' : progress === null ? 'Uploading…' : `Uploading ${progress}%`) : job?.status === 'success' ? 'Video uploaded' : job?.status === 'error' ? 'Retry video' : 'Video'}
       </button>
       {uploading && (
         <div className="mt-2 min-w-36" role="status" aria-live="polite">
@@ -56,7 +56,7 @@ export default function VideoUpload({ productId, onDone }) {
               ? <div className="h-full w-1/3 animate-pulse rounded-full bg-brand-orange" />
               : <div className="h-full rounded-full bg-brand-orange transition-[width] duration-200" style={{ width: `${progress}%` }} />}
           </div>
-          <p className="mt-1 text-xs text-gray-500">{progress === null ? 'Uploading in the background' : `${progress}% uploaded · You can continue browsing`}</p>
+          <p className="mt-1 text-xs text-gray-500">{job?.status === 'processing' ? 'Upload received · finishing video storage in the background' : progress === null ? 'Uploading in the background' : `${progress}% uploaded · You can continue browsing`}</p>
         </div>
       )}
       {job?.status === 'error' && <p className="mt-1 max-w-xs text-xs text-red-600">{job.error}</p>}

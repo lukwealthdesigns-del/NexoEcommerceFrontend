@@ -62,6 +62,15 @@ const UserDashboard = () => {
   const [productsGrid, setProductsGrid] = useState([]);
   const [imageErrors, setImageErrors] = useState({});
   const [coverImageError, setCoverImageError] = useState(false);
+  const [awardScorecard, setAwardScorecard] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    api.get('/awards/me/scorecard')
+      .then(({ data }) => { if (active) setAwardScorecard(data); })
+      .catch(() => { if (active) setAwardScorecard(null); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     loadDashboardData();
@@ -443,6 +452,29 @@ const UserDashboard = () => {
       ====================================================== */}
 
       <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 py-5 sm:py-7">
+
+        {awardScorecard && (
+          <section className="mb-6 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 p-4 dark:border-orange-900/50 dark:from-orange-950/30 dark:to-amber-950/20 sm:p-5" aria-labelledby="award-scorecard-heading">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-orange-700 dark:text-orange-300">Your Nexo points</p>
+                <h2 id="award-scorecard-heading" className="mt-1 text-2xl font-black text-gray-900 dark:text-white">{Number(awardScorecard.total_points || 0).toLocaleString()} points</h2>
+                <p className="text-sm text-gray-600 dark:text-gray-300">Your activity score and ways to improve it.</p>
+              </div>
+              <Link to="/" className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white hover:bg-orange-700">View challenges</Link>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              {(awardScorecard.metrics || []).map((metric) => (
+                <div key={metric.key} className="rounded-xl bg-white/80 p-3 dark:bg-gray-900/70">
+                  <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-gray-700 dark:text-gray-200">{metric.label}</span><strong className="text-orange-700 dark:text-orange-300">{Number(metric.points || 0).toLocaleString()} pts</strong></div>
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{metric.value} × {metric.points_per_unit} points</p>
+                  <p className="mt-2 text-xs leading-relaxed text-gray-600 dark:text-gray-300">{metric.tip}</p>
+                </div>
+              ))}
+            </div>
+            {(awardScorecard.challenges || []).length > 0 && <div className="mt-3 text-xs text-gray-600 dark:text-gray-300">Challenge scores: {awardScorecard.challenges.map((challenge) => `${challenge.title}: ${challenge.score} pts${challenge.rank ? ` (rank #${challenge.rank})` : ''}`).join(' · ')}</div>}
+          </section>
+        )}
 
         {/* ===================================================
             PROFILE HEADER WITH CONNECTED COVER IMAGE

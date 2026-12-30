@@ -14,6 +14,7 @@ const blank = () => ({
   ends_at: '',
   prizes: [{ title: '1st prize', amount: 0 }],
   criteria: [{ metric_id: '', weight: 1 }],
+  notification_settings: { in_app: true, email: false, audience: 'all' },
 });
 
 const local = (iso) => {
@@ -185,6 +186,8 @@ export default function AdminAwards() {
   const [form, setForm] = useState(blank);
   const [editing, setEditing] = useState(null);
   const [open, setOpen] = useState(null);
+  const [naturalPrompt, setNaturalPrompt] = useState('');
+  const [generating, setGenerating] = useState(false);
 
   const [metric, setMetric] = useState({
     name: '',
@@ -276,6 +279,7 @@ export default function AdminAwards() {
         metric_id: x.metric_id,
         weight: x.weight,
       })),
+      notification_settings: c.notification_settings || { in_app: true, email: false, audience: 'all' },
     });
 
     window.scrollTo(0, 0);
@@ -340,6 +344,22 @@ export default function AdminAwards() {
       <h1 className="text-2xl font-bold">
         Award competitions
       </h1>
+
+      <section className={`${card} space-y-3`}>
+        <h2 className="font-semibold">Create an award from natural language</h2>
+        <p className="text-sm text-gray-500">Describe the award and scoring rules. A draft will be created with supported metrics and point rates for review before publishing.</p>
+        <textarea className={input} rows={3} value={naturalPrompt} onChange={(event) => setNaturalPrompt(event.target.value)} placeholder="Run a 30-day seller award. Give 5 points for every follower, 2 points for every approved product listing and 10 points for every completed order." />
+        <button type="button" className={button} disabled={generating || !naturalPrompt.trim()} onClick={async () => {
+          setGenerating(true);
+          try {
+            const { data } = await api.post('/admin/competitions/from-prompt', { prompt: naturalPrompt });
+            toast.success('Award draft created. Review its dates, prizes and scoring before publishing.');
+            setForm({ title: data.title, description: data.description, rules: data.rules, starts_at: local(data.starts_at), ends_at: local(data.ends_at), prizes: data.prizes, criteria: data.criteria.map((item) => ({ metric_id: item.metric_id, weight: item.weight })), notification_settings: data.notification_settings || { in_app: true, email: false, audience: 'all' } });
+            setEditing(data.id); setNaturalPrompt(''); load();
+          } catch (error) { toast.error(getErrorMessage(error)); }
+          finally { setGenerating(false); }
+        }}>{generating ? 'Creating draft…' : 'Generate award draft'}</button>
+      </section>
 
       {/* CREATE / EDIT AWARD */}
       <form
@@ -511,7 +531,7 @@ export default function AdminAwards() {
         {/* RANKING CRITERIA */}
         <fieldset className="space-y-2">
           <legend className="font-medium">
-            How winners are decided (measure and weight)
+            How winners are decided (points earned per unit)
           </legend>
 
           {form.criteria.map((c, i) => (
@@ -547,7 +567,8 @@ export default function AdminAwards() {
                 min="0.1"
                 step="0.1"
                 className={input}
-                aria-label="Weight"
+                placeholder="Points / unit"
+                aria-label="Points per unit"
                 value={c.weight}
                 onChange={(e) =>
                   row(
@@ -594,6 +615,19 @@ export default function AdminAwards() {
             Add measure
           </button>
         </fieldset>
+
+        <div className="rounded-xl border border-gray-200 p-3 dark:border-gray-700 space-y-3">
+          <h3 className="font-semibold">Award announcement</h3>
+          <div className="flex flex-wrap gap-4 text-sm">
+            <label className="flex items-center gap-2"><input type="checkbox" checked={form.notification_settings?.in_app ?? true} onChange={(event) => setForm((current) => ({ ...current, notification_settings: { ...(current.notification_settings || {}), in_app: event.target.checked } }))} /> In-app notification</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={form.notification_settings?.email ?? false} onChange={(event) => setForm((current) => ({ ...current, notification_settings: { ...(current.notification_settings || {}), email: event.target.checked } }))} /> Email</label>
+          </div>
+          <label className="block text-sm">Recipients
+            <select className={input} value={form.notification_settings?.audience || 'all'} onChange={(event) => setForm((current) => ({ ...current, notification_settings: { ...(current.notification_settings || {}), audience: event.target.value } }))}>
+              <option value="all">All active users</option><option value="sellers">Users with listed products</option><option value="verified_sellers">Verified sellers</option><option value="premium">Active Premium members</option>
+            </select>
+          </label>
+        </div>
 
         <button className={button}>
           {editing ? 'Save changes' : 'Save draft'}

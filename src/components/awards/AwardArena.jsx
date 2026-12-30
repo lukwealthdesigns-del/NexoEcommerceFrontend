@@ -49,7 +49,6 @@ function Podium({ rows }) {
 
 export default function AwardArena() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const user = useAuthStore((state) => state.user);
   const navigate = useNavigate();
   const [competitions, setCompetitions] = useState([]);
   const [selectedId, setSelectedId] = useState('');
@@ -57,11 +56,15 @@ export default function AwardArena() {
   const [expanded, setExpanded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  const [serverOffset, setServerOffset] = useState(0);
+  useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(timer); }, []);
   const selected = useMemo(() => competitions.find((item) => item.id === selectedId) || competitions[0] || null, [competitions, selectedId]);
 
   const reload = useCallback(async (quiet = false) => {
     try {
-      const { list } = await loadCompetitions();
+      const { list, serverTime } = await loadCompetitions();
+      if (serverTime) setServerOffset(new Date(serverTime).getTime() - Date.now());
       setCompetitions(list);
       const active = list.find((item) => item.id === selectedId) || list.find((item) => item.phase === 'live') || list.find((item) => item.phase === 'judging') || list.find((item) => item.winners?.length) || list[0] || null;
       if (active) {
@@ -99,7 +102,7 @@ export default function AwardArena() {
       await reload(true);
     } catch (error) {
       toast.error(getErrorMessage(error));
-      if (error.response?.status === 403) navigate('/dashboard/premium');
+      if (error.response?.status === 403) toast.error('You are not eligible to join this award.');
     } finally { setJoining(false); }
   };
 
@@ -108,24 +111,26 @@ export default function AwardArena() {
 
   const visibleRows = expanded ? ranking : ranking.slice(0, 10);
   const isParticipant = Boolean(selected?.joined);
-  const premium = Boolean(user?.is_premium || user?.premium_active);
   const isOpen = ['live', 'upcoming'].includes(selected?.phase);
+  const target = selected ? new Date(selected.phase === 'upcoming' ? selected.starts_at : selected.ends_at).getTime() : 0;
+  const remaining = Math.max(0, target - (now + serverOffset));
+  const countdown = `${Math.floor(remaining / 86400000)}d ${String(Math.floor(remaining / 3600000) % 24).padStart(2, '0')}:${String(Math.floor(remaining / 60000) % 60).padStart(2, '0')}:${String(Math.floor(remaining / 1000) % 60).padStart(2, '0')}`;
 
   return <section className="mt-8 overflow-hidden rounded-3xl bg-[#171c26] p-4 text-white shadow-2xl sm:p-6">
     <div className="mb-5 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3"><span className="rounded-full bg-sky-500/15 p-3 text-sky-300"><Crown className="h-5 w-5"/></span><h2 className="text-sm font-black tracking-[.22em]">CHAMPIONS</h2></div>
-      <span className="text-sm text-slate-400">{selected?.phase === 'finalized' ? 'Previous winners' : 'Live rankings'}</span>
+      <span className="text-right text-sm text-slate-400">{selected?.phase === 'finalized' ? 'Previous winners' : <><span className="block">{selected?.phase === 'upcoming' ? 'Starts in' : 'Ends in'}</span><strong className="font-mono text-sky-300 tabular-nums">{countdown}</strong></>}</span>
     </div>
 
     <div className="mb-5 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Awards">
       {competitions.map((item) => <button key={item.id} type="button" role="tab" aria-selected={selected?.id === item.id} onClick={() => setSelectedId(item.id)} className={`shrink-0 rounded-xl border px-4 py-3 text-left text-sm font-bold transition ${selected?.id === item.id ? 'border-sky-400 bg-sky-500/20 text-sky-200' : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'}`}>
-        <span className="block max-w-[190px] truncate">{item.title}</span><span className="mt-1 block text-[11px] font-medium text-slate-400">{item.joined ? '✓ Participant' : premium ? 'Premium member' : 'Click to join'}</span>
+        <span className="block max-w-[190px] truncate">{item.title}</span><span className="mt-1 block text-[11px] font-medium text-slate-400">{item.joined ? '✓ Automatically entered / participant' : 'Premium members auto-enter'}</span>
       </button>)}
     </div>
 
     {selected && <>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-extrabold">{selected.title}</h3><p className="mt-1 text-xs text-slate-400">{selected.criteria?.map((criterion) => criterion.name).join(' · ') || 'Award standings'} · {selected.entrants || 0} participants</p></div>
-        {isOpen && <button type="button" onClick={join} disabled={joining || isParticipant} className="rounded-full bg-sky-500 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{joining ? 'Please wait…' : isParticipant ? 'You are participating' : premium ? 'Join award' : 'Join as Premium'}</button>}
+        {isOpen && <button type="button" onClick={join} disabled={joining || isParticipant} className="rounded-full bg-sky-500 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60">{joining ? 'Please wait…' : isParticipant ? 'You are participating' : 'Join award'}</button>}
       </div>
       {selected.description && <p className="mb-5 text-sm text-slate-300">{selected.description}</p>}
       {selected.prizes?.length > 0 && <div className="mb-6 flex flex-wrap gap-2">{selected.prizes.slice(0, 3).map((prize) => <span key={prize.rank} className="rounded-full bg-white/5 px-3 py-1.5 text-xs text-slate-300"><Medal className="mr-1 inline h-3.5 w-3.5 text-amber-300"/>{prize.rank}{prize.rank === 1 ? 'st' : prize.rank === 2 ? 'nd' : 'rd'} · {prize.title}{prize.amount > 0 ? ` · ${naira(prize.amount)}` : ''}</span>)}</div>}
@@ -139,7 +144,7 @@ export default function AwardArena() {
         </div>
         {ranking.length > 10 && <button type="button" onClick={() => setExpanded((value) => !value)} className="mx-auto mt-5 flex items-center gap-2 rounded-full border border-white/15 px-5 py-2 text-sm font-bold text-sky-300">{expanded ? 'Show top 10' : `See more (${ranking.length})`}<ChevronDown className={`h-4 w-4 transition ${expanded ? 'rotate-180' : ''}`}/></button>}
       </> : <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-slate-400"><Zap className="mx-auto mb-2 h-6 w-6 text-sky-400"/>Standings will appear when participants have qualifying activity.</div>}
-      <p className="mt-5 text-xs text-slate-500">{selected.phase === 'finalized' ? 'Final award winners.' : `Standings refresh approximately every ${REFRESH_INTERVAL / 1000} seconds.`} {when(selected.starts_at)} – {when(selected.ends_at)}.</p>
+      <p className="mt-5 text-xs text-slate-500">{selected.phase === 'finalized' ? 'Final award winners.' : `Standings refresh approximately every ${REFRESH_INTERVAL / 1000} seconds. Scores are additive points per qualifying activity unit.`} {when(selected.starts_at)} – {when(selected.ends_at)}.</p>
     </>}
   </section>;
 }

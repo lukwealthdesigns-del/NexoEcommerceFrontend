@@ -42,7 +42,6 @@ import { usersService } from '../../services/users';
 import { premiumService } from '../../services/premium';
 import api from '../../services/api';
 import AwardArena from '../../components/awards/AwardArena';
-import { loadCompetitions, loadRanking } from '../../components/awards/awards';
 import { useAuthStore } from '../../store/authStore';
 
 const PREMIUM_SELLER_TIERS = [
@@ -265,6 +264,32 @@ const LandingPage = () => {
     }, 6000);
     return () => window.clearInterval(timer);
   }, [trendingProducts]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const refreshOverallAward = async () => {
+      try {
+        const { data } = await api.get('/awards/overall/leaderboard');
+        const rows = (Array.isArray(data) ? data : []).slice(0, 10);
+        if (!cancelled && rows.length) {
+          setPremiumSellers((current) => {
+            const known = new Map(current.map((seller) => [String(seller.id || seller.user_id || seller._id), seller]));
+            return rows.map((row) => ({
+              ...(known.get(String(row.user_id)) || { id: row.user_id, username: row.username, avatar_url: row.avatar_url }),
+              award_rank: row.rank,
+              award_points: row.score,
+              award_values: row.values,
+            }));
+          });
+        }
+      } catch {
+        // The initial seller showcase remains available if award ranking is offline.
+      }
+    };
+    refreshOverallAward();
+    const interval = window.setInterval(refreshOverallAward, 15000);
+    return () => { cancelled = true; window.clearInterval(interval); };
+  }, []);
 
   useEffect(() => {
     const phrases = [
@@ -873,19 +898,23 @@ const LandingPage = () => {
               Number(a.product_count ?? a.products_count ?? a.total_products ?? 0)
           );
 
-          /* Competition winners (or current leaders) take the showcase, in rank order. */
+          /* Overall marketplace award: the server computes additive points from
+             followers, approved listings and completed orders. Keep this card's
+             existing presentation and replace only its ranked data source. */
           try {
-            const { list } = await loadCompetitions();
-            const contest = list.find((c) => c.winners.length || c.phase === 'live' || c.phase === 'judging');
-            const rows = (await loadRanking(contest)).slice(0, 10);
+            const { data } = await api.get('/awards/overall/leaderboard');
+            const rows = (Array.isArray(data) ? data : []).slice(0, 10);
             if (rows.length) {
-              const known = new Map(sortedSellers.map((s) => [String(s.id || s.user_id || s._id), s]));
-              const ranked = await Promise.all(rows.map(async (row) => known.get(String(row.user_id))
-                || (await api.get(`/users/${row.user_id}`).then((r) => r.data).catch(() => ({ id: row.user_id, username: row.username })))));
+              const known = new Map(sortedSellers.map((seller) => [String(seller.id || seller.user_id || seller._id), seller]));
+              const ranked = await Promise.all(rows.map(async (row) => {
+                const seller = known.get(String(row.user_id))
+                  || await api.get(`/users/${row.user_id}`).then((response) => response.data).catch(() => ({ id: row.user_id, username: row.username, avatar_url: row.avatar_url }));
+                return { ...seller, award_rank: row.rank, award_points: row.score, award_values: row.values };
+              }));
               sortedSellers.splice(0, sortedSellers.length, ...ranked);
             }
           } catch {
-            /* no competition: premium sellers are shown as before */
+            /* Retain the existing seller showcase if the award service is unavailable. */
           }
 
           setPremiumSellers([...sortedSellers]);
@@ -2203,7 +2232,7 @@ const LandingPage = () => {
           alt=""
           aria-hidden="true"
           loading="eager"
-          fetchPriority="high"
+          fetchpriority="high"
           className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center"
           onError={(event) => {
             event.currentTarget.onerror = null;
@@ -2494,7 +2523,7 @@ const LandingPage = () => {
                 Award <span className="text-brand-orange">Section</span>
               </h2>
               <p className="mt-3 max-w-2xl text-gray-600 dark:text-gray-400">
-                Our top competing sellers. You must be a premium member to join the challenge, win prizes and appear here.
+                Our overall marketplace leaders, ranked by followers, approved product listings and completed orders.
               </p>
             </div>
 
@@ -2557,10 +2586,9 @@ const LandingPage = () => {
                   const sellerAvatar = getSellerAvatar(seller);
                   const sellerUsername = getSellerUsername(seller);
                   const productCount = getSellerProductCount(seller);
-                  const sellerPlan =
-                    seller?.premium_plan ||
-                    seller?.plan ||
-                    'Premium';
+                  // The public Premium sellers endpoint supplies premium_plan/plan.
+                  // Leaderboard-only user records may not, so retain a safe Premium label.
+                  const sellerPlan = seller?.premium_plan || seller?.plan || 'Premium';
                   const sellerTier = PREMIUM_SELLER_TIERS[
                     Math.min(index, PREMIUM_SELLER_TIERS.length - 1)
                   ];
@@ -2641,10 +2669,10 @@ const LandingPage = () => {
                         <div className="flex items-center justify-between gap-3 pt-5">
                           <span className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-wide" style={{ backgroundColor: sellerTier.soft, color: sellerTier.accent }}>
                             <Crown className="h-3.5 w-3.5 fill-current" />
-                            {sellerTier.name} Seller
+                            Overall Award Leader
                           </span>
                           <span className="inline-flex items-center rounded-full px-3 py-1.5 text-xs sm:text-sm font-semibold" style={{ backgroundColor: sellerTier.soft, color: sellerTier.accent }}>
-                            RANK #{index + 1}
+                            RANK #{seller.award_rank || index + 1}
                           </span>
                         </div>
 
@@ -2676,7 +2704,7 @@ const LandingPage = () => {
                               <span className="flex h-4 w-4 items-center justify-center rounded-full border text-[10px]" style={{ borderColor: sellerTier.accent }}>
                                 ✓
                               </span>
-                              Premium store
+                              Marketplace leaderboard
                             </div>
                           </div>
                         </div>
@@ -2777,7 +2805,7 @@ const LandingPage = () => {
                 <Store className="h-8 w-8" />
               </div>
               <h3 className="mt-5 text-xl font-bold text-gray-900 dark:text-white">
-                Premium stores are growing on Nexoleolite
+                Marketplace leaderboards are growing on Nexoleolite
               </h3>
               <p className="mt-2 text-gray-600 dark:text-gray-400 max-w-xl mx-auto">
                 Premium sellers will appear here so you can explore their stores,

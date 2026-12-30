@@ -106,7 +106,7 @@ export default function AwardSection() {
       <header className="text-center mb-8">
         <Trophy className="mx-auto h-10 w-10 text-[#E8621A]" aria-hidden="true" />
         <h2 id="awards-heading" className="text-3xl font-bold text-gray-900 dark:text-white">Award Section</h2>
-        <p className="mt-2 text-gray-600 dark:text-gray-300">Compete for prizes. <strong>You must be a premium member to take part.</strong></p>
+        <p className="mt-2 text-gray-600 dark:text-gray-300">Compete for prizes. <strong>Active Premium members are entered automatically—no joining required.</strong></p>
         <Link to="/dashboard/premium" className="underline text-[#ff6b35]">See premium plans</Link>
       </header>
       {data === null ? (
