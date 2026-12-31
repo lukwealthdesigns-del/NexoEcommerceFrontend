@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronDown, Crown, Medal, Trophy, Zap } from 'lucide-react';
+import { ChevronDown, Crown, Medal, Trophy, Zap, Info } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api, { getErrorMessage } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
@@ -54,6 +54,7 @@ export default function AwardArena() {
   const [selectedId, setSelectedId] = useState('');
   const [ranking, setRanking] = useState([]);
   const [expanded, setExpanded] = useState(false);
+  const [expandedBreakdowns, setExpandedBreakdowns] = useState({});
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -137,14 +138,17 @@ export default function AwardArena() {
       {ranking.length ? <>
         <Podium rows={ranking.slice(0, 3)}/>
         <div className="mt-6 space-y-3">
-          {visibleRows.map((row) => <Link key={row.user_id} to={`/profile/${row.user_id}`} className={`block rounded-xl border-l-[5px] px-3 py-4 transition hover:bg-white/10 sm:px-4 ${row.rank === 1 ? 'border-sky-400 bg-sky-500/10' : row.rank === 2 ? 'border-slate-400 bg-white/[.03]' : row.rank === 3 ? 'border-cyan-400 bg-cyan-500/[.06]' : 'border-slate-700 bg-white/[.02]'}`}>
-            <div className="flex items-center gap-3"><span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-black ${MEDAL[row.rank]?.badge || 'bg-slate-700'} text-white`}>{row.rank}</span><ProfileAvatar row={row} size="h-11 w-11"/><span className="min-w-0 flex-1 truncate font-bold">{row.username}</span><span className="shrink-0 text-right"><strong className="block tabular-nums text-sky-300">{Number(row.score || 0).toLocaleString()}</strong><small className="text-slate-500">points</small></span></div>
+          {visibleRows.map((row) => <article key={row.user_id} className={`rounded-xl border-l-[5px] px-3 py-4 transition hover:bg-white/10 sm:px-4 ${row.rank === 1 ? 'border-sky-400 bg-sky-500/10' : row.rank === 2 ? 'border-slate-400 bg-white/[.03]' : row.rank === 3 ? 'border-cyan-400 bg-cyan-500/[.06]' : 'border-slate-700 bg-white/[.02]'}`}>
+            <div className="flex items-center gap-3"><span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-black ${MEDAL[row.rank]?.badge || 'bg-slate-700'} text-white`}>{row.rank}</span><ProfileAvatar row={row} size="h-11 w-11"/><Link to={`/profile/${row.user_id}`} className="min-w-0 flex-1 truncate font-bold hover:text-sky-300">{row.username}</Link><span className="shrink-0 text-right"><strong className="block tabular-nums text-sky-300">{Number(row.score || 0).toLocaleString()}</strong><small className="text-slate-500">points</small></span></div>
             <div className="ml-[6.8rem] mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-300" style={{ width: `${Math.max(2, ranking[0]?.score ? (row.score / ranking[0].score) * 100 : 0)}%` }}/></div>
-          </Link>)}
+            <button type="button" onClick={() => setExpandedBreakdowns((old) => ({ ...old, [row.user_id]: !old[row.user_id] }))} aria-expanded={Boolean(expandedBreakdowns[row.user_id])} className="ml-[6.8rem] mt-3 inline-flex items-center gap-1 text-xs font-bold text-sky-300 hover:text-white"><Info className="h-3.5 w-3.5"/>{expandedBreakdowns[row.user_id] ? 'Hide points and reasons' : 'How these points were earned'}<ChevronDown className={`h-3.5 w-3.5 transition ${expandedBreakdowns[row.user_id] ? 'rotate-180' : ''}`}/></button>
+            {expandedBreakdowns[row.user_id] && <div className="ml-[6.8rem] mt-2 space-y-2 rounded-lg bg-black/20 p-3"><p className="text-[10px] text-slate-500">Score last calculated: {row.last_updated ? new Date(row.last_updated).toLocaleString() : (selected.phase === 'finalized' ? 'At award finalization' : 'On this leaderboard refresh')}</p>{(row.breakdown || []).map((metric) => <div key={metric.key} className="border-b border-white/10 pb-2 last:border-0 last:pb-0"><div className="flex justify-between gap-2 text-xs"><strong>{metric.name}</strong><strong className="text-sky-300">{Number(metric.points || 0).toLocaleString()} pts</strong></div><p className="mt-1 text-xs text-slate-400">{metric.reason || `${metric.value} × ${metric.weight} points per unit`}</p></div>)}<div className="flex justify-between text-xs font-black"><span>Total score</span><span className="text-sky-300">{Number(row.score || 0).toLocaleString()} pts</span></div></div>}
+          </article>)}
         </div>
         {ranking.length > 10 && <button type="button" onClick={() => setExpanded((value) => !value)} className="mx-auto mt-5 flex items-center gap-2 rounded-full border border-white/15 px-5 py-2 text-sm font-bold text-sky-300">{expanded ? 'Show top 10' : `See more (${ranking.length})`}<ChevronDown className={`h-4 w-4 transition ${expanded ? 'rotate-180' : ''}`}/></button>}
       </> : <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-slate-400"><Zap className="mx-auto mb-2 h-6 w-6 text-sky-400"/>Standings will appear when participants have qualifying activity.</div>}
-      <p className="mt-5 text-xs text-slate-500">{selected.phase === 'finalized' ? 'Final award winners.' : `Standings refresh approximately every ${REFRESH_INTERVAL / 1000} seconds. Scores are additive points per qualifying activity unit.`} {when(selected.starts_at)} – {when(selected.ends_at)}.</p>
+      <p className="mt-5 text-xs text-slate-500">{selected.phase === 'finalized' ? 'Final award winners.' : `Standings refresh approximately every ${REFRESH_INTERVAL / 1000} seconds. Each category shows qualifying activity × its published points weight.`} {when(selected.starts_at)} – {when(selected.ends_at)}.</p>
+      <Link to="/awards/transparency" className="mt-2 inline-block text-xs font-bold text-sky-300 underline">Read award rules, eligibility and scoring policy</Link>
     </>}
   </section>;
 }

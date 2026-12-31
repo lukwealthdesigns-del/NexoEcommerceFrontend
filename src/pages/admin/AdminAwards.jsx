@@ -10,6 +10,7 @@ const blank = () => ({
   title: '',
   description: '',
   rules: '',
+  change_reason: '',
   starts_at: '',
   ends_at: '',
   prizes: [{ title: '1st prize', amount: 0 }],
@@ -95,9 +96,10 @@ function Entries({ competition }) {
               <td>{row.score}</td>
 
               <td>
-                {Object.entries(row.values).map(([k, v]) => (
-                  <div key={k}>
-                    {k}: {v}
+                {(row.breakdown || []).map((item) => (
+                  <div key={item.key} className="mb-2 max-w-xs text-xs">
+                    <strong>{item.name}: {item.points} pts</strong>
+                    <p className="text-gray-500">{item.reason}</p>
                   </div>
                 ))}
               </td>
@@ -115,22 +117,22 @@ function Entries({ competition }) {
                         row.manual_scores?.[c.key] ?? ''
                       }
                       disabled={competition.status !== 'published'}
-                      onBlur={(e) =>
-                        e.target.value !== '' &&
+                      onBlur={async (e) => {
+                        if (e.target.value === '') return;
+                        const reason = await promptDialog(`Explain why ${Number(e.target.value)} points are being awarded for ${c.name}.`);
+                        if (!reason || reason.trim().length < 3) {
+                          toast.error('A clear scoring reason is required.');
+                          return;
+                        }
                         run(
-                          () =>
-                            api.put(
-                              `/admin/competitions/entries/${row.entry_id}/scores`,
-                              {
-                                scores: {
-                                  [c.key]: Number(e.target.value),
-                                },
-                              }
-                            ),
-                          'Points saved',
+                          () => api.put(`/admin/competitions/entries/${row.entry_id}/scores`, {
+                            scores: { [c.key]: Number(e.target.value) },
+                            reasons: { [c.key]: reason.trim() },
+                          }),
+                          'Points and explanation saved',
                           load
-                        )
-                      }
+                        );
+                      }}
                     />
                   </label>
                 ))}
@@ -272,6 +274,7 @@ export default function AdminAwards() {
       title: c.title,
       description: c.description,
       rules: c.rules,
+      change_reason: '',
       starts_at: local(c.starts_at),
       ends_at: local(c.ends_at),
       prizes: c.prizes,
@@ -354,7 +357,7 @@ export default function AdminAwards() {
           try {
             const { data } = await api.post('/admin/competitions/from-prompt', { prompt: naturalPrompt });
             toast.success('Award draft created. Review its dates, prizes and scoring before publishing.');
-            setForm({ title: data.title, description: data.description, rules: data.rules, starts_at: local(data.starts_at), ends_at: local(data.ends_at), prizes: data.prizes, criteria: data.criteria.map((item) => ({ metric_id: item.metric_id, weight: item.weight })), notification_settings: data.notification_settings || { in_app: true, email: false, audience: 'all' } });
+            setForm({ title: data.title, description: data.description, rules: data.rules, change_reason: '', starts_at: local(data.starts_at), ends_at: local(data.ends_at), prizes: data.prizes, criteria: data.criteria.map((item) => ({ metric_id: item.metric_id, weight: item.weight })), notification_settings: data.notification_settings || { in_app: true, email: false, audience: 'all' } });
             setEditing(data.id); setNaturalPrompt(''); load();
           } catch (error) { toast.error(getErrorMessage(error)); }
           finally { setGenerating(false); }
@@ -416,6 +419,12 @@ export default function AdminAwards() {
             }
           />
         </label>
+        {editing && list.find((item) => item.id === editing)?.status === 'published' && (
+          <label className="block rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-900 dark:bg-amber-950/30">
+            Reason for this pre-start change (shown in the public award change history)
+            <textarea className={`${input} mt-2`} rows={2} maxLength={500} value={form.change_reason || ''} onChange={(e) => setForm({ ...form, change_reason: e.target.value })} placeholder="Explain why the published award settings need to change before it starts." />
+          </label>
+        )}
 
         <div className="grid sm:grid-cols-2 gap-3">
           <label>

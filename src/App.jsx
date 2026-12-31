@@ -24,6 +24,7 @@ const CartPage = lazy(() => import('./pages/public/CartPage'));
 const CheckoutPage = lazy(() => import('./pages/public/CheckoutPage'));
 const OrderConfirmation = lazy(() => import('./pages/public/OrderConfirmation'));
 const PublicProfilePage = lazy(() => import('./pages/public/PublicProfilePage'));
+const AwardTransparency = lazy(() => import('./pages/public/AwardTransparency'));
 
 const SignUp = lazy(() => import('./pages/auth/SignUp'));
 const GoogleCallback = lazy(() => import('./pages/auth/GoogleCallback'));
@@ -166,6 +167,7 @@ function App() {
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/order-confirmation/:id" element={<OrderConfirmation />} />
           <Route path="/profile/:userId" element={<PublicProfilePage />} />
+          <Route path="/awards/transparency" element={<AwardTransparency />} />
         </Route>
 
         {/* ========================================

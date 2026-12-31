@@ -40,3 +40,13 @@
 - A Premium member who upgrades while a challenge is upcoming or live is automatically enrolled on their next authenticated awards or scorecard request.
 - Every authenticated account can view its personal all-time points breakdown in the user dashboard: followers (5 points each), approved products (2 each), and delivered paid orders (10 each), plus challenge score/rank and practical improvement tips.
 - Award countdowns use the API server timestamp to compensate for client clock drift and tick once per second.
+
+## Award transparency UI implementation (2026-12-31)
+
+- Preserved the Premium sellers carousel design and added each seller's overall rank, combined points, last-calculated time, and expandable category-by-category calculation explanations.
+- Added expandable calculation explanations to each category competition leaderboard, including the podium standings list and the separate Award Section leaderboard.
+- Added a public `/awards/transparency` page describing overall award eligibility, metric definitions, points per unit, published competition criteria, rule lock timing, and pre-start rule-change history.
+- Added private score-history display to the user dashboard.
+- Added an administrator reason field for pre-start published-award changes and requires a reason when saving manual judge scores.
+
+Validation: Source edits were reviewed and the matching backend Python syntax passed. A complete Vite build was not possible because npm dependency installation did not complete in this environment.

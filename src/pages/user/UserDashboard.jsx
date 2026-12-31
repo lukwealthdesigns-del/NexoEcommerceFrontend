@@ -63,12 +63,24 @@ const UserDashboard = () => {
   const [imageErrors, setImageErrors] = useState({});
   const [coverImageError, setCoverImageError] = useState(false);
   const [awardScorecard, setAwardScorecard] = useState(null);
+  const [awardScoreHistory, setAwardScoreHistory] = useState([]);
 
   useEffect(() => {
     let active = true;
-    api.get('/awards/me/scorecard')
-      .then(({ data }) => { if (active) setAwardScorecard(data); })
-      .catch(() => { if (active) setAwardScorecard(null); });
+    (async () => {
+      try {
+        const { data } = await api.get('/awards/me/scorecard');
+        if (active) setAwardScorecard(data);
+      } catch {
+        if (active) setAwardScorecard(null);
+      }
+      try {
+        const { data } = await api.get('/awards/me/score-history');
+        if (active && Array.isArray(data)) setAwardScoreHistory(data);
+      } catch {
+        if (active) setAwardScoreHistory([]);
+      }
+    })();
     return () => { active = false; };
   }, []);
 
@@ -473,6 +485,14 @@ const UserDashboard = () => {
               ))}
             </div>
             {(awardScorecard.challenges || []).length > 0 && <div className="mt-3 text-xs text-gray-600 dark:text-gray-300">Challenge scores: {awardScorecard.challenges.map((challenge) => `${challenge.title}: ${challenge.score} pts${challenge.rank ? ` (rank #${challenge.rank})` : ''}`).join(' · ')}</div>}
+            <details className="mt-4 rounded-xl border border-orange-200/70 bg-white/60 p-3 dark:border-orange-900/40 dark:bg-gray-900/40">
+              <summary className="cursor-pointer text-sm font-bold text-gray-800 dark:text-gray-100">View my score history</summary>
+              {awardScoreHistory.length > 0 ? <div className="mt-3 space-y-2">{awardScoreHistory.slice(-14).reverse().map((point, index, list) => {
+                const previous = list[index + 1];
+                const delta = previous ? Number(point.total_points || 0) - Number(previous.total_points || 0) : 0;
+                return <div key={point.recorded_at || index} className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2 text-xs last:border-0 dark:border-gray-800"><span className="text-gray-500">{point.recorded_at ? new Date(point.recorded_at).toLocaleString() : 'Recorded snapshot'}</span><span className="font-bold text-gray-800 dark:text-white">{Number(point.total_points || 0).toLocaleString()} pts</span><span className={delta > 0 ? 'font-bold text-green-600' : delta < 0 ? 'font-bold text-red-500' : 'text-gray-500'}>{delta > 0 ? `+${delta}` : delta < 0 ? delta : '—'}</span></div>;
+              })}</div> : <p className="mt-2 text-xs text-gray-500">Your private score history starts recording when your scorecard is viewed. Return to your dashboard over time to see your progress.</p>}
+            </details>
           </section>
         )}
 

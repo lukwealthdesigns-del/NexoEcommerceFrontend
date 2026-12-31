@@ -58,6 +58,28 @@ const PREMIUM_SELLER_TIERS = [
 ];
 
 
+const AwardPointsBreakdown = ({ breakdown = [], total = 0, compact = false }) => {
+  const [open, setOpen] = useState(false);
+  if (!Array.isArray(breakdown) || breakdown.length === 0) return null;
+  return (
+    <div className={compact ? 'mt-3 rounded-xl border border-white/10 bg-black/20 p-3' : 'mt-4 rounded-xl border border-white/10 bg-black/20 p-4'}>
+      <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}
+        className="flex w-full items-center justify-between gap-3 text-left text-sm font-bold text-amber-200">
+        <span>Why this seller earned these points</span>
+        <span className="inline-flex items-center gap-1">{open ? 'Hide details' : 'View breakdown'} <ChevronDown className={`h-4 w-4 transition ${open ? 'rotate-180' : ''}`} /></span>
+      </button>
+      {open && <div className="mt-3 space-y-3">
+        {breakdown.map((item) => <div key={item.key} className="border-t border-white/10 pt-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-white">{item.name}</strong><strong className="text-amber-300">{Number(item.points || 0).toLocaleString()} pts</strong></div>
+          <p className="mt-1 text-gray-300">{item.reason || `${item.value} qualifying units × ${item.weight} points = ${item.points} points.`}</p>
+        </div>)}
+        <div className="flex justify-between border-t border-white/15 pt-2 text-sm font-extrabold"><span>Total</span><span className="text-amber-300">{Number(total || 0).toLocaleString()} pts</span></div>
+        <p className="text-[11px] text-gray-400">Calculated from qualifying marketplace records. See the award transparency page for eligibility definitions.</p>
+      </div>}
+    </div>
+  );
+};
+
 const HeroCategoryDropdown = ({ value, options, onChange, placeholder, disabled = false, ariaLabel }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [filter, setFilter] = useState('');
@@ -296,7 +318,7 @@ const LandingPage = () => {
           .map((row) => {
             const seller = premiumById.get(String(row.user_id));
             return seller
-              ? { ...seller, award_rank: row.rank, award_points: row.score, award_values: row.values }
+              ? { ...seller, award_rank: row.rank, award_points: row.score, award_values: row.values, award_breakdown: row.breakdown || [], award_last_updated: row.last_updated }
               : null;
           })
           .filter(Boolean);
@@ -940,7 +962,7 @@ const LandingPage = () => {
               .map((row) => {
                 const seller = premiumById.get(String(row.user_id));
                 return seller
-                  ? { ...seller, award_rank: row.rank, award_points: row.score, award_values: row.values }
+                  ? { ...seller, award_rank: row.rank, award_points: row.score, award_values: row.values, award_breakdown: row.breakdown || [], award_last_updated: row.last_updated }
                   : null;
               })
               .filter(Boolean);
@@ -2736,10 +2758,8 @@ const LandingPage = () => {
                               @{String(sellerUsername).replace(/^@/, '')}
                             </p>
                             <div className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: sellerTier.accent }}>
-                              <span className="flex h-4 w-4 items-center justify-center rounded-full border text-[10px]" style={{ borderColor: sellerTier.accent }}>
-                                ✓
-                              </span>
-                              Marketplace leaderboard
+                              <span className="flex h-4 w-4 items-center justify-center rounded-full border text-[10px]" style={{ borderColor: sellerTier.accent }}>✓</span>
+                              {(seller.award_rank || index + 1) === 1 ? 'Overall Premium Champion' : 'Premium award leaderboard'}
                             </div>
                           </div>
                         </div>
@@ -2766,6 +2786,14 @@ const LandingPage = () => {
                               Membership
                             </p>
                           </div>
+                        </div>
+                        <div className="mt-4 rounded-xl border border-amber-300/25 bg-black/25 px-4 py-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div><p className="text-[11px] font-bold uppercase tracking-wider text-amber-200">Overall award rank</p><p className="text-xl font-black text-white">#{seller.award_rank || index + 1}</p></div>
+                            <div className="text-right"><p className="text-[11px] uppercase tracking-wider text-gray-300">Total points</p><p className="text-xl font-black text-amber-300">{Number(seller.award_points || 0).toLocaleString()} pts</p></div>
+                          </div>
+                          <p className="mt-1 text-right text-[10px] text-gray-400">Updated {seller.award_last_updated ? new Date(seller.award_last_updated).toLocaleTimeString() : 'when leaderboard refreshed'}</p>
+                          <AwardPointsBreakdown breakdown={seller.award_breakdown} total={seller.award_points || 0} compact />
                         </div>
 
                         {/* VISIT STORE BUTTON */}
@@ -2833,6 +2861,7 @@ const LandingPage = () => {
               <p className="mt-3 text-center text-xs text-gray-500 dark:text-gray-400">
                 Swipe to explore more Premium sellers
               </p>
+              <p className="mt-2 text-center text-sm"><Link to="/awards/transparency" className="font-semibold text-orange-600 underline dark:text-orange-300">See how award points are calculated</Link></p>
             </div>
           ) : (
             <div className="rounded-3xl border border-orange-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-8 sm:p-10 text-center shadow-sm">

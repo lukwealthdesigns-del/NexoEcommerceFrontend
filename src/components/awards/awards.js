@@ -10,6 +10,8 @@ export const normalizeParticipant = (row = {}, index = 0) => ({
   avatar_url: row.avatar_url || row.avatar || row.profile_picture || row.profile_image || null,
   score: Number(row.score ?? row.points ?? 0),
   values: row.values || {},
+  breakdown: Array.isArray(row.breakdown) ? row.breakdown : (Array.isArray(row.score_breakdown) ? row.score_breakdown : []),
+  last_updated: row.last_updated || row.recorded_at || null,
   verified_seller: Boolean(row.verified_seller),
   prize: row.prize_title || row.prize || null,
 });

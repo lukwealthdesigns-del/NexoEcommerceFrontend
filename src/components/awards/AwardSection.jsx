@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Trophy } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -23,6 +23,7 @@ function Competition({ item, offset, onChange }) {
   const navigate = useNavigate();
   const [board, setBoard] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [expandedRows, setExpandedRows] = useState({});
   const open = item.phase === 'upcoming' || item.phase === 'live';
 
   const join = async () => {
@@ -63,7 +64,7 @@ function Competition({ item, offset, onChange }) {
       </ol>
       <p className="text-sm dark:text-gray-300">
         <strong>How winners are chosen:</strong>{' '}
-        {item.criteria.map((c) => `${c.name} (${Math.round((100 * c.weight) / item.criteria.reduce((s, x) => s + x.weight, 0))}%)`).join(', ')}
+        {item.criteria.map((c) => `${c.name} (${c.weight} points per qualifying unit)`).join(', ')}
       </p>
       {item.rules && <details className="text-sm dark:text-gray-300"><summary className="cursor-pointer underline">Full rules</summary><p className="whitespace-pre-line mt-2">{item.rules}</p></details>}
       {item.winners.length > 0 && (
@@ -77,14 +78,19 @@ function Competition({ item, offset, onChange }) {
           : <button type="button" className={button} onClick={join} disabled={busy}>Enter competition</button>)}
         {item.phase !== 'upcoming' && <button type="button" className={ghost} onClick={toggleBoard} aria-expanded={Boolean(board)}>{board ? 'Hide' : 'Show'} leaderboard</button>}
         <span className="text-sm text-gray-500">{item.entrants} entrant{item.entrants === 1 ? '' : 's'}</span>
+        <Link to="/awards/transparency" className="text-sm font-semibold text-orange-600 underline">Scoring transparency</Link>
       </div>
       {board && (board.length === 0 ? <p className="text-sm text-gray-500">No entries yet.</p> : (
         <table className="w-full text-sm dark:text-gray-200">
-          <thead><tr className="text-left"><th className="py-1">#</th><th>Seller</th><th className="text-right">Score</th></tr></thead>
+          <thead><tr className="text-left"><th className="py-1">#</th><th>Seller</th><th className="text-right">Score</th><th className="text-right">Breakdown</th></tr></thead>
           <tbody>{board.map((row) => (
-            <tr key={row.user_id} className="border-t border-gray-200 dark:border-gray-700">
-              <td className="py-1">{row.rank}</td><td><Link to={`/profile/${row.user_id}`} className="underline">{row.username}</Link></td><td className="text-right">{row.score}</td>
-            </tr>
+            <React.Fragment key={row.user_id}>
+              <tr className="border-t border-gray-200 dark:border-gray-700">
+                <td className="py-2">{row.rank}</td><td><Link to={`/profile/${row.user_id}`} className="underline">{row.username}</Link></td><td className="text-right">{row.score} pts</td>
+                <td className="text-right"><button type="button" className="text-orange-600 underline" aria-expanded={Boolean(expandedRows[row.user_id])} onClick={() => setExpandedRows((old) => ({ ...old, [row.user_id]: !old[row.user_id] }))}>{expandedRows[row.user_id] ? 'Hide' : 'Why?'}</button></td>
+              </tr>
+              {expandedRows[row.user_id] && <tr className="bg-gray-50 dark:bg-gray-900"><td colSpan={4} className="p-3"><div className="space-y-2"><p className="text-xs text-gray-500">Last calculated: {row.last_updated ? new Date(row.last_updated).toLocaleString() : 'On this leaderboard refresh'}</p>{(row.breakdown || []).length ? (row.breakdown || []).map((metric) => <div key={metric.key} className="border-b border-gray-200 pb-2 text-xs dark:border-gray-700"><div className="flex justify-between gap-2"><strong>{metric.name}</strong><strong>{metric.points} pts</strong></div><p className="mt-1 text-gray-600 dark:text-gray-400">{metric.reason}</p></div>) : <p className="text-xs text-gray-500">Detailed explanations are not available for this historical result.</p>}<p className="font-bold">Total: {row.score} points</p></div></td></tr>}
+            </React.Fragment>
           ))}</tbody>
         </table>
       ))}
