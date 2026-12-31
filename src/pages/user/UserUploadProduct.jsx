@@ -131,7 +131,7 @@ const UserUploadProduct = () => {
         setPromotionEndAt(toDateTimeLocal(product.promotion_end_at));
       } catch (error) {
         console.error('Load product error:', error);
-        toast.error(error?.response?.data?.detail || error.message || 'Unable to load this product.');
+        toast.error(getErrorMessage(error) || 'Unable to load this product.');
         navigate('/dashboard/listings');
       } finally {
         if (!cancelled) setLoadingProduct(false);

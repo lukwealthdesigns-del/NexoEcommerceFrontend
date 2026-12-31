@@ -58,15 +58,16 @@ const PREMIUM_SELLER_TIERS = [
 ];
 
 
-const AwardPointsBreakdown = ({ breakdown = [], total = 0, compact = false }) => {
+const AwardPointsBreakdown = ({ breakdown = [], total = 0, compact = false, resetKey }) => {
   const [open, setOpen] = useState(false);
+  useEffect(() => { setOpen(false); }, [resetKey]);
   if (!Array.isArray(breakdown) || breakdown.length === 0) return null;
   return (
-    <div className={compact ? 'mt-3 rounded-xl border border-white/10 bg-black/20 p-3' : 'mt-4 rounded-xl border border-white/10 bg-black/20 p-4'}>
+    <div className={compact ? 'mt-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2' : 'mt-4 rounded-xl border border-white/10 bg-black/20 p-4'}>
       <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}
         className="flex w-full items-center justify-between gap-3 text-left text-sm font-bold text-amber-200">
-        <span>Why this seller earned these points</span>
-        <span className="inline-flex items-center gap-1">{open ? 'Hide details' : 'View breakdown'} <ChevronDown className={`h-4 w-4 transition ${open ? 'rotate-180' : ''}`} /></span>
+        <span className="text-xs font-extrabold text-white">{Number(total || 0).toLocaleString()} total points</span>
+        <span className="inline-flex items-center gap-1 text-xs">{open ? 'Hide breakdown' : 'View breakdown'} <ChevronDown className={`h-4 w-4 transition ${open ? 'rotate-180' : ''}`} /></span>
       </button>
       {open && <div className="mt-3 space-y-3">
         {breakdown.map((item) => <div key={item.key} className="border-t border-white/10 pt-2 text-xs">
@@ -2634,7 +2635,7 @@ const LandingPage = () => {
                   touchStartXRef.current = null;
                   setPremiumCarouselPaused(false);
                 }}
-                className="premium-seller-scroll flex w-full max-w-[1000px] mx-auto overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-[28px]"
+                className="premium-seller-scroll flex w-full max-w-[1000px] mx-auto items-start overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-[28px]"
                 style={{ WebkitOverflowScrolling: 'touch' }}
                 aria-label="Premium seller carousel"
               >
@@ -2659,7 +2660,7 @@ const LandingPage = () => {
                   return (
                     <article
                       key={getSellerId(seller) || index}
-                      className="min-w-full w-full snap-start overflow-hidden rounded-[28px] border bg-[#171717] text-white shadow-[0_18px_55px_rgba(0,0,0,0.28)]"
+                      className="min-w-full w-full self-start snap-start overflow-hidden rounded-[28px] border bg-[#171717] text-white shadow-[0_18px_55px_rgba(0,0,0,0.28)]"
                       style={tierStyle}
                     >
                       {/* RECENT SELLER PRODUCTS SHOWROOM */}
@@ -2790,10 +2791,8 @@ const LandingPage = () => {
                         <div className="mt-4 rounded-xl border border-amber-300/25 bg-black/25 px-4 py-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div><p className="text-[11px] font-bold uppercase tracking-wider text-amber-200">Overall award rank</p><p className="text-xl font-black text-white">#{seller.award_rank || index + 1}</p></div>
-                            <div className="text-right"><p className="text-[11px] uppercase tracking-wider text-gray-300">Total points</p><p className="text-xl font-black text-amber-300">{Number(seller.award_points || 0).toLocaleString()} pts</p></div>
                           </div>
-                          <p className="mt-1 text-right text-[10px] text-gray-400">Updated {seller.award_last_updated ? new Date(seller.award_last_updated).toLocaleTimeString() : 'when leaderboard refreshed'}</p>
-                          <AwardPointsBreakdown breakdown={seller.award_breakdown} total={seller.award_points || 0} compact />
+                          <AwardPointsBreakdown breakdown={seller.award_breakdown} total={seller.award_points || 0} compact resetKey={premiumActiveIndex} />
                         </div>
 
                         {/* VISIT STORE BUTTON */}

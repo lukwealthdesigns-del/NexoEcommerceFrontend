@@ -41,7 +41,7 @@ export default function GoogleCallback() {
       window.history.replaceState(null, '', window.location.pathname);
       signIn();
     } catch (error) {
-      toast.error(error.message);
+      toast.error(getErrorMessage(error));
       navigate('/signin', { replace: true });
     }
   }, []);

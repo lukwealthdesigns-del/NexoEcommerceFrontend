@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 
 import { premiumService } from '../../services/premium';
+import { getErrorMessage } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
 
@@ -321,15 +322,7 @@ const UserPremium = () => {
         error
       );
 
-      const backendMessage =
-        error?.response?.data?.detail ||
-        error?.response?.data?.message ||
-        error?.message;
-
-      toast.error(
-        backendMessage ||
-          'Payment could not be verified or Premium could not be activated.'
-      );
+      toast.error(getErrorMessage(error) || 'Payment could not be verified or Premium could not be activated.');
     } finally {
       setPaymentVerifying(false);
       setProcessing(false);
@@ -461,13 +454,7 @@ const UserPremium = () => {
         error
       );
 
-      const message =
-        error?.response?.data?.detail ||
-        error?.response?.data?.message ||
-        error?.message ||
-        'Unable to initialize Premium payment';
-
-      toast.error(message);
+      toast.error(getErrorMessage(error) || 'Unable to initialize Premium payment. Please try again.');
 
       setProcessing(false);
       setSelectedPlan(null);
@@ -507,10 +494,7 @@ const UserPremium = () => {
           error
         );
 
-        toast.error(
-          error?.response?.data?.detail ||
-            'Failed to cancel subscription'
-        );
+        toast.error(getErrorMessage(error) || 'Failed to cancel subscription. Please try again.');
       } finally {
         setProcessing(false);
       }

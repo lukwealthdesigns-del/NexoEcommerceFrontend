@@ -6,6 +6,7 @@ import { Plus, Trash2, UserCog, RefreshCw, Copy } from 'lucide-react';
 import { adminService } from '../../services/admin';
 import { formatDate } from '../../utils/formatters';
 import toast from 'react-hot-toast';
+import { getErrorMessage } from '../../services/api';
 
 const ROLE_OPTIONS = [['admin', 'Admin (all areas)'], ['order_admin', 'Order admin'], ['product_admin', 'Product admin'], ['message_admin', 'Message admin'], ['user_admin', 'User admin'], ['finance_admin', 'Finance admin'], ['marketing_admin', 'Marketing and awards admin']];
 
@@ -80,15 +81,7 @@ const AdminAdmins = () => {
       loadAdmins();
     } catch (error) {
       console.error('Create admin error:', error);
-      let errorMessage = 'Failed to create admin';
-      if (error.response?.data?.detail) {
-        if (typeof error.response.data.detail === 'string') {
-          errorMessage = error.response.data.detail;
-        } else if (Array.isArray(error.response.data.detail)) {
-          errorMessage = error.response.data.detail[0]?.msg || errorMessage;
-        }
-      }
-      toast.error(errorMessage);
+      toast.error(getErrorMessage(error));
     }
   };
 

@@ -19,7 +19,7 @@ import {
   FileText,
 } from 'lucide-react';
 
-import api from '../../services/api';
+import api, { getErrorMessage } from '../../services/api';
 import { startGoogleSignIn } from '../../lib/google';
 
 const signupSchema = z
@@ -149,17 +149,7 @@ export default function SignUp() {
         state: { email: payload.email },
       });
     } catch (error) {
-      const message =
-        error?.response?.data?.detail ||
-        error?.response?.data?.message ||
-        error?.message ||
-        'Unable to create your account. Please try again.';
-
-      setServerError(
-        Array.isArray(message)
-          ? message.map((item) => item.msg || String(item)).join(' ')
-          : String(message)
-      );
+      setServerError(getErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -180,7 +170,7 @@ export default function SignUp() {
     try {
       startGoogleSignIn({ acceptedTerms: true });
     } catch (error) {
-      setServerError(error.message);
+      setServerError(getErrorMessage(error));
       setIsGoogleSubmitting(false);
     }
   };

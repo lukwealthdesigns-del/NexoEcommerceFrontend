@@ -48,7 +48,7 @@ export default function AIChatWidget() {
       });
       update((m) => ({ ...m, products: result?.products || [], handoff: result?.handoff }));
     } catch (error) {
-      update((m) => (error.name === 'AbortError' ? { ...m, content: m.content || 'Stopped.' } : { ...m, content: error.message, error: true }));
+      update((m) => (error.name === 'AbortError' ? { ...m, content: m.content || 'Stopped.' } : { ...m, content: 'Chat is temporarily unavailable. Please try again shortly.', error: true }));
     } finally {
       setBusy(false);
     }

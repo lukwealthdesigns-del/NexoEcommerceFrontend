@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Mail, Lock, Eye, EyeOff, AlertCircle, UserPlus } from 'lucide-react';
-import api from '../../services/api';
+import api, { getErrorMessage } from '../../services/api';
 import { startGoogleSignIn } from '../../lib/google';
 import { completeSignIn } from '../../lib/session';
 import toast from 'react-hot-toast';
@@ -49,10 +49,11 @@ const SignIn = () => {
       if (errorDetail === 'two_factor_required') {
         setNeedsCode(true);
       } else if (statusCode === 429) {
-        setLoginError(errorDetail);
-      } else if (statusCode === 404 || !error.response) {
-        setLoginError("Unable to connect to server. Please make sure the backend is running on port 8080.");
-        toast.error("Server connection failed");
+        setLoginError(getErrorMessage(error));
+      } else if (!error.response || statusCode === 404) {
+        const message = getErrorMessage(error);
+        setLoginError(message);
+        toast.error(message);
       } else if (statusCode === 401) {
         if (errorDetail === "USER_NOT_FOUND" || errorDetail === "Invalid email or password") {
           setLoginError("No account found with this email address.");
@@ -68,8 +69,9 @@ const SignIn = () => {
             navigate('/verify-otp', { state: { email: data.email } });
           }, 2000);
         } else {
-          setLoginError(errorDetail || "Invalid email or password");
-          toast.error("Login failed");
+          const message = getErrorMessage(error) || "Your sign-in details could not be verified. Please try again.";
+          setLoginError(message);
+          toast.error(message);
         }
       } else if (statusCode === 403) {
         setLoginError("Your account has been suspended. Please contact support.");
@@ -87,7 +89,9 @@ const SignIn = () => {
     try {
       startGoogleSignIn();
     } catch (error) {
-      setLoginError(error.message);
+      const message = getErrorMessage(error);
+      setLoginError(message);
+      toast.error(message);
     }
   };
 

@@ -317,10 +317,34 @@ api.get = (url, config = {}) => {
    RESPONSE INTERCEPTOR
 ========================================================= */
 
+const isTechnicalErrorText = (value) => typeof value === 'string' && /localhost|127\.0\.0\.1|\bbackend\b|\bserver (?:is )?running\b|\bport\s*\d+|https?:\/\/|traceback|sqlalchemy|psycopg|connection refused|econnrefused|internal server error|server error|database|request failed with status code|axioserror/i.test(value);
+
+const sanitizeErrorForDisplay = (error) => {
+  const status = error?.response?.status;
+  const fallback = !error?.response
+    ? 'We’re having trouble connecting right now. Please check your internet connection and try again.'
+    : status >= 500
+      ? 'Something went wrong while processing your request. Please try again shortly.'
+      : status === 401
+        ? 'Your sign-in details could not be verified. Please check them and try again.'
+        : status === 403
+          ? 'You don’t have permission to complete this action. Please contact support if you need help.'
+          : 'We couldn’t complete that request. Please review your details and try again.';
+  if (!error?.response || isTechnicalErrorText(error.message)) error.message = fallback;
+  const data = error?.response?.data;
+  if (data && typeof data === 'object') {
+    if (isTechnicalErrorText(data.detail)) data.detail = fallback;
+    else if (Array.isArray(data.detail) && data.detail.some((item) => isTechnicalErrorText(item?.msg))) data.detail = fallback;
+    if (isTechnicalErrorText(data.message)) data.message = fallback;
+  }
+  return error;
+};
+
 api.interceptors.response.use(
   (response) => response,
 
   async (error) => {
+    sanitizeErrorForDisplay(error);
     const request = error.config;
 
     if (!request) {
@@ -426,32 +450,28 @@ api.interceptors.response.use(
 ========================================================= */
 
 export const getErrorMessage = (error) => {
-  const detail = error.response?.data?.detail;
+  const detail = error?.response?.data?.detail;
+  const candidate = typeof detail === 'string'
+    ? detail
+    : Array.isArray(detail)
+      ? detail.map((item) => item?.msg).filter(Boolean).join(', ')
+      : error?.response?.data?.message;
 
-  if (typeof detail === 'string') {
-    return detail;
+  const technical = /localhost|127\.0\.0\.1|\bbackend\b|\bserver (?:is )?running\b|\bport\s*\d+|https?:\/\/|traceback|sqlalchemy|psycopg|connection refused|econnrefused|internal server error|server error|database|request failed with status code|axioserror/i;
+  if (error?.code === 'ECONNABORTED') {
+    return 'This is taking longer than expected. Please check your connection and try again.';
   }
-
-  if (Array.isArray(detail)) {
-    return detail
-      .map((item) => item.msg)
-      .filter(Boolean)
-      .join(', ');
+  if (!error?.response) {
+    return 'We’re having trouble connecting right now. Please check your internet connection and try again.';
   }
-
-  if (error.code === 'ECONNABORTED') {
-    return 'The request took too long. Check your connection and try again.';
+  if (typeof candidate === 'string' && candidate.trim() && !technical.test(candidate)) {
+    return candidate.trim();
   }
-
-  if (!error.response) {
-    return 'Unable to connect to the server. Check your internet connection and try again.';
-  }
-
-  return (
-    error.response?.data?.message ||
-    error.message ||
-    'Something went wrong. Please try again.'
-  );
+  if (error.response.status === 401) return 'Your sign-in details could not be verified. Please check them and try again.';
+  if (error.response.status === 403) return 'You don’t have permission to complete this action. Please contact support if you need help.';
+  if (error.response.status === 404) return 'We couldn’t find what you’re looking for. Please refresh and try again.';
+  if (error.response.status >= 500) return 'Something went wrong while processing your request. Please try again shortly.';
+  return 'We couldn’t complete that request. Please review your details and try again.';
 };
 
 /* =========================================================

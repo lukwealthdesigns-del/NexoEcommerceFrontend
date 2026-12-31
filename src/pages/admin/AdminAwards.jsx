@@ -96,12 +96,15 @@ function Entries({ competition }) {
               <td>{row.score}</td>
 
               <td>
-                {(row.breakdown || []).map((item) => (
-                  <div key={item.key} className="mb-2 max-w-xs text-xs">
-                    <strong>{item.name}: {item.points} pts</strong>
-                    <p className="text-gray-500">{item.reason}</p>
-                  </div>
-                ))}
+                <button type="button" className={ghost} aria-expanded={Boolean(expandedRows[row.entry_id])}
+                  onClick={() => setExpandedRows((old) => ({ ...old, [row.entry_id]: !old[row.entry_id] }))}>
+                  {expandedRows[row.entry_id] ? 'Hide breakdown' : `View breakdown (${(row.breakdown || []).length})`}
+                </button>
+                {expandedRows[row.entry_id] && <div className="mt-2 max-w-xs space-y-2 text-xs">
+                  {(row.breakdown || []).map((item) => <div key={item.key} className="border-t border-gray-200 pt-2 dark:border-gray-700">
+                    <strong>{item.name}: {item.points} pts</strong><p className="text-gray-500">{item.reason}</p>
+                  </div>)}
+                </div>}
               </td>
 
               <td>
@@ -190,6 +193,9 @@ export default function AdminAwards() {
   const [open, setOpen] = useState(null);
   const [naturalPrompt, setNaturalPrompt] = useState('');
   const [generating, setGenerating] = useState(false);
+  const [overallWeights, setOverallWeights] = useState({ followers: 5, products_listed: 2, completed_orders: 10 });
+  const [savingOverallWeights, setSavingOverallWeights] = useState(false);
+  const [expandedRows, setExpandedRows] = useState({});
 
   const [metric, setMetric] = useState({
     name: '',
@@ -209,6 +215,9 @@ export default function AdminAwards() {
       null,
       (r) => setMeta(r.data)
     );
+    run(() => api.get('/admin/awards/overall-scoring'), null, (r) => {
+      if (r.data?.weights) setOverallWeights(r.data.weights);
+    });
   }, []);
 
   useEffect(() => {
@@ -349,6 +358,23 @@ export default function AdminAwards() {
       </h1>
 
       <section className={`${card} space-y-3`}>
+        <div><h2 className="font-semibold">Overall award scoring</h2><p className="mt-1 text-sm text-gray-500">Set how many points each approved marketplace activity earns in the overall leaderboard. These values also update the public scoring explanation and personal scorecards.</p></div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[['followers','Followers'],['products_listed','Approved products'],['completed_orders','Delivered paid orders']].map(([key,label]) => <label key={key} className="block text-sm font-medium">{label}<input className={`${input} mt-1`} type="number" min="0.1" max="1000" step="0.1" value={overallWeights[key]} onChange={(event) => setOverallWeights((old) => ({ ...old, [key]: event.target.value }))}/><span className="text-xs text-gray-500">Points per qualifying unit</span></label>)}
+        </div>
+        <button type="button" className={button} disabled={savingOverallWeights} onClick={async () => {
+          setSavingOverallWeights(true);
+          try {
+            const payload = Object.fromEntries(Object.entries(overallWeights).map(([key,value]) => [key, Number(value)]));
+            if (Object.values(payload).some((value) => !Number.isFinite(value) || value <= 0 || value > 1000)) throw new Error('Enter a point value greater than 0 and no more than 1,000 for each category.');
+            const { data } = await api.put('/admin/awards/overall-scoring', payload);
+            setOverallWeights(data.weights); toast.success('Overall award scoring updated.');
+          } catch (error) { toast.error(getErrorMessage(error)); }
+          finally { setSavingOverallWeights(false); }
+        }}>{savingOverallWeights ? 'Saving…' : 'Save overall scoring'}</button>
+      </section>
+
+      <section className={`${card} space-y-3`}>
         <h2 className="font-semibold">Create an award from natural language</h2>
         <p className="text-sm text-gray-500">Describe the award and scoring rules. A draft will be created with supported metrics and point rates for review before publishing.</p>
         <textarea className={input} rows={3} value={naturalPrompt} onChange={(event) => setNaturalPrompt(event.target.value)} placeholder="Run a 30-day seller award. Give 5 points for every follower, 2 points for every approved product listing and 10 points for every completed order." />
@@ -357,7 +383,7 @@ export default function AdminAwards() {
           try {
             const { data } = await api.post('/admin/competitions/from-prompt', { prompt: naturalPrompt });
             toast.success('Award draft created. Review its dates, prizes and scoring before publishing.');
-            setForm({ title: data.title, description: data.description, rules: data.rules, change_reason: '', starts_at: local(data.starts_at), ends_at: local(data.ends_at), prizes: data.prizes, criteria: data.criteria.map((item) => ({ metric_id: item.metric_id, weight: item.weight })), notification_settings: data.notification_settings || { in_app: true, email: false, audience: 'all' } });
+            setForm({ title: data.title, description: data.description, rules: data.rules, change_reason: '', starts_at: local(data.starts_at), ends_at: local(data.ends_at), prizes: data.prizes, criteria: /\ball\s+(?:categories|category|measures|criteria|metrics)\b/i.test(naturalPrompt) ? [{ metric_id: '__all__', weight: data.criteria?.[0]?.weight || 1 }] : data.criteria.map((item) => ({ metric_id: item.metric_id, weight: item.weight })), notification_settings: data.notification_settings || { in_app: true, email: false, audience: 'all' } });
             setEditing(data.id); setNaturalPrompt(''); load();
           } catch (error) { toast.error(getErrorMessage(error)); }
           finally { setGenerating(false); }
@@ -550,18 +576,21 @@ export default function AdminAwards() {
                 aria-label="Measure"
                 required
                 value={c.metric_id}
-                onChange={(e) =>
-                  row(
-                    'criteria',
-                    i,
-                    'metric_id',
-                    e.target.value
-                  )
-                }
+                onChange={(e) => {
+                  const nextMetric = e.target.value;
+                  if (nextMetric === '__all__') {
+                    setForm((current) => ({ ...current, criteria: [{ metric_id: '__all__', weight: c.weight || 1 }] }));
+                  } else if (c.metric_id === '__all__') {
+                    setForm((current) => ({ ...current, criteria: [{ metric_id: nextMetric, weight: c.weight || 1 }] }));
+                  } else {
+                    row('criteria', i, 'metric_id', nextMetric);
+                  }
+                }}
               >
                 <option value="">
                   Choose a measure
                 </option>
+                <option value="__all__">All categories (include every available measure)</option>
 
                 {meta.metrics.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -611,18 +640,12 @@ export default function AdminAwards() {
           <button
             type="button"
             className={ghost}
-            onClick={() =>
-              setForm({
-                ...form,
-                criteria: [
-                  ...form.criteria,
-                  { metric_id: '', weight: 1 },
-                ],
-              })
-            }
+            disabled={form.criteria.some((item) => item.metric_id === '__all__')}
+            onClick={() => setForm((current) => ({ ...current, criteria: [...current.criteria, { metric_id: '', weight: 1 }] }))}
           >
             Add measure
           </button>
+          {form.criteria.some((item) => item.metric_id === '__all__') && <p className="text-xs text-gray-500">All categories includes every available measure, including custom judging measures. Choose All by itself; the point rate applies to each measure.</p>}
         </fieldset>
 
         <div className="rounded-xl border border-gray-200 p-3 dark:border-gray-700 space-y-3">

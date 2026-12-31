@@ -40,6 +40,7 @@ const UserMessages = lazy(() => import('./pages/user/UserMessages'));
 const UserOrders = lazy(() => import('./pages/user/UserOrders'));
 const OrderDetails = lazy(() => import('./pages/user/OrderDetails'));
 const UserPremium = lazy(() => import('./pages/user/UserPremium'));
+const PremiumPaymentSuccess = lazy(() => import('./pages/user/PremiumPaymentSuccess'));
 const UserProfile = lazy(() => import('./pages/user/UserProfile'));
 const UserSales = lazy(() => import('./pages/user/UserSales'));
 const UserSettings = lazy(() => import('./pages/user/UserSettings'));
@@ -251,6 +252,10 @@ function App() {
           <Route
             path="/dashboard/premium"
             element={<UserPremium />}
+          />
+          <Route
+            path="/dashboard/premium/success"
+            element={<PremiumPaymentSuccess />}
           />
 
           {/* Profile */}

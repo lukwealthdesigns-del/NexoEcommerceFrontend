@@ -1,6 +1,6 @@
 import { optimized } from '../../lib/media';
 import PageSkeleton from '../../components/ui/PageSkeleton';
-import { API_URL } from '../../services/api';
+import { API_URL, getErrorMessage } from '../../services/api';
       
 
       
@@ -244,10 +244,7 @@ const UserProfile = () => {
       console.error('Error response:', error.response);
       console.error('Error message:', error.message);
 
-      const errorMsg =
-        error.response?.data?.detail ||
-        error.message ||
-        'Failed to upload avatar';
+      const errorMsg = getErrorMessage(error);
 
       toast.error(errorMsg, { id: toastId, duration: 5000 });
     } finally {
@@ -300,10 +297,7 @@ const UserProfile = () => {
     } catch (error) {
       console.error('Cover upload error:', error);
 
-      const errorMsg =
-        error.response?.data?.detail ||
-        error.message ||
-        'Failed to upload cover photo';
+      const errorMsg = getErrorMessage(error);
 
       toast.error(errorMsg, {
         id: toastId,
@@ -340,10 +334,7 @@ const UserProfile = () => {
     } catch (error) {
       console.error('Remove cover error:', error);
 
-      const errorMsg =
-        error.response?.data?.detail ||
-        error.message ||
-        'Failed to remove cover photo';
+      const errorMsg = getErrorMessage(error);
 
       toast.error(errorMsg, {
         id: toastId,

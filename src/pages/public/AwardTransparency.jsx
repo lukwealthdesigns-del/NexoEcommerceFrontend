@@ -1,17 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, Trophy, Info, LockKeyhole } from 'lucide-react';
 import api from '../../services/api';
 
 const fmt = (value) => value ? new Date(value).toLocaleString() : 'Not recorded';
+let transparencyCache = null;
+let transparencyCacheAt = 0;
 
 export default function AwardTransparency() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, []);
   useEffect(() => {
     let active = true;
-    api.get('/awards/transparency').then(({ data: result }) => { if (active) setData(result); })
-      .catch(() => { if (active) setError('Award transparency information is temporarily unavailable. Please try again shortly.'); });
+    if (transparencyCache && Date.now() - transparencyCacheAt < 15000) setData(transparencyCache);
+    api.get('/awards/transparency').then(({ data: result }) => {
+      transparencyCache = result;
+      transparencyCacheAt = Date.now();
+      if (active) { setData(result); setError(''); }
+    }).catch(() => {
+      if (active && !transparencyCache) setError('Award transparency information is temporarily unavailable. Please try again shortly.');
+    });
     return () => { active = false; };
   }, []);
 
