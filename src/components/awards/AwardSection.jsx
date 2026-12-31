@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Trophy } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api, { getErrorMessage } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
-import { button, card, ghost, naira, when } from '../../lib/ui';
+import { card, ghost, naira, when } from '../../lib/ui';
 
 const PHASES = { upcoming: 'Opens soon', live: 'Live now', judging: 'Judging', finalized: 'Winners announced' };
 
@@ -18,23 +18,13 @@ function TimeLeft({ to, offset }) {
   return <span className="font-mono tabular-nums">{Math.floor(seconds / 86400)}d {Math.floor(seconds / 3600) % 24}h {Math.floor(seconds / 60) % 60}m {seconds % 60}s</span>;
 }
 
-function Competition({ item, offset, onChange }) {
+function Competition({ item, offset }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const navigate = useNavigate();
   const [board, setBoard] = useState(null);
-  const [busy, setBusy] = useState(false);
   const [expandedRows, setExpandedRows] = useState({});
   const open = item.phase === 'upcoming' || item.phase === 'live';
 
-  const join = async () => {
-    if (!isAuthenticated) return navigate('/signin', { state: { from: '/' } });
-    setBusy(true);
-    try { await api.post(`/awards/${item.id}/join`); toast.success('You are in. Good luck!'); onChange(); }
-    catch (error) {
-      toast.error(getErrorMessage(error));
-      if (error.response?.status === 403) navigate('/dashboard/premium');
-    } finally { setBusy(false); }
-  };
+
 
   const toggleBoard = async () => {
     if (board) return setBoard(null);
@@ -64,7 +54,7 @@ function Competition({ item, offset, onChange }) {
       </ol>
       <p className="text-sm dark:text-gray-300">
         <strong>How winners are chosen:</strong>{' '}
-        {item.criteria.map((c) => `${c.name} (${c.weight} points per qualifying unit)`).join(', ')}
+        2 points per new follower, 2 points per product approved during the season, and 10 points per qualifying completed order. Premium members receive a one-time 10,000-point season bonus. {item.criteria.filter((c) => !['new_followers','followers','total_followers','products_listed','sales_count','completed_orders'].includes(c.key)).map((c) => `${c.name} (${c.weight} points per qualifying unit)`).join(', ')}
       </p>
       {item.rules && <details className="text-sm dark:text-gray-300"><summary className="cursor-pointer underline">Full rules</summary><p className="whitespace-pre-line mt-2">{item.rules}</p></details>}
       {item.winners.length > 0 && (
@@ -72,12 +62,11 @@ function Competition({ item, offset, onChange }) {
           <li key={w.id} className="dark:text-gray-200">🏆 <Link className="underline" to={`/profile/${w.user_id}`}>{w.username}</Link>: {w.prize_title}</li>
         ))}</ul>
       )}
+      {item.joined && open && <p className="text-sm font-semibold text-green-700 dark:text-green-400">You are automatically entered in this award.</p>}
+      {item.show_premium_invitation && <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-500/10"><p className="text-sm leading-6 text-gray-800 dark:text-amber-100">{item.premium_invitation}</p><Link to="/dashboard/premium" className="mt-3 inline-flex rounded-full bg-[#ff6b35] px-4 py-2 text-sm font-bold text-white">Become Premium — Claim Your 10,000 Points</Link></div>}
       <div className="flex flex-wrap gap-2 items-center">
-        {open && (item.joined
-          ? <span className="font-semibold text-green-700 dark:text-green-400">You have entered</span>
-          : <button type="button" className={button} onClick={join} disabled={busy}>Enter competition</button>)}
         {item.phase !== 'upcoming' && <button type="button" className={ghost} onClick={toggleBoard} aria-expanded={Boolean(board)}>{board ? 'Hide' : 'Show'} leaderboard</button>}
-        <span className="text-sm text-gray-500">{item.entrants} entrant{item.entrants === 1 ? '' : 's'}</span>
+        <span className="text-sm text-gray-500">{item.entrants} participant{item.entrants === 1 ? '' : 's'}</span>
         <Link to="/awards/transparency" className="text-sm font-semibold text-orange-600 underline">Scoring transparency</Link>
       </div>
       {board && (board.length === 0 ? <p className="text-sm text-gray-500">No entries yet.</p> : (
@@ -112,7 +101,7 @@ export default function AwardSection() {
       <header className="text-center mb-8">
         <Trophy className="mx-auto h-10 w-10 text-[#E8621A]" aria-hidden="true" />
         <h2 id="awards-heading" className="text-3xl font-bold text-gray-900 dark:text-white">Award Section</h2>
-        <p className="mt-2 text-gray-600 dark:text-gray-300">Compete for prizes. <strong>Active Premium members are entered automatically—no joining required.</strong></p>
+        <p className="mt-2 text-gray-600 dark:text-gray-300">Compete for prizes. <strong>Every active member is automatically entered—no joining required.</strong> Premium members also unlock a 10,000-point season bonus.</p>
         <Link to="/dashboard/premium" className="underline text-[#ff6b35]">See premium plans</Link>
       </header>
       {data === null ? (
@@ -120,7 +109,7 @@ export default function AwardSection() {
       ) : data.length === 0 ? (
         <p className="text-center text-gray-500">No competition is running right now. Check back soon.</p>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">{data.map((item) => <Competition key={item.id} item={item} offset={offset.current} onChange={load} />)}</div>
+        <div className="grid gap-6 lg:grid-cols-2">{data.map((item) => <Competition key={item.id} item={item} offset={offset.current} />)}</div>
       )}
     </section>
   );

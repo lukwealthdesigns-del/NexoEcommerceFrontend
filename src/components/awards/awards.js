@@ -26,10 +26,8 @@ export const loadCompetitions = async () => {
 
 export const loadRanking = async (competition) => {
   if (!competition) return [];
-  if (competition.phase === 'finalized' && competition.winners?.length) {
-    return competition.winners.map(normalizeParticipant).sort((a, b) => a.rank - b.rank);
-  }
   if (competition.phase === 'upcoming' || competition.phase === 'draft' || competition.phase === 'cancelled') return [];
+  // Finalized awards return the immutable all-participant snapshot, not just prize winners.
   const { data } = await api.get(`/awards/${competition.id}/leaderboard`);
   return (Array.isArray(data) ? data : data?.standings || [])
     .map(normalizeParticipant)

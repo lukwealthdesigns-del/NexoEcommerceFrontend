@@ -323,10 +323,8 @@ const LandingPage = () => {
               : null;
           })
           .filter(Boolean);
-        const fallback = [...activePremiumSellers]
-          .sort((a, b) => Number(b.product_count || 0) - Number(a.product_count || 0))
-          .slice(0, 10);
-        setPremiumSellers(ranked.length ? ranked : fallback);
+        // Never substitute product-count ordering for the official award ranking.
+        setPremiumSellers(ranked.slice(0, 10));
       } catch {
         // Keep the last verified Premium-only list if either public endpoint is unavailable.
       }
@@ -946,8 +944,8 @@ const LandingPage = () => {
               Number(a.product_count ?? a.products_count ?? a.total_products ?? 0)
           );
 
-          /* Rank only active Premium members. The backend applies the same
-             active/unexpired subscription rule as /premium/public-sellers. */
+          /* The backend returns the official Premium-only award ranking:
+             live-season scores during a live season, lifetime scores otherwise. */
           try {
             const { data } = await api.get('/awards/overall/leaderboard', {
               params: { premium_only: true },
@@ -968,14 +966,12 @@ const LandingPage = () => {
               })
               .filter(Boolean);
 
-            if (rankedPremiumSellers.length) {
-              sortedSellers.splice(0, sortedSellers.length, ...rankedPremiumSellers);
-            }
+            setPremiumSellers(rankedPremiumSellers.slice(0, 10));
           } catch {
-            /* Keep the active-Premium seller list, product-count sorted, if awards are offline. */
+            // Do not display an invented product-count ranking as an award leaderboard.
+            setPremiumSellers([]);
           }
 
-          setPremiumSellers([...sortedSellers.slice(0, 10)]);
           setPremiumActiveIndex(0);
           premiumActiveIndexRef.current = 0;
 

@@ -193,8 +193,6 @@ export default function AdminAwards() {
   const [open, setOpen] = useState(null);
   const [naturalPrompt, setNaturalPrompt] = useState('');
   const [generating, setGenerating] = useState(false);
-  const [overallWeights, setOverallWeights] = useState({ followers: 5, products_listed: 2, completed_orders: 10 });
-  const [savingOverallWeights, setSavingOverallWeights] = useState(false);
   const [expandedRows, setExpandedRows] = useState({});
 
   const [metric, setMetric] = useState({
@@ -215,9 +213,6 @@ export default function AdminAwards() {
       null,
       (r) => setMeta(r.data)
     );
-    run(() => api.get('/admin/awards/overall-scoring'), null, (r) => {
-      if (r.data?.weights) setOverallWeights(r.data.weights);
-    });
   }, []);
 
   useEffect(() => {
@@ -358,26 +353,17 @@ export default function AdminAwards() {
       </h1>
 
       <section className={`${card} space-y-3`}>
-        <div><h2 className="font-semibold">Overall award scoring</h2><p className="mt-1 text-sm text-gray-500">Set how many points each approved marketplace activity earns in the overall leaderboard. These values also update the public scoring explanation and personal scorecards.</p></div>
+        <div><h2 className="font-semibold">Fixed Nexo award scoring</h2><p className="mt-1 text-sm text-gray-500">These standard activity points are fixed for consistency and transparency across every award season and the Premium carousel.</p></div>
         <div className="grid gap-3 sm:grid-cols-3">
-          {[['followers','Followers'],['products_listed','Approved products'],['completed_orders','Delivered paid orders']].map(([key,label]) => <label key={key} className="block text-sm font-medium">{label}<input className={`${input} mt-1`} type="number" min="0.1" max="1000" step="0.1" value={overallWeights[key]} onChange={(event) => setOverallWeights((old) => ({ ...old, [key]: event.target.value }))}/><span className="text-xs text-gray-500">Points per qualifying unit</span></label>)}
+          {[['Followers gained','2 points per new follower'],['Approved products','2 points per product approved during the season'],['Qualifying completed orders','10 points per delivered, paid order']].map(([label,description]) => <div key={label} className="rounded-xl bg-gray-50 p-3 dark:bg-gray-900"><p className="font-semibold">{label}</p><p className="mt-1 text-sm text-gray-500">{description}</p></div>)}
         </div>
-        <button type="button" className={button} disabled={savingOverallWeights} onClick={async () => {
-          setSavingOverallWeights(true);
-          try {
-            const payload = Object.fromEntries(Object.entries(overallWeights).map(([key,value]) => [key, Number(value)]));
-            if (Object.values(payload).some((value) => !Number.isFinite(value) || value <= 0 || value > 1000)) throw new Error('Enter a point value greater than 0 and no more than 1,000 for each category.');
-            const { data } = await api.put('/admin/awards/overall-scoring', payload);
-            setOverallWeights(data.weights); toast.success('Overall award scoring updated.');
-          } catch (error) { toast.error(getErrorMessage(error)); }
-          finally { setSavingOverallWeights(false); }
-        }}>{savingOverallWeights ? 'Saving…' : 'Save overall scoring'}</button>
+        <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">Active Premium members receive an additional one-time 10,000 points for the season. The bonus remains for the rest of that season if Premium later expires.</p>
       </section>
 
       <section className={`${card} space-y-3`}>
         <h2 className="font-semibold">Create an award from natural language</h2>
-        <p className="text-sm text-gray-500">Describe the award and scoring rules. A draft will be created with supported metrics and point rates for review before publishing.</p>
-        <textarea className={input} rows={3} value={naturalPrompt} onChange={(event) => setNaturalPrompt(event.target.value)} placeholder="Run a 30-day seller award. Give 5 points for every follower, 2 points for every approved product listing and 10 points for every completed order." />
+        <p className="text-sm text-gray-500">Describe the award, dates, prizes and any additional judging categories. Every season automatically applies 2 points per new follower, 2 per product approved during the season and 10 per qualifying completed order.</p>
+        <textarea className={input} rows={3} value={naturalPrompt} onChange={(event) => setNaturalPrompt(event.target.value)} placeholder="Run a 30-day seller award with first, second and third prizes. Add customer service quality as an extra judging category." />
         <button type="button" className={button} disabled={generating || !naturalPrompt.trim()} onClick={async () => {
           setGenerating(true);
           try {
